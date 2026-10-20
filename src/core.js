@@ -24,12 +24,13 @@ export function toggleFS(){const el=document.documentElement;
  else{const p=el.requestFullscreen();if(p&&p.catch)p.catch(()=>toast('Fullscreen diblokir browser'))}}
  catch(e){toast('Fullscreen tidak tersedia')}}
 
-/* audio sintetis */
+/* audio sintetis — R2: AudioContext lazy + auto-resume (kebijakan autoplay browser) */
 let AC=null;
 export let sndOn=store.get('snd',true);
 function beep(f,d=.12,type='sine',v=.13,delay=0){
  if(!sndOn)return;
  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==='suspended')AC.resume();
   const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();
   o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);
   g.gain.exponentialRampToValueAtTime(.001,t+d);

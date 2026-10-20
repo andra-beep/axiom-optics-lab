@@ -23,9 +23,12 @@ export function renderExpList(){
    <span class="ic">${e.icon}</span><span><b>${e.name}</b>
    <small>eksperimen ${EXPIDS.indexOf(id)+1} dari ${EXPIDS.length}</small></span><span class="dot"></span></button>`}).join('');
  [...$('expList').children].forEach(b=>b.onclick=()=>{setExp(b.dataset.e);togglePop('pMode')});
+ /* FIX: onclick inline "toast(...)" hanya jalan bila toast dipasang global (window.toast)
+    — modul ES tidak menaruhnya di window. Ganti binding langsung, aman & tanpa error diem. */
  $('soonList').innerHTML=MODULES.slice(1).map(m=>`
-  <button class="mi" onclick="toast('Modul ${m.name} sedang dibangun 🔒')">
-  <span class="ic">${m.icon}</span><span><b>${m.name}</b><small>segera hadir</small></span></button>`).join('')}
+  <button class="mi" data-soon="${m.name}">
+  <span class="ic">${m.icon}</span><span><b>${m.name}</b><small>segera hadir</small></span></button>`).join('');
+ [...$('soonList').children].forEach(b=>b.onclick=()=>toast('Modul '+b.dataset.soon+' sedang dibangun 🔒'))}
 export function renderLaserList(){
  $('laserList').innerHTML=LASERS.map(e=>`
   <button class="mi ${e.id===S.laser?'on':''}" data-e="${e.id}">
