@@ -44,7 +44,18 @@ export function renderParams(){
  ps.forEach(p=>{$('ps_'+p.k).oninput=e=>{
   S.p[S.exp][p.k]=+e.target.value;$('pv_'+p.k).textContent=fmt(e.target.value,p.step<1?1:0);
   resetRun(true);updateHUD()}});
- /* tombol 3 sinar istimewa — hanya bila eksperimen punya parameter sudut */
+ /* mode sinar ala PhET (hanya DATAR) */
+ if(S.exp==='DATAR'){
+  const d=document.createElement('div');d.className='prow';
+  const modes=[['marginal','Marginal (2 sinar tepi)'],['principal','Principal (konstruksi)'],['many','Many (banyak sinar)'],['none','None (tanpa sinar)']];
+  d.innerHTML=`<label style="margin-bottom:4px">Mode Sinar</label>
+   <div style="display:flex;flex-direction:column;gap:6px">
+   ${modes.map(([v,l])=>`<button class="mbtn" style="width:100%;${(S.p.DATAR.rays||'marginal')===v?'color:var(--acc);border-color:color-mix(in srgb,var(--acc) 40%,transparent)':''}" data-m="${v}">${l}</button>`).join('')}
+   </div>`;
+  d.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+   S.p.DATAR.rays=b.dataset.m;renderParams();sfx.click()});
+  $('paramList').appendChild(d)}
+ /* tombol 3 sinar istimewa — hanya eksperimen dengan parameter ang */
  if(ps.some(pp=>pp.k==='ang')){
   const d=document.createElement('div');d.className='prow';
   d.innerHTML=`<label style="margin-bottom:4px">SINAR ISTIMEWA</label>

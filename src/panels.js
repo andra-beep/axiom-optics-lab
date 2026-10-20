@@ -133,8 +133,8 @@ function dlCSV(name,rows){const a=document.createElement('a');
 export function expGraph(){
  const e=S.exp,R=S.rows[e]||[];let rows=null;
  if(e==='DATAR'){if(!R.length)return toast('Belum ada data');
-  rows=['no;i_derajat;r_derajat;beta_derajat;t_ns',
-   ...R.map(r=>`${r.n};${fmt(r.i,1)};${fmt(r.r,1)};${fmt(r.be,1)};${fmt(r.t,1)}`)]}
+  rows=['no;s_m;sp_m;h_m;hp_m;sifat',
+   ...R.map(r=>`${r.n};${fmt(r.s,1)};${fmt(r.sp,1)};${fmt(r.h,1)};${fmt(r.hp,1)};${r.sifat}`)]}
  else if(e==='BAUR'){if(!R.length)return toast('Belum ada data');
   rows=['no;kekasaran_pct;sebaran_derajat',
    ...R.map(r=>`${r.n};${r.rough};${fmt(r.sp,1)}`)]}
@@ -148,7 +148,7 @@ export function expGraph(){
 
 /* ================= TABEL DATA PERCOBAAN ================= */
 const DATACOLS={
- DATAR:[['i (°)',r=>fmt(r.i,1)],['r (°)',r=>fmt(r.r,1)],['β (°)',r=>fmt(r.be,1)],['t (ns)',r=>fmt(r.t,1)]],
+ DATAR:[['s (m)',r=>fmt(r.s,1)],["s′ (m)",r=>fmt(r.sp,1)],['h (m)',r=>fmt(r.h,1)],["h′ (m)",r=>fmt(r.hp,1)],['Sifat Bayangan',r=>r.sifat]],
  BAUR:[['Kekasaran (%)',r=>r.rough],['Sebaran (°)',r=>'±'+fmt(r.sp,0)]],
  CEKUNG:[['s (m)',r=>fmt(r.s,1)],["s′ (m)",r=>fmt(r.sp,2)],['M',r=>fmt(r.M,3)],['Sifat Bayangan',r=>r.sifat]],
  CEMBUNG:[['s (m)',r=>fmt(r.s,1)],["s′ (m)",r=>fmt(r.sp,2)],['M',r=>fmt(r.M,3)],['Sifat Bayangan',r=>r.sifat]],

@@ -28,9 +28,8 @@ export function resetRun(silent){
 export function analyzeExp(){
  const p=P(),e=S.exp;let txt='',mis='',hit=null;
  if(e==='DATAR'){
-  const ph=physDatar(p);
-  txt=`θᵢ = ${fmt(ph.th,1)}° = θᵣ ✓ Hukum Pemantulan terverifikasi (sudut diukur dari normal). Foton menempuh 2L = ${fmt(ph.path,1)} m dalam ${fmt(ph.tns,1)} ns. Satu baris data masuk Tabel Data (panel 🕓).`;
-  if(ph.folded)mis='💡 i > 180° berarti laser berada di sisi belakang cermin — otomatis dilipat ke sisi depan agar tetap memantul.';
+  txt=`Konstruksi bayangan cermin datar: bayangan bersifat MAYA, TEGAK, SAMA BESAR — jarak bayangan s′ = s = ${fmt(p.s,1)} m, tinggi h′ = h = ${fmt(p.h,1)} m, terletak simetris di belakang cermin. Mode sinar: ${S.p.DATAR.rays||'marginal'}. Satu baris data masuk Tabel Data (panel 🕓).`;
+  if(p.s>=(220/100)/2)mis='💡 Benda mendekati ujung cermin — pastikan cermin cukup panjang untuk seluruh konstruksi sinar!';
  }
  else if(e==='BAUR'){const sp=p.rough/100*60;
   txt=p.rough<5?
@@ -59,11 +58,8 @@ export function finishRun(){
  let row=null;
  const p=P(),R=S.rows[S.exp];if(R.length>60)R.shift();
  if(S.exp==='DATAR'){
-  const ph=physDatar(p);
   sfx.finish();
-  if(S.pts.DATAR.length>80)S.pts.DATAR.shift();
-  S.pts.DATAR.push({x:ph.th,y:ph.th});
-  row={n:R.length+1,i:ph.th,r:ph.th,be:ph.be,t:ph.tns};
+  row={n:R.length+1,s:p.s,sp:p.s,h:p.h,hp:p.h,sifat:'maya, tegak, sama besar'};
  }
  else{
   sfx.finish();
@@ -125,11 +121,11 @@ export function curFrame(){
 export function updateHUD(){
  const e=S.exp,p=P();let cells='';
  cells+=`<div class="tchip g"><small>EKSPERIMEN</small><b style="color:var(--acc)">${EXPS[e].short}</b></div>`;
- if(e==='DATAR'){const f=curFrame(),ph=physDatar(p);
-  const tShow=ph.tns*clamp(f.u||0,0,2)/2;
-  cells+=`<div class="tchip g"><small>θᵢ = θᵣ</small><b style="color:var(--ok)">${fmt(ph.th,1)}°</b></div>
-   <div class="tchip g"><small>ARAH PANTUL β</small><b style="color:var(--acc2)">${fmt(ph.be,1)}°</b></div>
-   <div class="tchip g"><small>WAKTU</small><b style="color:var(--warn)">${fmt(tShow,1)} ns</b></div>`}
+ if(e==='DATAR'){
+  cells+=`<div class="tchip g"><small>s′ = s</small><b style="color:var(--ok)">${fmt(p.s,1)} m</b></div>
+   <div class="tchip g"><small>h′ = h</small><b style="color:var(--acc2)">${fmt(p.h,1)} m</b></div>
+   <div class="tchip g"><small>SIFAT</small><b style="color:var(--warn)">MAYA·TEGAK</b></div>
+   <div class="tchip g"><small>DIAMETER</small><b style="color:var(--acc)">${p.D} cm</b></div>`}
  else if(e==='BAUR'){const sp=p.rough/100*60;
   cells+=`<div class="tchip g"><small>θᵢ</small><b style="color:var(--ok)">${fmt(p.i,0)}°</b></div>
    <div class="tchip g"><small>KEKASARAN</small><b style="color:var(--acc2)">${p.rough}%</b></div>

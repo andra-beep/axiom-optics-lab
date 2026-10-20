@@ -22,16 +22,16 @@ export const LASERS=[
  {id:'violet',label:'Violet 405nm',c1:'#B48CFF',c2:'#7B4FD4'}];
 
 export const EXPS={
- DATAR:{name:'Pemantulan Cermin Datar',short:'DATAR',icon:'🪞',photon:true,
-  params:[{k:'i',l:'Sudut datang i (dari normal)',min:-90,max:90,step:1,u:'°',d:0,abs:true},
-          {k:'al',l:'Kemiringan cermin α',min:-180,max:180,step:1,u:'°',d:0},
-          {k:'L',l:'Jarak sumber L',min:1,max:40,step:.5,u:'m',d:1}],
-  overlays:[['Busur sudut i & r','arcs'],['Garis normal','norm']],
-  calc:{ins:[{k:'i',l:'i — sudut datang dari normal (°)',d:0},{k:'al',l:'α — kemiringan cermin (°)',d:0},{k:'L',l:'L — jarak sumber (m)',d:10}],
-   f:'θᵢ = |i| (dari normal) = θᵣ  ·  t = 2L/c',
-   run:i=>{const th=Math.abs(i.i),t=2*i.L/C*1e9;
-    return[['Sudut datang θᵢ',fmt(th,1)+'°'],['Sudut pantul r',fmt(th,1)+'°'],['t = 2L/c',fmt(t,1)+' ns'],['Catatan',i.i<0?'laser di kiri normal':i.i>0?'laser di kanan normal':'laser sepanjang normal']]}},
-  tutorial:'Titik 0° = garis NORMAL. Geser ke kanan (0…+90°) atau ke kiri (0…−90°) — laser selalu menyapu sisi depan cermin. Sudut datang sebenarnya adalah |i|, dan selalu r = θᵢ. i = 90°? Laser rata dengan permukaan (grazing). Jalankan ▶ dan lihat busurnya!'},
+ DATAR:{name:'Pemantulan Cermin Datar',short:'DATAR',icon:'🪞',photon:false,
+  params:[{k:'s',l:'Jarak benda s',min:1,max:10,step:.5,u:'m',d:5},
+          {k:'h',l:'Tinggi benda h',min:.5,max:3,step:.1,u:'m',d:1.5},
+          {k:'D',l:'Diameter cermin',min:60,max:220,step:10,u:'cm',d:120}],
+  rays:'marginal',
+  overlays:[['Sinar dari B (alas)','rayB'],['Perpanjangan maya (dashed)','dash'],['Bayangan maya','img'],['Label','labels']],
+  calc:{ins:[{k:'s',l:'s — jarak benda (m)',d:5},{k:'h',l:'h — tinggi benda (m)',d:1.5}],
+   f:'s′ = s  ·  h′ = h  ·  bayangan: maya, tegak, sama besar',
+   run:i=>[['Jarak bayangan s′',fmt(i.s,1)+' m (= s)'],['Tinggi bayangan h′',fmt(i.h,1)+' m (= h)'],['Sifat bayangan','maya, tegak, sama besar']]},
+  tutorial:'Konstruksi bayangan pada cermin datar: sinar dari puncak (A) dan alas (B) benda mengenai cermin, dipantulkan dengan r = i, dan PERPANJANGAN sinar pantul (garis putus-putus) bertemu di belakang cermin — membentuk bayangan MAYA: tegak, sama besar, dengan s′ = s dan h′ = h. Ganti Mode Sinar di drawer untuk melihat variasi. Setiap ▶ merekam satu baris ke Tabel Data!'},
  KALEIDO:{name:'Dua Cermin Bersudut',short:'KALEIDO',icon:'🔮',photon:false,
   params:[{k:'theta',l:'Sudut antar cermin θ',min:10,max:90,step:5,u:'°',d:45},
           {k:'dist',l:'Posisi benda dari poros',min:20,max:80,step:5,u:'%',d:45},
@@ -76,5 +76,5 @@ export const CONCEPT={
  CEMBUNG:'Cermin cembung: f maya (−R/2). Bayangan SELALU maya, tegak, diperkecil untuk posisi apa pun → medan pandang luas (spion). Sinar pantul divergen; perpanjangannya bertemu di belakang cermin.',
  KALEIDO:'Dua cermin bersudut θ: bayangan terakhir pada satu cermin menjadi benda bagi cermin lain → n bayangan. Benda di garis bagi: n = 360/θ − 1 bila 360/θ genap. θ mengecil → n bertambah; θ→0 (sejajar) → n tak hingga.'};
 
-export const DEF={DATAR:{i:0,al:0,L:1},BAUR:{i:35,rough:30},
+export const DEF={DATAR:{s:5,h:1.5,D:120},BAUR:{i:35,rough:30},
  CEKUNG:{R:8,s:12,h:1,ang:0},CEMBUNG:{R:8,s:6,h:1},KALEIDO:{theta:45,dist:45,hh:35}};
