@@ -83,7 +83,10 @@ addEventListener('hashchange',route);
 
 /* ---------- PEMILIH MODE ---------- */
 export function chooseMode(m){
- S.appMode=m;store.set('mode',m);hideOvl('ovlMode');enterLab();
+ S.appMode=m;store.set('mode',m);hideOvl('ovlMode');
+ dispatchEvent(new Event('axiom:data-changed'));
+ if(!$('lab').classList.contains('on'))enterLab();
+ else toast(m==='guided'?'Mode Pembelajaran Terbimbing (LKPD) aktif':'Mode Eksperimen Bebas aktif');
 }
 export function askMode(){showOvl('ovlMode')}
 

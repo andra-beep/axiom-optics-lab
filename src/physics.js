@@ -18,9 +18,7 @@ export function curvedCalc(p,convex){
  return{f,fAbs:p.R/2,inf:false,sPrime:sp,M,hp,
   real:sp>0,tegak:hp>0,size}}
 
-/* cermin datar — i = sudut laser dari NORMAL (−90…+90; 0 = sepanjang normal).
-   θᵢ sebenarnya = |i|. Laser selalu di sisi depan cermin (posisi di scene). */
+/* cermin datar — jarak benda s dan tinggi benda h */
 export function physDatar(p){
- const i=Math.min(Math.max(+(p.i||0),-90),90);
- const th=Math.abs(i);
- return{th,be:th,path:2*p.L,tns:2*p.L/C*1e9}}
+ const s=+(p.s||0),h=+(p.h||0);
+ return{sPrime:s,hPrime:h,M:1,path:2*s,tns:2*s/C*1e9}}

@@ -249,3 +249,24 @@ table.ht td.miss{color:var(--bad)}
   #console{bottom:150px;max-width:60vw}
   #tcol{top:18%;transform:none}
 }
+/* ================= PANDUAN LKPD TERBIMBING ================= */
+#lkpdBox{position:absolute;top:18px;left:74px;z-index:10;width:336px;max-width:calc(100vw - 148px);
+  border-radius:16px;padding:12px 14px;border-left:2px solid var(--acc);transition:.25s}
+#lkpdBox.min{width:auto;padding:9px 13px}
+.lkHead{display:flex;align-items:center;gap:8px}
+.lkTag{font-family:var(--fm);font-size:9px;letter-spacing:1.6px;color:var(--acc);font-weight:600}
+.lkBadge{margin-left:auto;font-family:var(--fm);font-size:9px;padding:2px 7px;border-radius:6px;
+  background:rgba(255,255,255,.06);color:var(--mut)}
+.lkBadge.done{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent);border:1px solid color-mix(in srgb,var(--ok) 30%,transparent)}
+.lkMinBtn{width:24px;height:24px;border-radius:7px;border:1px solid var(--line);color:var(--mut);
+  font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.lkMinBtn:hover{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 45%,transparent)}
+.lkTitle{font-family:var(--fd);font-size:13px;font-weight:700;margin-top:6px;color:var(--tx)}
+.lkText{font-size:11.5px;line-height:1.65;color:var(--mut);margin-top:5px}
+.lkActions{display:flex;gap:6px;margin-top:10px}
+.lkActions button{flex:1;padding:7px 8px;border-radius:9px;border:1px solid var(--line2);
+  font-family:var(--fm);font-size:10px;color:var(--mut);transition:.15s}
+.lkActions button:hover:not(:disabled){color:var(--acc);border-color:color-mix(in srgb,var(--acc) 45%,transparent)}
+.lkActions button:disabled{opacity:.35;cursor:default}
+.lkActions button.pri{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);
+  border-color:color-mix(in srgb,var(--acc) 40%,transparent);font-weight:600}

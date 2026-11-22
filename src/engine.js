@@ -2,10 +2,10 @@
    AXIOM | engine.js — state operasional, loop 60fps, HUD, analisis
    ============================================================ */
 import {$,fmt,clamp,FDT,DUR,store,sfx,toast} from './core.js';
-import {EXPS} from './config.js';
+import {EXPS,LKPD} from './config.js';
 import {S,P,noisy} from './state.js';
 import {kaleidoN,curvedCalc,physDatar} from './physics.js';
-import {drawScene,spawnBurst,trailPts,burst,positionConsole} from './scene.js';
+import {drawScene,trailPts,burst,positionConsole} from './scene.js';
 import {addHist,drawCharts,renderDataTable,renderHist} from './panels.js';
 
 const PRESET_NAMES={spion:'Spion (cembung)',reflektor:'Reflektor (cekung)',teleskop:'Teleskop (cekung)'};
@@ -28,8 +28,8 @@ export function resetRun(silent){
 export function analyzeExp(){
  const p=P(),e=S.exp;let txt='',mis='',hit=null;
  if(e==='DATAR'){
-  txt=`Konstruksi bayangan cermin datar: bayangan bersifat MAYA, TEGAK, SAMA BESAR — jarak bayangan s′ = s = ${fmt(p.s,1)} m, tinggi h′ = h = ${fmt(p.h,1)} m, terletak simetris di belakang cermin. Mode sinar: ${S.p.DATAR.rays||'marginal'}. Satu baris data masuk Tabel Data (panel 🕓).`;
-  if(p.s>=(220/100)/2)mis='💡 Benda mendekati ujung cermin — pastikan cermin cukup panjang untuk seluruh konstruksi sinar!';
+  txt=`Konstruksi bayangan cermin datar: bayangan bersifat MAYA, TEGAK, SAMA BESAR — jarak bayangan s′ = s = ${fmt(p.s,1)} m, tinggi h′ = h = ${fmt(p.h,1)} m, terletak simetris di belakang cermin. Mode sinar: ${S.p.DATAR.rays||'marginal'}. Satu baris data masuk Tabel Data (panel 🕒).`;
+  if(p.h*100>p.D)mis='💡 Tinggi benda ('+fmt(p.h,1)+' m) melebihi panjang cermin ('+p.D+' cm) — perbesar Diameter cermin (D) di drawer 🎛 agar seluruh konstruksi sinar masuk bukaan!';
  }
  else if(e==='BAUR'){const sp=p.rough/100*60;
   txt=p.rough<5?
@@ -96,7 +96,14 @@ export function finishRun(){
    if(c.inf)toast('s = f → bayangan di tak hingga; titik data tak terdefinisi');
   }
  }
- if(row){R.push(row);store.set('rows_v2',S.rows)}
+ if(row){
+  R.push(row);store.set('rows_v2',S.rows);
+  dispatchEvent(new Event('axiom:data-changed'));
+  const g=LKPD[S.exp];
+  if(S.appMode==='guided'&&g&&R.length===g.minRows){
+   toast('Target '+g.minRows+' data LKPD tercapai — lanjutkan ke tahap analisis');
+  }
+ }
  store.set('pts',S.pts);store.set('ptsM',S.ptsM);
  setTimeout(positionConsole,140);
  const pEl=$('conTxt');pEl.textContent='';let j=0;
@@ -139,11 +146,11 @@ export function updateHUD(){
   const c=curvedCalc(p,convex);
   cells+=`<div class="tchip g"><small>f = R/2</small><b style="color:var(--ok)">${convex?'−':''}${fmt(p.R/2,2)} m</b></div>
    <div class="tchip g"><small>s BENDA</small><b style="color:var(--acc2)">${fmt(p.s,1)} m</b></div>`;
-  if(c.inf)cells+=`<div class="tchip g"><small>s′</small><b style="color:var(--warn)">∞</b></div>
+  if(c.inf)cells+=`<div class="tchip g"><small>s′</small><b style="color(--warn)">∞</b></div>
    <div class="tchip g"><small>SINAR PANTUL</small><b style="color:var(--warn)">SEJAJAR</b></div>`;
   else cells+=`<div class="tchip g"><small>s′ BAYANGAN</small><b style="color:var(--warn)">${fmt(c.sPrime,2)} m</b></div>
    <div class="tchip g"><small>M = −s′/s</small><b style="color:${c.tegak?'var(--ok)':'var(--bad)'}">${fmt(c.M,2)}×</b></div>`}
- $('tcol').innerHTML=cells;
+ if(cells!==_lastCells){$('tcol').innerHTML=cells;_lastCells=cells}
  const f=curFrame(),maxU=EXPS[e].photon?2:1;
  $('tCur').textContent=EXPS[e].photon?fmt((f.u||0)/2*physDatar(p).tns,1):fmt((f.u||0)/maxU*100,0);
  $('tUnit').textContent=EXPS[e].photon?' ns':'%';
@@ -153,7 +160,7 @@ export function stepFrame(){if(S.running&&!S.paused)pauseRun();
  if(S.frame<S.data.length-1){S.frame++;$('scrub').value=S.frame;updateHUD()}sfx.click()}
  $('scrub').oninput=e=>{S.frame=+e.target.value;updateHUD()};
  $('selSpd').onchange=e=>{S.speed=+e.target.value;toast('Playback '+S.speed+'×')};
-let lastT=performance.now(),acc=0;
+let lastT=performance.now(),acc=0,_lastCells='';
 export function loop(now){
  const dt=Math.min((now-lastT)/1000,.1);lastT=now;
  if($('lab').classList.contains('on')){

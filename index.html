@@ -59,6 +59,9 @@
     <button class="cbtn" onclick="goHome()" title="Kembali">←</button>
     <button class="cbtn" onclick="toggleDrawerLab()" title="Parameter eksperimen">🎛</button>
   </div>
+
+  <div id="lkpdBox" class="g" style="display:none"></div>
+
   <div id="labTR">
     <button class="cbtn" onclick="togglePop('pMode')" title="Daftar eksperimen">⚡</button>
     <button class="cbtn" onclick="togglePop('pLaser')" title="Warna laser">🎨</button>
@@ -80,6 +83,11 @@
       <span>Parameter Eksperimen</span>
       <button class="x" onclick="toggleDrawerLab()" title="Tutup panel">✕</button>
     </div>
+    <div class="ph">MODE PEMBELAJARAN</div>
+    <div class="presetRow" id="modeSwitchRow">
+      <button id="btnModeFree" onclick="chooseMode('free')">Eksperimen Bebas</button>
+      <button id="btnModeGuided" onclick="chooseMode('guided')">Terbimbing (LKPD)</button>
+    </div>
     <div id="presetSec" style="display:none">
       <div class="ph">PRESET APLIKASI</div>
       <div class="presetRow" id="presetRow"></div>
@@ -90,8 +98,8 @@
     </div>
     <div class="ph">PARAMETER</div>
     <div id="paramList"></div>
-      <div class="ph">PENGATURAN</div>
-      <button class="mbtn" style="width:100%" onclick="resetParams()">↺ Reset semua parameter</button>
+    <div class="ph">PENGATURAN</div>
+    <button class="mbtn" style="width:100%" onclick="resetParams()">↺ Reset semua parameter</button>
     <div class="ph">OVERLAY & OPSI</div>
     <div id="ovlList"></div>
   </div>
@@ -100,7 +108,7 @@
     <button class="cbtn" title="Grafik" onclick="openPanel('grafik')">📊</button>
     <button class="cbtn" title="Solver" onclick="openPanel('kalkulator')">🧮</button>
     <button class="cbtn" title="AI Assistant" onclick="openPanel('ai')">🤖</button>
-    <button class="cbtn" title="Riwayat" onclick="openPanel('riwayat')">🕓</button>
+    <button class="cbtn" title="Riwayat" onclick="openPanel('riwayat')">🕒</button>
   </div>
 
   <div id="console" class="g"><div class="ch"><h5>ANALISIS OTOMATIS</h5><button class="cx" onclick="closeConsole()" title="Tutup">✕</button></div><p id="conTxt"></p><div class="mis" id="conMis" style="display:none"></div></div>
@@ -114,7 +122,7 @@
     </div>
     <button class="dbtn" onclick="stepFrame()" title="Step">⏭</button>
     <input type="range" id="scrub" min="0" max="0" value="0" disabled>
-    <span class="tme" id="tmeWrap"><b id="tCur">0.0</b>/<span id="tTot">0.0</span><span id="tUnit">ns</span></span>
+    <span class="tme" id="tmeWrap"><b id="tCur">0.0</b>/<span id="tTot">0.0</span><span id="tUnit">%</span></span>
     <select id="selSpd"><option value="0.5">0.5×</option><option value="1" selected>1.0×</option><option value="2">2.0×</option><option value="4">4.0×</option></select>
   </div>
   <div id="labBR">
@@ -131,7 +139,7 @@
     <button class="tab on" data-t="grafik" onclick="openPanel('grafik')">📊Grafik</button>
     <button class="tab" data-t="kalkulator" onclick="openPanel('kalkulator')">🧮Kalkulator</button>
     <button class="tab" data-t="ai" onclick="openPanel('ai')">🤖AXIOM AI</button>
-    <button class="tab" data-t="riwayat" onclick="openPanel('riwayat')">🕓Riwayat</button>
+    <button class="tab" data-t="riwayat" onclick="openPanel('riwayat')">🕒Riwayat</button>
     <button class="x" onclick="closePanel()">✕</button>
   </div>
   <div id="pb-grafik" class="pBody on">
@@ -157,7 +165,13 @@
     </div>
   </div>
   <div id="pb-riwayat" class="pBody">
-    <div style="font-family:var(--fm);font-size:9px;letter-spacing:2px;color:var(--dim);margin-bottom:8px">RIWAYAT EKSPERIMEN — <span id="hExp" style="color:var(--acc)">DATAR</span></div>
+    <div style="font-family:var(--fm);font-size:9px;letter-spacing:2px;color:var(--dim);margin-bottom:8px">TABEL DATA PERCOBAAN — <span id="dtExp" style="color:var(--acc)">DATAR</span></div>
+    <div style="overflow-x:auto"><table class="ht"><thead id="dtHead"></thead><tbody id="dtBody"></tbody></table></div>
+    <div class="rowb" style="margin-top:12px">
+      <button class="mbtn" onclick="expData()">⬇ Export tabel (.csv)</button>
+      <button class="mbtn danger" onclick="clrData()">🗑 Hapus Tabel</button>
+    </div>
+    <div style="font-family:var(--fm);font-size:9px;letter-spacing:2px;color:var(--dim);margin:14px 0 8px">RIWAYAT EKSPERIMEN — <span id="hExp" style="color:var(--acc)">DATAR</span></div>
     <div style="overflow-x:auto"><table class="ht"><thead id="hHead"></thead><tbody id="hBody"></tbody></table></div>
     <div class="rowb" style="margin-top:12px">
       <button class="mbtn" onclick="expHist()">⬇ Export (.csv)</button>
@@ -170,7 +184,7 @@
 <div class="ovl" id="ovlWelcome"><div class="mcard2">
   <div class="ic2">🪞</div>
   <h2>Selamat Datang di Meja Optik</h2>
-  <p>Modul <b>Pemantulan Cahaya</b> berisi 7 eksperimen bertahap — dari hukum dasar pada cermin datar, baur vs teratur, kaleidoskop, cermin cekung & cembung dengan ray diagram otomatis, verifikasi rumus, hingga aplikasi nyata.<br><br>Buka panel ⚡ untuk memilih eksperimen, 🎛 untuk parameter. Tekan <kbd>?</kbd> kapan saja.</p>
+  <p>Modul <b>Pemantulan Cahaya</b> berisi 5 eksperimen bertahap — dari hukum dasar pada cermin datar, pemantulan baur vs teratur, kaleidoskop, hingga cermin cekung & cembung dengan ray diagram otomatis, verifikasi rumus, dan aplikasi nyata.<br><br>Buka panel ⚡ untuk memilih eksperimen, 🎛 untuk parameter. Tekan <kbd>?</kbd> kapan saja.</p>
   <button class="pri" onclick="hideOvl('ovlWelcome');showTutor()">Mulai Tutorial</button>
   <button class="gho" onclick="hideOvl('ovlWelcome')">Lewati</button>
 </div></div>
@@ -189,6 +203,7 @@
   <div class="keys">
     <span>Jalankan / Rekam data</span><kbd>Space</kbd>
     <span>Reset</span><kbd>R</kbd>
+    <span>Step per frame</span><kbd>.</kbd>
     <span>Geser foton</span><kbd>← →</kbd>
     <span>Fullscreen</span><kbd>F</kbd>
     <span>Bantuan</span><kbd>?</kbd>

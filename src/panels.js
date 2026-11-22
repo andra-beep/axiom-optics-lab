@@ -4,7 +4,7 @@
 import {$,fmt,clamp,store,sfx} from './core.js';
 import {EXPS,EXPIDS,CONCEPT} from './config.js';
 import {S,P} from './state.js';
-import {kaleidoN,curvedCalc,physDatar} from './physics.js';
+import {kaleidoN,curvedCalc} from './physics.js';
 import {curFrame} from './engine.js';
 
 if(!S.rows){S.rows=store.get('rows_v2',{})}
@@ -61,12 +61,13 @@ function scatterChart(cv,xl,yl,xmax,ymin,ymax,theory,pts){
   c.fillText('Klik ▶ (Rekam Data) untuk menambah titik',W/2,H/2)}}
 export function drawCharts(){
  const e=S.exp,p=P();
- if(e==='DATAR'){const ph=physDatar(p);
+ if(e==='DATAR'){ /* FIX: statistik lama (θᵢ/β/t=2L/c) memakai param laser yang sudah tidak ada → NaN */
   $('gStats').innerHTML=
-   `<div class="stat"><small>θᵢ = θᵣ</small><b style="color:var(--ok)">${fmt(ph.th,1)}°</b></div>
-    <div class="stat"><small>β = i − 2α</small><b style="color:var(--warn)">${fmt(ph.be,1)}°</b></div>
-    <div class="stat"><small>t = 2L/c</small><b style="color:var(--acc2)">${fmt(ph.tns,1)} ns</b></div>`;
-  scatterChart($('ch1'),'θᵢ','θᵣ',90,0,90,x=>x,S.pts.DATAR);
+   `<div class="stat"><small>s′ = s</small><b style="color:var(--ok)">${fmt(p.s,1)} m</b></div>
+    <div class="stat"><small>h′ = h</small><b style="color:var(--acc2)">${fmt(p.h,1)} m</b></div>
+    <div class="stat"><small>SIFAT</small><b style="color:var(--warn)">MAYA·TEGAK</b></div>`;
+  scatterChart($('ch1'),'s (m)',"s′ (m)",10,0,10,x=>x,
+   S.rows.DATAR.map(r=>({x:r.s,y:r.sp})));
   const F2=chartFrame($('ch2'));
   if(F2){const{c,W,H}=F2;c.clearRect(0,0,W,H);
    c.fillStyle='rgba(148,166,195,.6)';c.textAlign='center';c.font='10px JetBrains Mono';
@@ -167,7 +168,13 @@ export function expData(){
  dlCSV('axiom_tabel_'+e.toLowerCase()+'.csv',
   ['no;'+cols.map(c=>c[0]).join(';'),
    ...R.map(r=>`${r.n};${cols.map(c=>c[1](r)).join(';')}`)])}
-export function clrData(){S.rows[S.exp]=[];store.set('rows_v2',S.rows);renderDataTable();toast('Tabel data '+S.exp+' dihapus')}
+export function clrData(){
+ S.rows[S.exp]=[];
+ store.set('rows_v2',S.rows);
+ renderDataTable();
+ dispatchEvent(new Event('axiom:data-changed'));
+ toast('Tabel data '+S.exp+' dihapus');
+}
 
 /* ================= SOLVER ================= */
 export function renderCalc(){
@@ -213,18 +220,19 @@ export function aiSend(){
  aiBubble(q,true);$('aiIn').value='';sfx.click();
  setTimeout(()=>aiBubble(aiReply(q)),460)}
  $('aiChips').innerHTML=['Jelaskan konsepnya','Lima zona cekung','Kenapa kertas tidak seperti cermin?','Rumus penting']
- .map(c=>`<button onclick="$('aiIn').value='${c}';aiSend()">${c}</button>`).join('');
+ .map(c=>`<button>${c}</button>`).join('');
+ /* FIX: onclick inline memakai $ & aiSend yang tidak diekspos ke window → ReferenceError.
+    Bind langsung di sini (modul ES tidak menaruh simbolnya di global scope). */
+ [...$('aiChips').children].forEach(b=>b.onclick=()=>{$('aiIn').value=b.textContent;aiSend()});
 
 /* ================= RIWAYAT PER EKSPERIMEN ================= */
 /* definisi kolom parameter & hasil deskriptif per eksperimen */
 const HISTCOLS={
  DATAR:{params:[
-   ['i (°)',(p)=>fmt(p.i,1)],
-   ['r (°)',(p)=>fmt(physDatar(p).th,1)],
-   ['α (°)',(p)=>fmt(p.al,1)],
-   ['L (m)',(p)=>fmt(p.L,1)]],
-  result:(p)=>{const ph=physDatar(p);
-   return `Laser diposisikan membentuk sudut datang i = ${fmt(p.i,1)}° terhadap garis normal (cermin dengan kemiringan α = ${fmt(p.al,1)}°; nilai negatif berarti ke kiri normal, positif ke kanan). Setelah memantul, sudut pantul terukur r = ${fmt(ph.th,1)}° — sama besar dengan sudut datang, membuktikan Hukum Pemantulan Cahaya. Foton menempuh lintasan 2L = ${fmt(ph.path,1)} m dalam waktu ${fmt(ph.tns,1)} nanodetik (c = 3×10⁸ m/s).`}},
+   ['s (m)',(p)=>fmt(p.s,1)],
+   ['h (m)',(p)=>fmt(p.h,1)],
+   ['D (cm)',(p)=>p.D]],
+  result:(p)=>`Benda (lilin) setinggi h = ${fmt(p.h,1)} m diletakkan pada jarak s = ${fmt(p.s,1)} m dari cermin datar (diameter ${p.D} cm). Bayangan yang terbentuk MAYA, TEGAK, dan SAMA BESAR: jarak bayangan s′ = s = ${fmt(p.s,1)} m (simetris di belakang cermin) dan tinggi bayangan h′ = h = ${fmt(p.h,1)} m — konsekuensi langsung hukum pemantulan θᵢ = θᵣ pada permukaan datar.`},
  BAUR:{params:[
    ['i (°)',(p)=>fmt(p.i,0)],
    ['Kekasaran (%)',(p)=>fmt(p.rough,0)]],

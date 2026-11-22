@@ -1,11 +1,11 @@
 /* ============================================================
-   AXIOM | uilab.js — popover, drawer parameter, sinar istimewa
+   AXIOM | uilab.js — popover, drawer parameter, panduan LKPD
    ============================================================ */
-import {$,fmt,clamp,sfx,store,toast,showOvl,RAD} from './core.js';
-import {EXPS,EXPIDS,MODULES,LASERS,DEF} from './config.js';
+import {$,fmt,sfx,store,toast,showOvl} from './core.js';
+import {EXPS,EXPIDS,MODULES,LASERS,DEF,LKPD} from './config.js';
 import {S} from './state.js';
 import {resetRun,updateHUD} from './engine.js';
-import {renderCalc,renderAIHead,renderHist} from './panels.js';
+import {openPanel,renderCalc,renderAIHead,renderHist} from './panels.js';
 
 export function togglePop(id){const el=$(id),was=el.classList.contains('show');
  document.querySelectorAll('.pop').forEach(p=>p.classList.remove('show'));
@@ -23,12 +23,11 @@ export function renderExpList(){
    <span class="ic">${e.icon}</span><span><b>${e.name}</b>
    <small>eksperimen ${EXPIDS.indexOf(id)+1} dari ${EXPIDS.length}</small></span><span class="dot"></span></button>`}).join('');
  [...$('expList').children].forEach(b=>b.onclick=()=>{setExp(b.dataset.e);togglePop('pMode')});
- /* FIX: onclick inline "toast(...)" hanya jalan bila toast dipasang global (window.toast)
-    — modul ES tidak menaruhnya di window. Ganti binding langsung, aman & tanpa error diem. */
  $('soonList').innerHTML=MODULES.slice(1).map(m=>`
   <button class="mi" data-soon="${m.name}">
   <span class="ic">${m.icon}</span><span><b>${m.name}</b><small>segera hadir</small></span></button>`).join('');
  [...$('soonList').children].forEach(b=>b.onclick=()=>toast('Modul '+b.dataset.soon+' sedang dibangun 🔒'))}
+
 export function renderLaserList(){
  $('laserList').innerHTML=LASERS.map(e=>`
   <button class="mi ${e.id===S.laser?'on':''}" data-e="${e.id}">
@@ -36,9 +35,11 @@ export function renderLaserList(){
   <span><b>${e.label}</b><small>warna berkas & antarmuka</small></span><span class="dot"></span></button>`).join('');
  [...$('laserList').children].forEach(b=>b.onclick=()=>{
   S.laser=b.dataset.e;store.set('laser',S.laser);applyLaser();renderLaserList();togglePop('pLaser')})}
+
 export function applyLaser(){const e=LASERS.find(x=>x.id===S.laser);
  document.documentElement.style.setProperty('--acc',e.c1);
  document.documentElement.style.setProperty('--acc2',e.c2)}
+
 export function renderParams(){
  const ps=EXPS[S.exp].params;
  $('paramList').innerHTML=ps.map(p=>`
@@ -47,41 +48,19 @@ export function renderParams(){
  ps.forEach(p=>{$('ps_'+p.k).oninput=e=>{
   S.p[S.exp][p.k]=+e.target.value;$('pv_'+p.k).textContent=fmt(e.target.value,p.step<1?1:0);
   resetRun(true);updateHUD()}});
- /* mode sinar ala PhET (hanya DATAR) */
- if(S.exp==='DATAR'){
+ if(S.exp==='DATAR'||S.exp==='CEKUNG'||S.exp==='CEMBUNG'){
   const d=document.createElement('div');d.className='prow';
-  const modes=[['marginal','Marginal (2 sinar tepi)'],['principal','Principal (konstruksi)'],['many','Many (banyak sinar)'],['none','None (tanpa sinar)']];
+  const modes=S.exp==='DATAR'
+   ?[['marginal','Marginal (2 sinar tepi)'],['principal','Principal (konstruksi)'],['many','Many (banyak sinar)'],['none','None (tanpa sinar)']]
+   :[['marginal','Marginal (3 sinar: puncak + 2 tepi)'],['principal','Principal (3 sinar istimewa)'],['many','Many (kipas ±60°)'],['none','None (tanpa sinar)']];
   d.innerHTML=`<label style="margin-bottom:4px">Mode Sinar</label>
    <div style="display:flex;flex-direction:column;gap:6px">
-   ${modes.map(([v,l])=>`<button class="mbtn" style="width:100%;${(S.p.DATAR.rays||'marginal')===v?'color:var(--acc);border-color:color-mix(in srgb,var(--acc) 40%,transparent)':''}" data-m="${v}">${l}</button>`).join('')}
+   ${modes.map(([v,l])=>`<button class="mbtn" style="width:100%;${(S.p[S.exp].rays||'marginal')===v?'color:var(--acc);border-color:color-mix(in srgb,var(--acc) 40%,transparent)':''}" data-m="${v}">${l}</button>`).join('')}
    </div>`;
   d.querySelectorAll('button').forEach(b=>b.onclick=()=>{
-   S.p.DATAR.rays=b.dataset.m;renderParams();sfx.click()});
-  $('paramList').appendChild(d)}
- /* tombol 3 sinar istimewa — hanya eksperimen dengan parameter ang */
- if(ps.some(pp=>pp.k==='ang')){
-  const d=document.createElement('div');d.className='prow';
-  d.innerHTML=`<label style="margin-bottom:4px">SINAR ISTIMEWA</label>
-   <div style="display:flex;flex-direction:column;gap:6px">
-    <button class="mbtn" style="width:100%">∥ Sejajar sumbu utama</button>
-    <button class="mbtn" style="width:100%">🎯 Melalui titik F</button>
-    <button class="mbtn" style="width:100%">⭕ Melalui titik R (C)</button>
-   </div>`;
-  const bs=d.querySelectorAll('button');
-  bs[0].onclick=()=>setRayAngle(0);
-  bs[1].onclick=()=>setRayAngle('F');
-  bs[2].onclick=()=>setRayAngle('C');
+   S.p[S.exp].rays=b.dataset.m;renderParams();sfx.click()});
   $('paramList').appendChild(d)}}
-export function setRayAngle(m){
- const p=S.p[S.exp];if(!p||p.ang===undefined)return;
- let v=0,label='sejajar sumbu utama';
- if(m==='F'){if(p.s<=p.R/2){toast('Butuh s > f agar sinar melalui F');return}
-  v=Math.atan2(p.h,p.s-p.R/2)*RAD;label='melalui titik F'}
- if(m==='C'){if(p.s<=p.R){toast('Butuh s > R agar sinar melalui C');return}
-  v=Math.atan2(p.h,p.s-p.R)*RAD;label='melalui titik R (C)'}
- p.ang=Math.round(clamp(v,0,85));
- resetRun(true);renderParams();updateHUD();
- toast('Sinar datang diatur '+label);sfx.param()}
+
 export function renderOverlays(){
  $('ovlList').innerHTML='';
  EXPS[S.exp].overlays.forEach(([l,k])=>{
@@ -90,19 +69,94 @@ export function renderOverlays(){
    <button class="mbtn" style="width:100%;${S.o[k]?'color:var(--acc);border-color:color-mix(in srgb,var(--acc) 40%,transparent)':''}">${S.o[k]?'AKTIF':'NONAKTIF'}</button>`;
   d.querySelector('button').onclick=()=>{S.o[k]=!S.o[k];renderOverlays();sfx.click();updateHUD()};
   $('ovlList').appendChild(d)})}
+
+const PRESET_VALS={
+ spion:{R:2,s:4,h:1},
+ reflektor:{R:8,s:4,h:1},
+ teleskop:{R:8,s:18,h:1}};
+
 export function renderPresets(){
- $('presetSec').style.display='none';
- $('tanSec').style.display='none'}
+ const prs=EXPS[S.exp].presets;
+ if(prs&&prs.length){
+  $('presetSec').style.display='block';
+  $('presetRow').innerHTML=prs.map(([v,l])=>{
+   const on=(S.presetMap[S.exp]||'default')===v;
+   return`<button class="${on?'on':''}" data-p="${v}">${l}</button>`}).join('');
+  [...$('presetRow').children].forEach(b=>b.onclick=()=>{
+   S.presetMap[S.exp]=b.dataset.p;applyPreset(b.dataset.p)})}
+ else $('presetSec').style.display='none';
+ $('tanSec').style.display=(S.exp==='CEKUNG'||S.exp==='CEMBUNG')?'block':'none'}
+
+function applyPreset(v){
+ const pv=PRESET_VALS[v];
+ Object.assign(S.p[S.exp],pv?JSON.parse(JSON.stringify(pv)):JSON.parse(JSON.stringify(DEF[S.exp])));
+ resetRun(true);renderParams();renderPresets();updateHUD();sfx.param();
+ const nm={spion:'Spion (cembung)',reflektor:'Reflektor (cekung)',teleskop:'Teleskop (cekung)'}[v]||'Bebas';
+ toast('Preset: '+nm)}
+
 export function resetParams(){
  Object.assign(S.p[S.exp],JSON.parse(JSON.stringify(DEF[S.exp])));
- resetRun(true);renderParams();updateHUD();
+ if(S.presetMap&&S.exp in S.presetMap)S.presetMap[S.exp]='default';
+ resetRun(true);renderParams();renderPresets();updateHUD();
  toast('Semua parameter dikembalikan ke nilai awal');sfx.param()}
+
+export function renderLKPD(){
+ const bFree=$('btnModeFree'),bGuided=$('btnModeGuided');
+ if(bFree&&bGuided){
+  bFree.classList.toggle('on',S.appMode!=='guided');
+  bGuided.classList.toggle('on',S.appMode==='guided');
+ }
+ const box=$('lkpdBox');if(!box)return;
+ if(S.appMode!=='guided'){box.style.display='none';return}
+ const guide=LKPD[S.exp];if(!guide){box.style.display='none';return}
+ box.style.display='block';
+ box.classList.toggle('min',!!S.lkpdMin);
+ const idx=Math.max(0,Math.min(S.lkpdStep[S.exp]||0,guide.steps.length-1));
+ const step=guide.steps[idx];
+ const recCount=(S.rows[S.exp]||[]).length;
+ const done=recCount>=guide.minRows;
+ if(S.lkpdMin){
+  box.innerHTML=`<div class="lkHead">
+   <span class="lkTag">LKPD · ${idx+1}/${guide.steps.length}</span>
+   <span class="lkBadge ${done?'done':''}">${recCount}/${guide.minRows} data</span>
+   <button class="lkMinBtn" id="lkExpand" title="Perluas panduan">+</button>
+  </div>`;
+  $('lkExpand').onclick=()=>{S.lkpdMin=false;renderLKPD();sfx.click()};
+  return;
+ }
+ const isLast=idx===guide.steps.length-1;
+ box.innerHTML=`
+  <div class="lkHead">
+   <span class="lkTag">LKPD TERBIMBING · TAHAP ${idx+1}/${guide.steps.length}</span>
+   <span class="lkBadge ${done?'done':''}">${done?'✓ ':''}Data: ${recCount}/${guide.minRows}</span>
+   <button class="lkMinBtn" id="lkCollapse" title="Perkecil">—</button>
+  </div>
+  <div class="lkTitle">${step.t}</div>
+  <div class="lkText">${step.d}</div>
+  <div class="lkActions">
+   <button id="lkPrev" ${idx===0?'disabled':''}>← Sebelumnya</button>
+   ${isLast
+    ?`<button class="pri" id="lkOpenLog">Buka Tabel Data 🕒</button>`
+    :`<button class="pri" id="lkNext">Tahap Berikutnya →</button>`}
+  </div>`;
+ $('lkCollapse').onclick=()=>{S.lkpdMin=true;renderLKPD();sfx.click()};
+ $('lkPrev').onclick=()=>{
+  if(idx>0){S.lkpdStep[S.exp]=idx-1;store.set('lkpd_step',S.lkpdStep);renderLKPD();sfx.click()}};
+ if(isLast){
+  $('lkOpenLog').onclick=()=>{openPanel('riwayat')};
+ }else{
+  $('lkNext').onclick=()=>{S.lkpdStep[S.exp]=idx+1;store.set('lkpd_step',S.lkpdStep);renderLKPD();sfx.click()};
+ }
+}
+addEventListener('axiom:data-changed',renderLKPD);
+
 export function setExp(id,silent){
  S.exp=id;resetRun(true);
- renderExpList();renderParams();renderOverlays();renderPresets();renderCalc();renderAIHead();renderHist();
+ renderExpList();renderParams();renderOverlays();renderPresets();renderCalc();renderAIHead();renderHist();renderLKPD();
  updateHUD();$('console').classList.remove('show');
  if(!silent){toast('Eksperimen: '+EXPS[id].name);sfx.param();
   if(!store.get('tut_'+id,false)){store.set('tut_'+id,true);setTimeout(showTutor,650)}}}
+
 export function showTutor(){
  $('tutTitle').textContent='Tutorial — '+EXPS[S.exp].name;
  $('tutText').textContent=EXPS[S.exp].tutorial;
