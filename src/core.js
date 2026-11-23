@@ -1,6 +1,8 @@
 /* ============================================================
    AXIOM | core.js — utilitas inti, penyimpanan, audio
    ============================================================ */
+import {icon} from './icons.js';
+
 export const $=id=>document.getElementById(id);
 export const fmt=(n,d=2)=>(+n).toFixed(d);
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -24,7 +26,7 @@ export function toggleFS(){const el=document.documentElement;
  else{const p=el.requestFullscreen();if(p&&p.catch)p.catch(()=>toast('Fullscreen diblokir browser'))}}
  catch(e){toast('Fullscreen tidak tersedia')}}
 
-/* audio sintetis — R2: AudioContext lazy + auto-resume (kebijakan autoplay browser) */
+/* audio sintetis — AudioContext lazy + auto-resume */
 let AC=null;
 export let sndOn=store.get('snd',true);
 function beep(f,d=.12,type='sine',v=.13,delay=0){
@@ -42,4 +44,4 @@ export const sfx={click:()=>beep(720,.06,'triangle',.07),
  good:()=>{beep(659,.12,'sine',.13);beep(988,.2,'sine',.13,.1)},
  param:()=>beep(960,.04,'square',.035)};
 export function toggleSnd(){sndOn=!sndOn;store.set('snd',sndOn);
- $('btnSnd').textContent=sndOn?'🔊':'🔇';if(sndOn)sfx.click()}
+ $('btnSnd').innerHTML=icon(sndOn?'volumeOn':'volumeOff',17);if(sndOn)sfx.click()}

@@ -4,6 +4,7 @@
 import {$,fmt,sfx,store,toast,showOvl} from './core.js';
 import {EXPS,EXPIDS,MODULES,LASERS,DEF,LKPD} from './config.js';
 import {S} from './state.js';
+import {icon} from './icons.js';
 import {resetRun,updateHUD} from './engine.js';
 import {openPanel,renderCalc,renderAIHead,renderHist} from './panels.js';
 
@@ -20,13 +21,13 @@ export function toggleDrawerLab(){$('pDrawer').classList.toggle('open')}
 export function renderExpList(){
  $('expList').innerHTML=EXPIDS.map(id=>{const e=EXPS[id];
   return`<button class="mi ${id===S.exp?'on':''}" data-e="${id}">
-   <span class="ic">${e.icon}</span><span><b>${e.name}</b>
+   <span class="ic">${icon(e.icon,16)}</span><span><b>${e.name}</b>
    <small>eksperimen ${EXPIDS.indexOf(id)+1} dari ${EXPIDS.length}</small></span><span class="dot"></span></button>`}).join('');
  [...$('expList').children].forEach(b=>b.onclick=()=>{setExp(b.dataset.e);togglePop('pMode')});
  $('soonList').innerHTML=MODULES.slice(1).map(m=>`
   <button class="mi" data-soon="${m.name}">
-  <span class="ic">${m.icon}</span><span><b>${m.name}</b><small>segera hadir</small></span></button>`).join('');
- [...$('soonList').children].forEach(b=>b.onclick=()=>toast('Modul '+b.dataset.soon+' sedang dibangun 🔒'))}
+  <span class="ic">${icon(m.icon,16)}</span><span><b>${m.name}</b><small>segera hadir</small></span></button>`).join('');
+ [...$('soonList').children].forEach(b=>b.onclick=()=>toast('Modul '+b.dataset.soon+' sedang dibangun'))}
 
 export function renderLaserList(){
  $('laserList').innerHTML=LASERS.map(e=>`
@@ -79,9 +80,9 @@ export function renderPresets(){
  const prs=EXPS[S.exp].presets;
  if(prs&&prs.length){
   $('presetSec').style.display='block';
-  $('presetRow').innerHTML=prs.map(([v,l])=>{
+  $('presetRow').innerHTML=prs.map(([v,l,ic])=>{
    const on=(S.presetMap[S.exp]||'default')===v;
-   return`<button class="${on?'on':''}" data-p="${v}">${l}</button>`}).join('');
+   return`<button class="${on?'on':''}" data-p="${v}">${ic?icon(ic,13):''}<span>${l}</span></button>`}).join('');
   [...$('presetRow').children].forEach(b=>b.onclick=()=>{
    S.presetMap[S.exp]=b.dataset.p;applyPreset(b.dataset.p)})}
  else $('presetSec').style.display='none';
@@ -128,7 +129,7 @@ export function renderLKPD(){
  box.innerHTML=`
   <div class="lkHead">
    <span class="lkTag">LKPD TERBIMBING · TAHAP ${idx+1}/${guide.steps.length}</span>
-   <span class="lkBadge ${done?'done':''}">${done?'✓ ':''}Data: ${recCount}/${guide.minRows}</span>
+   <span class="lkBadge ${done?'done':''}">${done?'SELESAI · ':''}Data: ${recCount}/${guide.minRows}</span>
    <button class="lkMinBtn" id="lkCollapse" title="Perkecil">—</button>
   </div>
   <div class="lkTitle">${step.t}</div>
@@ -136,7 +137,7 @@ export function renderLKPD(){
   <div class="lkActions">
    <button id="lkPrev" ${idx===0?'disabled':''}>← Sebelumnya</button>
    ${isLast
-    ?`<button class="pri" id="lkOpenLog">Buka Tabel Data 🕒</button>`
+    ?`<button class="pri" id="lkOpenLog">Buka Tabel Data</button>`
     :`<button class="pri" id="lkNext">Tahap Berikutnya →</button>`}
   </div>`;
  $('lkCollapse').onclick=()=>{S.lkpdMin=true;renderLKPD();sfx.click()};

@@ -4,6 +4,7 @@
 import {$,fmt,clamp,FDT,DUR,store,sfx,toast} from './core.js';
 import {EXPS,LKPD} from './config.js';
 import {S,P,noisy} from './state.js';
+import {icon} from './icons.js';
 import {kaleidoN,curvedCalc,physDatar} from './physics.js';
 import {drawScene,trailPts,burst,positionConsole} from './scene.js';
 import {addHist,drawCharts,renderDataTable,renderHist} from './panels.js';
@@ -15,45 +16,45 @@ export function playPause(){
  S.running&&!S.paused?pauseRun():startRun();sfx.click()}
 export function startRun(){
  if(S.running&&!S.paused)return;
- if(S.running&&S.paused){S.paused=false;$('btnPlay').textContent='⏸';return}
+ if(S.running&&S.paused){S.paused=false;$('btnPlay').innerHTML=icon('pause',18);return}
  resetRun(true);S.running=true;acc=0;
- $('btnPlay').textContent='⏸';$('scrub').disabled=false;sfx.start()}
-export function pauseRun(){S.paused=true;$('btnPlay').textContent='▶'}
+ $('btnPlay').innerHTML=icon('pause',18);$('scrub').disabled=false;sfx.start()}
+export function pauseRun(){S.paused=true;$('btnPlay').innerHTML=icon('play',18)}
 export function resetRun(silent){
  S.running=false;S.paused=false;S.finished=false;S.frame=0;trailPts.length=0;burst.length=0;
  S.data=[];$('scrub').value=0;$('scrub').max=0;$('scrub').disabled=true;
- $('btnPlay').textContent='▶';$('tTot').textContent=EXPS[S.exp].photon?'0.0':'100';
+ $('btnPlay').innerHTML=icon('play',18);$('tTot').textContent=EXPS[S.exp].photon?'0.0':'100';
  $('console').classList.remove('show');updateHUD()}
 
 export function analyzeExp(){
  const p=P(),e=S.exp;let txt='',mis='',hit=null;
  if(e==='DATAR'){
-  txt=`Konstruksi bayangan cermin datar: bayangan bersifat MAYA, TEGAK, SAMA BESAR — jarak bayangan s′ = s = ${fmt(p.s,1)} m, tinggi h′ = h = ${fmt(p.h,1)} m, terletak simetris di belakang cermin. Mode sinar: ${S.p.DATAR.rays||'marginal'}. Satu baris data masuk Tabel Data (panel 🕒).`;
-  if(p.h*100>p.D)mis='💡 Tinggi benda ('+fmt(p.h,1)+' m) melebihi panjang cermin ('+p.D+' cm) — perbesar Diameter cermin (D) di drawer 🎛 agar seluruh konstruksi sinar masuk bukaan!';
+  txt=`Konstruksi bayangan cermin datar: bayangan bersifat MAYA, TEGAK, SAMA BESAR — jarak bayangan s′ = s = ${fmt(p.s,1)} m, tinggi h′ = h = ${fmt(p.h,1)} m, terletak simetris di belakang cermin. Mode sinar: ${S.p.DATAR.rays||'marginal'}. Satu baris data masuk Tabel Data (panel DATA).`;
+  if(p.h*100>p.D)mis='Catatan: Tinggi benda ('+fmt(p.h,1)+' m) melebihi panjang cermin ('+p.D+' cm) — perbesar Diameter cermin (D) di drawer parameter agar seluruh konstruksi sinar masuk bukaan!';
  }
  else if(e==='BAUR'){const sp=p.rough/100*60;
   txt=p.rough<5?
    `Kekasaran ~0% → pemantulan TERATUR (specular): seluruh berkas pantul menyatu pada satu arah θᵢ = θᵣ = ${fmt(p.i,0)}°. Permukaan ini bisa membentuk bayangan — perilaku cermin.`:
    `Kekasaran ${p.rough}% → berkas pantul menyebar ±${fmt(sp,0)}° (pemantulan ${p.rough>60?'BAUR kuat':'semi-baur'}). Setiap titik mikroskopis memantul dengan normal berbeda. Permukaan seperti ini (kertas, dinding) TERLIHAT dari segala arah tetapi tidak membentuk bayangan cermin.`;
-  if(p.rough>0&&p.rough<40)mis='💡 Coba bandingkan ekstrem: rough 0% vs 100% — di mana berkas pantul masih terkonsentrasi?';}
+  if(p.rough>0&&p.rough<40)mis='Catatan: Coba bandingkan ekstrem rough 0% vs 100% — di mana berkas pantul masih terkonsentrasi?';}
  else if(e==='KALEIDO'){const n=kaleidoN(p.theta);
   txt=`θ = ${p.theta}° → 360/θ = ${fmt(360/p.theta,1)} → jumlah bayangan n = ${n}. Bayangan-bayangan terletak merata pada lingkaran berpusat di poros — inilah prinsip kaleidoskop.`;
-  if(360/p.theta<=2.5)mis='💡 θ sangat kecil → n sangat besar. Cermin sejajar (θ→0) memberi bayangan tak terhingga: coba bayangkan koridor tak berujung!';}
+  if(360/p.theta<=2.5)mis='Catatan: θ sangat kecil → n sangat besar. Cermin sejajar (θ→0) memberi bayangan tak terhingga seperti koridor tak berujung.';}
  else{const convex=e==='CEMBUNG';
   const c=curvedCalc(p,convex);
   const preset=S.presetMap[e];
   const nm=preset&&PRESET_NAMES[preset]?PRESET_NAMES[preset]:EXPS[e].short;
   if(c.inf){txt=`${nm}: s = f = ${fmt(p.R/2,2)} m → s′ = ∞. Sinar-sinar pantul SEJAJAR — bayangan terbentuk di tak hingga.`;
-   mis='💡 Perhatikan: sinar-sinar pantul sekarang PARALEL satu sama lain. Rumus memberi 1/s′ = 0 — inilah prinsip reflektor senter!';}
+   mis='Catatan: Perhatikan sinar-sinar pantul sekarang PARALEL satu sama lain. Rumus memberi 1/s′ = 0 — inilah prinsip reflektor senter.';}
   else{const nm2=(c.real?'NYATA':'MAYA')+', '+(c.tegak?'TEGAK':'TERBALIK')+', '+c.size+' ('+fmt(Math.abs(c.M),2)+'×)';
    txt=`${nm}: s=${fmt(p.s,1)} m, f=${fmt(c.fAbs,2)} m → s′ = ${fmt(c.sPrime,2)} m (${c.real?'di depan':'di belakang'} cermin). M = −s′/s = ${fmt(c.M,3)}. Bayangan: ${nm2}. h′ = ${fmt(c.hp,2)} m.`;
-   if(e==='CEMBUNG')mis='💡 Bukti umum: berapa pun s, cermin cembung TIDAK PERNAH menghasilkan bayangan nyata — perpanjangan sinar (putus-putus) selalu bertemu di belakang cermin.';
-   if(e==='CEKUNG'&&p.s<p.R/2)mis='💡 s < f: sinar pantul DIVERGEN → perpotongan hanya ada pada perpanjangan (putus-putus) di belakang cermin → bayangan maya tegak diperbesar (kaca rias!).';
-   if(S.o.noise)mis='💡 Mode noise aktif: titik yang kamu rekam mengandung ketidakpastian ±2% — seperti alat nyata. Hitung persen error terhadap teori!';}}
+   if(e==='CEMBUNG')mis='Catatan: Berapa pun s, cermin cembung TIDAK PERNAH menghasilkan bayangan nyata — perpanjangan sinar (putus-putus) selalu bertemu di belakang cermin.';
+   if(e==='CEKUNG'&&p.s<p.R/2)mis='Catatan: s < f membuat sinar pantul DIVERGEN → perpotongan hanya ada pada perpanjangan (putus-putus) di belakang cermin → bayangan maya tegak diperbesar.';
+   if(S.o.noise)mis='Catatan: Mode noise aktif — titik yang kamu rekam mengandung ketidakpastian ±2% seperti alat ukur nyata. Hitung persen error terhadap teori!';}}
  return{txt,mis,hit}}
 
 export function finishRun(){
- S.running=false;S.finished=true;$('btnPlay').textContent='↻';
+ S.running=false;S.finished=true;$('btnPlay').innerHTML=icon('replay',18);
  const r=analyzeExp();
  let row=null;
  const p=P(),R=S.rows[S.exp];if(R.length>60)R.shift();
@@ -146,7 +147,7 @@ export function updateHUD(){
   const c=curvedCalc(p,convex);
   cells+=`<div class="tchip g"><small>f = R/2</small><b style="color:var(--ok)">${convex?'−':''}${fmt(p.R/2,2)} m</b></div>
    <div class="tchip g"><small>s BENDA</small><b style="color:var(--acc2)">${fmt(p.s,1)} m</b></div>`;
-  if(c.inf)cells+=`<div class="tchip g"><small>s′</small><b style="color(--warn)">∞</b></div>
+  if(c.inf)cells+=`<div class="tchip g"><small>s′</small><b style="color:var(--warn)">∞</b></div>
    <div class="tchip g"><small>SINAR PANTUL</small><b style="color:var(--warn)">SEJAJAR</b></div>`;
   else cells+=`<div class="tchip g"><small>s′ BAYANGAN</small><b style="color:var(--warn)">${fmt(c.sPrime,2)} m</b></div>
    <div class="tchip g"><small>M = −s′/s</small><b style="color:${c.tegak?'var(--ok)':'var(--bad)'}">${fmt(c.M,2)}×</b></div>`}

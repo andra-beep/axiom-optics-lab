@@ -3,6 +3,7 @@
    ============================================================ */
 import {$,fmt,clamp,sfx,showOvl,toast} from './core.js';
 import {S} from './state.js';
+import {icon} from './icons.js';
 import {curvedCalc} from './physics.js';
 import {resetRun,updateHUD} from './engine.js';
 import {renderParams} from './uilab.js';
@@ -35,15 +36,15 @@ export function checkChallenge(){
  const d=Math.abs(S.p[S.exp].s-S.tan.s_t);
  const c0=curvedCalc({R:S.tan.R,s:S.tan.s_t,h:1},S.tan.convex);
  const cMe=curvedCalc({R:S.tan.R,s:S.p[S.exp].s,h:1},S.tan.convex);
- $('tanRes').style.display='block';$('tanHint').style.display='block';
+ $('tanRes').style.display='inline-flex';$('tanHint').style.display='block';
  if(d<=.3){
   $('tanRes').style.color='var(--ok)';
-  $('tanRes').textContent='✅ TEPAT! s = '+fmt(S.tan.s_t,1)+' m';
+  $('tanRes').innerHTML=icon('check',16)+' TEPAT! s = '+fmt(S.tan.s_t,1)+' m';
   $('tanHint').textContent='Perbesaran di posisi itu M = '+fmt(c0.M,3)+'. Sinar-sinar istimewa di meja kini persis membentuk bayangan tersebut.';
   sfx.good();
  }else{
   $('tanRes').style.color='var(--bad)';
-  $('tanRes').textContent='❌ Belum tepat — jawabanmu s = '+fmt(S.p[S.exp].s,1)+' m (selisih '+fmt(d,2)+' m)';
+  $('tanRes').innerHTML=icon('close',16)+' Belum tepat — jawabanmu s = '+fmt(S.p[S.exp].s,1)+' m (selisih '+fmt(d,2)+' m)';
   const big=Math.abs(cMe.M)>Math.abs(c0.M);
   const hintCore=Math.abs(Math.abs(cMe.M)-Math.abs(c0.M))<.08
    ?'ukuran bayanganmu hampir tepat — periksa lagi nyata/maya-nya!'

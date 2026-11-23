@@ -1,15 +1,13 @@
 /* ============================================================
    AXIOM | panels.js — grafik, solver, AI, data & riwayat
    ============================================================ */
-import {$,fmt,clamp,store,sfx} from './core.js';
+import {$,fmt,clamp,store,sfx,toast} from './core.js';
 import {EXPS,EXPIDS,CONCEPT} from './config.js';
 import {S,P} from './state.js';
 import {kaleidoN,curvedCalc} from './physics.js';
-import {curFrame} from './engine.js';
 
 if(!S.rows){S.rows=store.get('rows_v2',{})}
 EXPIDS.forEach(k=>{if(!S.rows[k])S.rows[k]=[]});
-/* arsip riwayat per eksperimen */
 if(!S.histBy){S.histBy=store.get('histBy',{})}
 EXPIDS.forEach(k=>{if(!S.histBy[k])S.histBy[k]=[]});
 
@@ -58,10 +56,10 @@ function scatterChart(cv,xl,yl,xmax,ymin,ymax,theory,pts){
  c.fillStyle='rgba(148,166,195,.9)';c.textAlign='left';c.font='9px JetBrains Mono';
  c.fillText(xl+' vs '+yl+' — '+pts.length+' data',L+6,T+4);
  if(!pts.length){c.fillStyle='rgba(148,166,195,.6)';c.textAlign='center';c.font='10px JetBrains Mono';
-  c.fillText('Klik ▶ (Rekam Data) untuk menambah titik',W/2,H/2)}}
+  c.fillText('Klik Play (Rekam Data) untuk menambah titik',W/2,H/2)}}
 export function drawCharts(){
  const e=S.exp,p=P();
- if(e==='DATAR'){ /* FIX: statistik lama (θᵢ/β/t=2L/c) memakai param laser yang sudah tidak ada → NaN */
+ if(e==='DATAR'){
   $('gStats').innerHTML=
    `<div class="stat"><small>s′ = s</small><b style="color:var(--ok)">${fmt(p.s,1)} m</b></div>
     <div class="stat"><small>h′ = h</small><b style="color:var(--acc2)">${fmt(p.h,1)} m</b></div>
@@ -71,7 +69,7 @@ export function drawCharts(){
   const F2=chartFrame($('ch2'));
   if(F2){const{c,W,H}=F2;c.clearRect(0,0,W,H);
    c.fillStyle='rgba(148,166,195,.6)';c.textAlign='center';c.font='10px JetBrains Mono';
-   c.fillText('Tabel data lengkap tersedia di tab 🕓 LOG',W/2,H/2)}}
+   c.fillText('Tabel data lengkap tersedia di tab DATA',W/2,H/2)}}
  else if(e==='BAUR'){
   $('gStats').innerHTML=
    `<div class="stat"><small>KEKASARAN</small><b style="color:var(--acc2)">${p.rough}%</b></div>
@@ -161,7 +159,7 @@ export function renderDataTable(){
  el.textContent=EXPS[e].short;
  th.innerHTML='<tr><th>#</th>'+cols.map(c=>`<th>${c[0]}</th>`).join('')+'</tr>';
  tb.innerHTML=R.length?R.map((r,i)=>`<tr><td>${r.n||i+1}</td>${cols.map(c=>`<td>${c[1](r)}</td>`).join('')}</tr>`).join('')
-  :`<tr><td colspan="${cols.length+1}" style="color:var(--dim)">Belum ada data — klik ▶ untuk merekam percobaan.</td></tr>`}
+  :`<tr><td colspan="${cols.length+1}" style="color:var(--dim)">Belum ada data — klik Play untuk merekam percobaan.</td></tr>`}
 export function expData(){
  const e=S.exp,cols=DATACOLS[e]||[],R=S.rows[e]||[];
  if(!R.length)return toast('Tabel data kosong');
@@ -179,7 +177,7 @@ export function clrData(){
 /* ================= SOLVER ================= */
 export function renderCalc(){
  const c=EXPS[S.exp].calc;
- $('calcDesc').textContent='Solver '+EXPS[S.exp].short+' masukkan nilai yang diketahui, besaran turunan dihitung otomatis.';
+ $('calcDesc').textContent='Solver '+EXPS[S.exp].short+' — masukkan nilai yang diketahui, besaran turunan dihitung otomatis.';
  $('calcInputs').innerHTML=c.ins.map(i=>`
   <div class="calcIn"><label>${i.l}</label><input type="number" step="any" id="ci_${i.k}" value="${i.d}"></div>`).join('');
  $('calcForm').textContent='Σ  '+c.f;doCalc()}
@@ -208,25 +206,22 @@ function aiReply(q){
  else if(lq.includes('kaleido')||lq.includes('dua cermin')){
   a='Dua cermin bersudut θ, benda di garis bagi: n = 360/θ − 1 (bila 360/θ genap). θ=60°→5 bayangan, θ=90°→3, θ=30°→11. Cermin sejajar (θ→0°) → tak terhingga.'}
  else if(lq.includes('hasil')||lq.includes('analisis')){
-  a='Jalankan eksperimen (▶) lalu baca konsol "Analisis Otomatis". Setiap rekaman masuk ke Tabel Data & Riwayat di tab 🕓 LOG — kumpulkan beberapa baris, lalu export CSV untuk laporanmu!'}
+  a='Jalankan eksperimen (Play) lalu baca konsol "Analisis Otomatis". Setiap rekaman masuk ke Tabel Data & Riwayat di tab DATA — kumpulkan beberapa baris, lalu export CSV untuk laporanmu!'}
  else if(lq.includes('noise')||lq.includes('error')||lq.includes('ketidakpastian')){
-  a='Aktifkan "Noise pengukuran ±2%" di drawer 🎛 (cermin lengkung). Setiap rekaman mengandung ketidakpastian seperti alat nyata — bandingkan nilai terukur vs teori dan hitung persen errornya.'}
+  a='Aktifkan "Noise pengukuran ±2%" di drawer parameter (cermin lengkung). Setiap rekaman mengandung ketidakpastian seperti alat nyata — bandingkan nilai terukur vs teori dan hitung persen errornya.'}
  else if(lq.includes('apa')||lq.includes('jelaskan')||lq.includes('konsep')){
   a=CONCEPT[e]}
  else a=`Sedang memantau <b>${EXPS[e].short}</b>. ${CONCEPT[e].split('.')[0]}. Coba tanya: "rumus", "zona", "spion", "baur", atau "kaleido".`;
- return a+'<br><small>— mode demo · integrasi LLM asli menyusul</small>'}
+ return a+'<br><small>— asisten lokal · berbasis konsep eksperimen</small>'}
 export function aiSend(){
  const q=$('aiIn').value.trim();if(!q)return;
  aiBubble(q,true);$('aiIn').value='';sfx.click();
  setTimeout(()=>aiBubble(aiReply(q)),460)}
  $('aiChips').innerHTML=['Jelaskan konsepnya','Lima zona cekung','Kenapa kertas tidak seperti cermin?','Rumus penting']
  .map(c=>`<button>${c}</button>`).join('');
- /* FIX: onclick inline memakai $ & aiSend yang tidak diekspos ke window → ReferenceError.
-    Bind langsung di sini (modul ES tidak menaruh simbolnya di global scope). */
  [...$('aiChips').children].forEach(b=>b.onclick=()=>{$('aiIn').value=b.textContent;aiSend()});
 
 /* ================= RIWAYAT PER EKSPERIMEN ================= */
-/* definisi kolom parameter & hasil deskriptif per eksperimen */
 const HISTCOLS={
  DATAR:{params:[
    ['s (m)',(p)=>fmt(p.s,1)],
@@ -257,7 +252,7 @@ const HISTCOLS={
    ['Ukuran benda',(p)=>p.hh]],
   result:(p)=>{const n=kaleidoN(p.theta);
    return `Dua cermin bersudut θ = ${p.theta}° menghasilkan n = ${n} bayangan (360/θ = ${fmt(360/p.theta,1)}). Bayangan-bayangan terletak merata pada lingkaran berpusat di poros — prinsip kerja kaleidoskop.`}}};
-/* catat percobaan ke riwayat eksperimen aktif — snapshot parameter + hasil deskriptif penuh */
+
 export function addHist(){
  const e=S.exp,hc=HISTCOLS[e];
  const snap={...P()};
