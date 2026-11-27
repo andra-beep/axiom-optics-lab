@@ -205,9 +205,6 @@
     <div id="lkpdBox" class="g" onclick="event.stopPropagation()" style="display:none"></div>
   </div>
 
-  <!-- Panduan LKPD Terbimbing (Pojok Kiri Bawah) -->
-  <div id="lkpdBox" class="g" style="display:none"></div>
-
   <!-- Bilah Aksi Bawah -->
   <div id="dock" class="g">
     <button id="btnRecordObs" class="lab-pri-btn" onclick="playPause()" title="Catat hasil pengukuran saat ini ke tabel data">
@@ -250,16 +247,16 @@
     <button class="x" onclick="closeLeftDrawer()" title="Tutup Panel" data-icon="close" data-icon-size="14"></button>
   </div>
 
-  <!-- Info Topik Percobaan Aktif -->
+<!-- Info Topik Percobaan Aktif -->
   <div class="drawer-exp-bar">
     <div>
-      <small>PEMANTULAN CAHAYA</small>
+      <small id="drawerModTag">PEMANTULAN CAHAYA</small>
       <strong id="labSubTitle">Pemantulan Cermin Datar</strong>
     </div>
     <button class="exp-switch-btn" onclick="event.stopPropagation();togglePop('pMode')">Ganti</button>
   </div>
 
-  <div class="pBody on">
+  <div class="drawer-body">
     <div class="sec-lbl">MODE PEMBELAJARAN</div>
     <div class="presetRow" id="modeSwitchRow">
       <button id="btnModeFree" onclick="chooseMode('free')">Bebas</button>

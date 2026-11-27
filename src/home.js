@@ -89,39 +89,42 @@ const HERO_DATA={
  },
  refraction:{
   title:'Pembiasan<br><span>Cahaya</span>',
-  desc:'Mengapa sedotan terlihat patah di dalam gelas berisi air? Amati pembelokan sinar lintas medium dan pemantulan internal total.',
+  desc:'Mengapa sedotan terlihat patah di dalam gelas berisi air? Amati pembelokan sinar lintas medium, dispersi prisma, hingga lensa optik.',
   pills:[
-   {ico:'refract',txt:'Hukum Snellius'},
-   {ico:'ray',txt:'Indeks bias medium'},
-   {ico:'target',txt:'Sudut kritis'},
-   {ico:'table',txt:'Kurva sin θᵢ vs sin θᵣ'}
+   {ico:'flask',txt:'4 percobaan'},
+   {ico:'refract',txt:'Hukum Snellius & TIR'},
+   {ico:'ray',txt:'Dispersi prisma'},
+   {ico:'table',txt:'Lensa cembung & cekung'}
   ],
+  cta:'Mulai Bereksperimen',
   fTop:{sym:'n',eq:'n₁ sin θ₁ = n₂ sin θ₂',sub:'Hukum pembiasan Snellius'},
-  fBot:{sym:'θc',eq:'sin θc = n₂ / n₁',sub:'Syarat sudut kritis'}
+  fBot:{sym:'θc',eq:'sin θc = n₂ / n₁',sub:'Syarat sudut kritis TIR'}
  },
  diffraction:{
   title:'Kisi<br><span>Difraksi</span>',
-  desc:'Bagaimana celah mikroskopis memecah berkas laser menjadi pola terang-gelap? Ukur panjang gelombang cahaya melalui kisi difraksi.',
+  desc:'Bagaimana celah mikroskopis memecah berkas laser menjadi pola terang-gelap? Eksplorasi difraksi celah tunggal, kisi monokromatik, dan spektrometer.',
   pills:[
-   {ico:'diffract',txt:'Konstanta kisi d'},
-   {ico:'ray',txt:'Orde spektrum'},
-   {ico:'chart',txt:'Profil intensitas'},
-   {ico:'calc',txt:'Ukur panjang gelombang'}
+   {ico:'flask',txt:'3 percobaan'},
+   {ico:'diffract',txt:'Konstanta kisi d = 1/N'},
+   {ico:'chart',txt:'Profil intensitas I(y)'},
+   {ico:'table',txt:'Spektrometer dispersi'}
   ],
-  fTop:{sym:'d',eq:'d sin θ = n λ',sub:'Syarat maksimum difraksi'},
+  cta:'Mulai Bereksperimen',
+  fTop:{sym:'d',eq:'d sin θ = m λ',sub:'Syarat maksimum difraksi'},
   fBot:{sym:'N',eq:'d = 1 / N',sub:'Jarak antar celah kisi'}
  },
  interference:{
   title:'Interferensi<br><span>Cahaya</span>',
-  desc:'Apa yang terjadi ketika dua gelombang cahaya koheren saling bertemu? Eksplorasi pola frinji terang dan gelap pada celah ganda Young.',
+  desc:'Apa yang terjadi ketika dua gelombang cahaya koheren saling bertemu? Eksplorasi celah ganda Young, lapisan tipis anti-refleksi, dan cincin Newton.',
   pills:[
+   {ico:'flask',txt:'3 percobaan'},
    {ico:'interfere',txt:'Celah ganda Young'},
-   {ico:'ray',txt:'Superposisi fase'},
-   {ico:'chart',txt:'Jarak antar frinji'},
-   {ico:'table',txt:'Pola terang-gelap'}
+   {ico:'ray',txt:'Lapisan tipis'},
+   {ico:'table',txt:'Cincin Newton'}
   ],
+  cta:'Mulai Bereksperimen',
   fTop:{sym:'Δy',eq:'Δy = λ L / d',sub:'Jarak antar pita terang'},
-  fBot:{sym:'δ',eq:'d sin θ = m λ',sub:'Beda lintasan konstruktif'}
+  fBot:{sym:'rₘ',eq:'rₘ = √(m λ R / n)',sub:'Jari-jari cincin Newton'}
  }
 };
 
@@ -333,7 +336,9 @@ export function restartAuto(){clearInterval(window._auto)}
 export function enterActiveMod(){modEnter(curIdx)}
 export function modEnter(ri){
  const m=MODULES[ri];
- if(!m.live){toast('Modul '+m.name+' sedang dalam tahap pengembangan');return}
+ if(!m||!m.live){toast('Modul '+(m?m.name:'ini')+' sedang dalam tahap pengembangan');return}
+ curIdx=ri;
+ if(window.setModule)window.setModule(ri,true);
  showOvl('ovlMode');
 }
 
@@ -389,6 +394,7 @@ const layerObserver=new MutationObserver(()=>{
 layerObserver.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
 
 export function enterLab(){
+ if(window.setModule&&S.mod!==curIdx)window.setModule(curIdx,true);
  _showLab();
  if(location.hash!=='#/lab')location.hash='#/lab';
 }
@@ -421,6 +427,10 @@ function _showHome(){
  $('pDrawer')?.classList.remove('open');
  syncDrawerLayout();
  $('lab').classList.remove('on');$('home').classList.add('on');
+ if(typeof S.mod==='number'&&S.mod!==curIdx&&MODULES[S.mod]){
+  curIdx=S.mod;
+  renderShowcase(true,1);
+ }
  resetRun(true);
 }
 

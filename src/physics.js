@@ -1,7 +1,7 @@
 /* ============================================================
    AXIOM | physics.js — fungsi fisika murni (tanpa UI)
    ============================================================ */
-import {C} from './core.js';
+import {C,DEG,clamp} from './core.js';
 
 export function kaleidoN(th){const m=360/th;
  if(Math.abs(m-Math.round(m))<1e-9){const mi=Math.round(m);return mi%2===0?mi-1:mi}
@@ -22,3 +22,163 @@ export function curvedCalc(p,convex){
 export function physDatar(p){
  const s=+(p.s||0),h=+(p.h||0);
  return{sPrime:s,hPrime:h,M:1,path:2*s,tns:2*s/C*1e9}}
+
+/* nama medium optik berdasarkan indeks bias n */
+export function mediumName(n){
+ if(Math.abs(n-1.0)<.03)return'Udara';
+ if(Math.abs(n-1.33)<.03)return'Air';
+ if(Math.abs(n-1.36)<.03)return'Etanol';
+ if(Math.abs(n-1.46)<.03)return'Kuarsa';
+ if(Math.abs(n-1.50)<.04)return'Kaca Kerona';
+ if(Math.abs(n-1.65)<.04)return'Kaca Flinta';
+ if(Math.abs(n-2.42)<.05)return'Berlian';
+ return'Medium'}
+
+/* pembiasan bidang batas: Hukum Snellius & Pemantulan Internal Total (TIR) */
+export function snellCalc(p){
+ const n1=+(p.n1||1),n2=+(p.n2||1.5),th1=+(p.i||0);
+ const sin2=(n1/n2)*Math.sin(th1*DEG);
+ const tir=n1>n2&&sin2>=1-1e-9;
+ const th2=tir?null:Math.asin(clamp(sin2,-1,1))/DEG;
+ const thC=n1>n2?Math.asin(n2/n1)/DEG:null;
+ return{n1,n2,th1,th2,tir,thC,n21:n2/n1}}
+
+/* pembiasan prisma segitiga: sudut pembias beta, indeks bias n, sudut datang th1 */
+export function prismCalc(p){
+ const n=+(p.n||1.52),beta=+(p.beta||60),th1=+(p.i||45);
+ const r1=Math.asin(clamp(Math.sin(th1*DEG)/n,-1,1))/DEG;
+ const r2=beta-r1;
+ const sin2=n*Math.sin(r2*DEG);
+ const tir=Math.abs(sin2)>=1-1e-9;
+ const th2=tir?null:Math.asin(clamp(sin2,-1,1))/DEG;
+ const dev=tir?null:(th1+th2-beta);
+ const sinMin=n*Math.sin((beta/2)*DEG);
+ const devMin=sinMin<1?(2*Math.asin(sinMin)/DEG-beta):null;
+ return{n,beta,th1,r1,r2,th2,tir,dev,devMin}}
+
+/* lensa tipis: f bertanda (cembung +, cekung −); s' > 0 nyata (kanan), s' < 0 maya (kiri) */
+export function lensCalc(p,concave){
+ const fAbs=+(p.f||6),f=(concave?-1:1)*fAbs,den=p.s-f;
+ if(Math.abs(den)<.06)return{f,fAbs,inf:true};
+ const sp=f*p.s/den,M=-sp/p.s,hp=M*p.h;
+ let size='diperkecil';
+ if(Math.abs(Math.abs(M)-1)<.03)size='sama besar';
+ else if(Math.abs(M)>1)size='diperbesar';
+ return{f,fAbs,inf:false,sPrime:sp,M,hp,
+  real:sp>0,tegak:hp>0,size}}
+
+/* konversi panjang gelombang (380-750 nm) menjadi warna hex RGB */
+export function wavelengthToHex(nm){
+ const w=clamp(+(nm||532),380,750);
+ let r=0,g=0,b=0,f=1;
+ if(w<440){r=-(w-440)/(440-380);b=1}
+ else if(w<490){g=(w-440)/(490-440);b=1}
+ else if(w<510){g=1;b=-(w-510)/(510-490)}
+ else if(w<580){r=(w-510)/(580-510);g=1}
+ else if(w<645){r=1;g=-(w-645)/(645-580)}
+ else{r=1}
+ if(w<420)f=.35+.65*(w-380)/(420-380);
+ else if(w>700)f=.35+.65*(750-w)/(750-700);
+ const toHex=v=>Math.round(255*Math.pow(clamp(v*f,0,1),.82)).toString(16).padStart(2,'0');
+ return'#'+toHex(r)+toHex(g)+toHex(b)}
+
+/* difraksi celah tunggal Fraunhofer: a (mm), lam (nm), L (m) */
+export function singleSlitCalc(p){
+ const a_mm=+(p.a||0.08),lam_nm=+(p.lam||532),L=+(p.L||1.5);
+ const a=a_mm*1e-3,lam=lam_nm*1e-9;
+ const sin1=lam/a;
+ const pMax=Math.floor(a/lam);
+ const th1=sin1<1?Math.asin(sin1)/DEG:null;
+ const y1_m=th1!==null?L*Math.tan(th1*DEG):null;
+ const y1_mm=y1_m!==null?y1_m*1e3:null;
+ const width_mm=y1_mm!==null?2*y1_mm:null;
+ return{a_mm,lam_nm,L,sin1,th1,y1_m,y1_mm,width_mm,pMax,
+  intensity:y_m=>{
+   const sinTh=y_m/Math.hypot(y_m,L);
+   const beta=Math.PI*a*sinTh/lam;
+   if(Math.abs(beta)<1e-6)return 1;
+   const s=Math.sin(beta)/beta;
+   return s*s}}}
+
+/* kisi difraksi monokromatik: N (garis/mm), lam (nm), L (m) */
+export function gratingCalc(p){
+ const N=+(p.N||300),lam_nm=+(p.lam||532),L=+(p.L||1.2);
+ const d_m=1e-3/N,d_um=1000/N,lam=lam_nm*1e-9;
+ const mMax=Math.floor(d_m/lam);
+ const orders=[];
+ for(let m=0;m<=Math.min(mMax,6);m++){
+  const sinTh=m*lam/d_m;
+  if(sinTh>=1-1e-9)break;
+  const th=Math.asin(sinTh)/DEG;
+  const y_m=L*Math.tan(th*DEG);
+  orders.push({m,sinTh,th,y_m,y_cm:y_m*100});
+ }
+ return{N,d_m,d_um,lam_nm,L,mMax,orders}}
+
+/* spektrometer & dispersi cahaya putih pada kisi difraksi */
+export function spectroCalc(p){
+ const N=+(p.N||300),L=+(p.L||1.0),mOrd=Math.max(1,Math.round(+(p.mOrd||1)));
+ const d_m=1e-3/N,d_um=1000/N;
+ const bands=[
+  {name:'Ungu',lam:400,col:'#9D7BFF'},
+  {name:'Biru',lam:470,col:'#3ED6FF'},
+  {name:'Hijau',lam:532,col:'#41E8A5'},
+  {name:'Kuning',lam:585,col:'#FFE066'},
+  {name:'Merah',lam:680,col:'#FF5C7A'}];
+ const lines=bands.map(b=>{
+  const sinTh=mOrd*(b.lam*1e-9)/d_m;
+  const vis=sinTh<1-1e-9;
+  const th=vis?Math.asin(sinTh)/DEG:null;
+  const y_cm=vis?L*Math.tan(th*DEG)*100:null;
+  return{...b,sinTh,vis,th,y_cm}});
+ const vLine=lines[0],rLine=lines[lines.length-1];
+ const fullVis=vLine.vis&&rLine.vis;
+ const dTheta=fullVis?(rLine.th-vLine.th):null;
+ const dy_cm=fullVis?(rLine.y_cm-vLine.y_cm):null;
+ const overlap=(mOrd*680)>((mOrd+1)*400);
+ return{N,d_m,d_um,L,mOrd,lines,vLine,rLine,fullVis,dTheta,dy_cm,overlap}}
+
+/* interferensi celah ganda Young: d (mm), lam (nm), L (m) */
+export function youngCalc(p){
+ const d_mm=+(p.d||0.20),lam_nm=+(p.lam||532),L=+(p.L||1.5);
+ const d=d_mm*1e-3,lam=lam_nm*1e-9;
+ const dy_m=(lam*L)/d;
+ const dy_mm=dy_m*1e3;
+ const th1=Math.asin(clamp(lam/d,-1,1))/DEG;
+ const mMax=Math.floor(d/lam);
+ return{d_mm,lam_nm,L,dy_m,dy_mm,th1,mMax,
+  intensity:y_m=>{
+   const sinTh=y_m/Math.hypot(y_m,L);
+   const phi=Math.PI*d*sinTh/lam;
+   const c=Math.cos(phi);
+   return c*c}}}
+
+/* interferensi lapisan tipis (udara - lapisan nf - udara): nf, d (nm), lam (nm), i (°) */
+export function thinFilmCalc(p){
+ const nf=+(p.nf||1.33),d_nm=+(p.d||300),lam_nm=+(p.lam||532),th1=+(p.i||15);
+ const sinR=Math.sin(th1*DEG)/nf;
+ const r_deg=Math.asin(clamp(sinR,-1,1))/DEG;
+ const cosR=Math.cos(r_deg*DEG);
+ const opd_nm=2*nf*d_nm*cosR;
+ const orderRatio=opd_nm/lam_nm;
+ const relInt=Math.pow(Math.sin(Math.PI*orderRatio),2);
+ let state='Interferensi Parsial';
+ if(relInt>=0.85)state='KONSTRUKTIF (Terang)';
+ else if(relInt<=0.15)state='DESTRUKTIF (Gelap)';
+ return{nf,d_nm,lam_nm,th1,r_deg,cosR,opd_nm,orderRatio,relInt,state}}
+
+/* interferensi cincin Newton: R (m), lam (nm), n (indeks medium celah) */
+export function newtonCalc(p){
+ const R=+(p.R||1.5),lam_nm=+(p.lam||532),n=+(p.n||1.0);
+ const lam=lam_nm*1e-9;
+ const rDark1_mm=Math.sqrt((1*lam*R)/n)*1e3;
+ const rDark2_mm=Math.sqrt((2*lam*R)/n)*1e3;
+ const rDark3_mm=Math.sqrt((3*lam*R)/n)*1e3;
+ const rBright1_mm=Math.sqrt((0.5*lam*R)/n)*1e3;
+ return{R,lam_nm,n,rDark1_mm,rDark2_mm,rDark3_mm,rBright1_mm,
+  intensity:r_mm=>{
+   const r_m=r_mm*1e-3;
+   const d_m=(r_m*r_m)/(2*R);
+   const phi=(2*Math.PI*n*d_m)/lam;
+   const s=Math.sin(phi);
+   return s*s}}}

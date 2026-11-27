@@ -353,6 +353,7 @@ kbd{font-family:var(--fm);font-size:10px;background:rgba(255,255,255,.08);border
   color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);border:1px solid color-mix(in srgb,var(--acc) 32%,transparent);transition:.15s}
 .exp-switch-btn:hover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,transparent)}
 
+.drawer-body{flex:1;overflow-y:auto;padding:16px;min-height:0}
 .pBody{flex:1;overflow-y:auto;padding:16px;display:none;min-height:0}
 .pBody.on{display:block}
 .pBody.aic.on{display:flex;flex-direction:column}

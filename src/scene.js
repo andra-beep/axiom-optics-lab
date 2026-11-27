@@ -1,10 +1,12 @@
 /* ============================================================
-   AXIOM | scene.js — render canvas semua eksperimen
+   AXIOM | scene.js — render canvas semua eksperimen (Modul 01 & 02)
    ============================================================ */
 import {$,fmt,clamp,DEG} from './core.js';
 import {S,P,l1,l2} from './state.js';
-import {kaleidoN,curvedCalc,physDatar} from './physics.js';
+import {kaleidoN,curvedCalc,mediumName,snellCalc,prismCalc,lensCalc} from './physics.js';
 import {curFrame} from './engine.js';
+import {drawDiffractionScene} from './scene_diffraction.js';
+import {drawInterferenceScene} from './scene_interference.js';
 
 export const vp=$('bench');let vc=null;
 export function fitScene(){const d=devicePixelRatio||1;
@@ -25,25 +27,7 @@ function arrow(x1,y1,x2,y2,col,w,dash){
  vc.beginPath();vc.moveTo(x2,y2);
  vc.lineTo(x2-9*Math.cos(a-.42),y2-9*Math.sin(a-.42));
  vc.lineTo(x2-9*Math.cos(a+.42),y2-9*Math.sin(a+.42));vc.closePath();vc.fill()}
-function photonAlong(path,u,c1){
- if(u<=0||u>=1)return;
- const seg=path.length-1,dd=u*seg,i=Math.min(Math.floor(dd),seg-1),tt=dd-i;
- const px=lerp(path[i].x,path[i+1].x,tt),py=lerp(path[i].y,path[i+1].y,tt);
- lastPx=px;lastPy=py;
- if(S.o.trail){trailPts.push({x:px,y:py});if(trailPts.length>30)trailPts.shift()}
- trailPts.forEach((tp,i2)=>{const fr=i2/trailPts.length;
-  vc.fillStyle=c1+Math.round(fr*100).toString(16).padStart(2,'0');
-  vc.beginPath();vc.arc(tp.x,tp.y,2+fr*4,0,7);vc.fill()});
- vc.save();vc.shadowColor='#fff';vc.shadowBlur=18;
- const fg=vc.createRadialGradient(px-2,py-2,0,px,py,9);
- fg.addColorStop(0,'#fff');fg.addColorStop(1,c1);
- vc.fillStyle=fg;vc.beginPath();vc.arc(px,py,7,0,7);vc.fill();vc.restore()}
-function glowDot(x,y,c1){
- vc.save();vc.shadowColor='#fff';vc.shadowBlur=16;
- const g=vc.createRadialGradient(x,y,0,x,y,9);
- g.addColorStop(0,'#fff');g.addColorStop(1,c1);
- vc.fillStyle=g;vc.beginPath();vc.arc(x,y,7,0,7);vc.fill();vc.restore()}
-function drawScaleBar(x,y,scalePxPerM,c1){
+function drawScaleBar(x,y,scalePxPerM){
  const cands=[.1,.2,.5,1,2,5,10,20];
  let m=cands[cands.length-1];
  for(const c of cands){if(c*scalePxPerM>=70){m=c;break}}
@@ -79,24 +63,19 @@ export function drawScene(now){
  if(e==='DATAR')drawDatar(W,H,t,c1,c2,p,f);
  else if(e==='BAUR')drawBaur(W,H,t,c1,c2,p);
  else if(e==='KALEIDO')drawKaleido(W,H,t,c1,c2,p);
+ else if(e==='SNELLIUS')drawSnellius(W,H,t,c1,c2,p);
+ else if(e==='PRISMA')drawPrism(W,H,t,c1,c2,p);
+ else if(e==='LENSA_CEMBUNG'||e==='LENSA_CEKUNG')drawLens(W,H,t,c1,c2,p);
+ else if(drawDiffractionScene(vc,W,H,now)){}else if(drawDiffractionScene(vc,W,H,now)){}
+ else if(drawInterferenceScene(vc,W,H,now)){}
  else drawCurved(W,H,t,c1,c2,p,f);
  for(let i=burst.length-1;i>=0;i--){const b=burst[i];
   b.x+=b.vx/60;b.y+=b.vy/60;b.l-=.02;
   if(b.l<=0){burst.splice(i,1);continue}
   vc.fillStyle=(b.hit?'#41E8A5':c1)+Math.round(b.l*200).toString(16).padStart(2,'0');
   vc.beginPath();vc.arc(b.x,b.y,2.6,0,7);vc.fill()}}
-
-/* ---- E1: cermin datar — konstruksi bayangan presisi PhET (benda digeser, cermin tetap) ----
-   Aturan main (diamati dari PhET Geometric Optics, mode Mirror-flat):
-   1. Semua sinar dalam satu set berasal dari SATU titik sumber.
-   2. Pantulan = refleksi vektor terhadap normal horizontal, diteruskan SAMPAI TEPI KANVAS.
-   3. Ekstensi maya (dashed) sewarna setnya, dari titik pantul PERSIS ke titik bayangan
-      sumber (ix=2·OX−sx, iy=sy) — karena itu perpanjangan eksak sinar pantul.
-   4. Marginal = 2 sinar ke tepi bukaan; Principal = tegak lurus + sinar ke kaki cermin;
-      Many = 9 sinar rapat; None = bersih.
-   5. Titik Kedua (oranye, 35% tinggi lilin) punya set sinar sendiri + bayangan titiknya. */
-function drawDatar(W,H,t,c1,c2,p,f){
- /* skala: muat benda s di kiri cermin DAN bayangan s′ di kanan (simetris) */
+/* ---- E1: cermin datar ---- */
+function drawDatar(W,H,t,c1,c2,p){
  const OX=Math.round(W*.5),OY=Math.round(H*.48);
  const scale=Math.max(10,Math.min(48,(OX-200)/Math.max(p.s,1.5),
   (W-OX-130)/Math.max(p.s,1.5),(OY-95)/Math.max(p.h,1)));
@@ -104,16 +83,15 @@ function drawDatar(W,H,t,c1,c2,p,f){
  const bs=p.s*scale;
  const mode=p.rays||'marginal';
  const ORANGE='#FF7A1A';
- /* ===== sumbu utama dashed ala PhET ===== */
+
  vc.setLineDash([6,6]);vc.strokeStyle='rgba(140,160,220,.5)';vc.lineWidth=1.5;
  vc.beginPath();vc.moveTo(70,OY);vc.lineTo(W-80,OY);vc.stroke();vc.setLineDash([]);
  vc.fillStyle='rgba(148,166,195,.75)';vc.font='9px JetBrains Mono';vc.textAlign='left';
  vc.fillText('Optical Axis',74,OY-8);
- /* ===== bidang cermin: garis panduan tipis setinggi kanvas (ala PhET) =====
-    sinar tegak lurus tetap memantul di bidang ini walau di luar bukaan cermin */
+
  vc.strokeStyle='rgba(157,123,255,.15)';vc.lineWidth=1;
  vc.beginPath();vc.moveTo(OX,18);vc.lineTo(OX,H-26);vc.stroke();
- /* ===== cermin vertikal (TETAP di OX, simetris terhadap sumbu) ===== */
+
  vc.save();vc.shadowColor='rgba(200,220,255,.7)';vc.shadowBlur=14;
  const mg=vc.createLinearGradient(0,OY-halfLenPx,0,OY+halfLenPx);
  mg.addColorStop(0,'#6E7F99');mg.addColorStop(.5,'#E8F0FC');mg.addColorStop(1,'#6E7F99');
@@ -122,7 +100,7 @@ function drawDatar(W,H,t,c1,c2,p,f){
  vc.shadowBlur=0;vc.strokeStyle='rgba(255,255,255,.25)';vc.lineWidth=8;
  vc.beginPath();vc.moveTo(OX+5,OY-halfLenPx+6);vc.lineTo(OX+5,OY+halfLenPx-6);vc.stroke();
  vc.restore();vc.lineCap='butt';
- /* ===== benda lilin di kiri + kembaran mayanya ===== */
+
  const bx=OX-bs,byTop=OY-p.h*scale;
  const bw=Math.max(9,scale*.38);
  const drawCandle=(x,topY,ghost)=>{
@@ -143,19 +121,18 @@ function drawDatar(W,H,t,c1,c2,p,f){
   fg2.addColorStop(0,'#FFF3C9');fg2.addColorStop(.5,'#FFC46B');fg2.addColorStop(1,'rgba(255,140,60,0)');
   vc.fillStyle=fg2;vc.beginPath();vc.arc(x,topY-6*fl,10*fl,0,7);vc.fill();
   vc.restore()};
- const An={x:bx,y:byTop};                       /* titik sumber utama: puncak lilin */
- const C2={x:bx,y:OY-(OY-byTop)*.35};           /* titik kedua: 35% tinggi dari bawah */
- const img={x:2*OX-bx,y:byTop};                 /* bayangan: s′=s, h′=h (tepat) */
- /* gambar bayangan maya dulu (di bawah sinar, ala PhET) */
+
+ const An={x:bx,y:byTop};
+ const C2={x:bx,y:OY};
+ const img={x:2*OX-bx,y:byTop};
+
  if(S.o.img!==false){
   drawCandle(img.x,byTop,true);
   if(S.o.titik2!==false){
    vc.save();vc.strokeStyle=ORANGE;vc.lineWidth=1.8;vc.setLineDash([3,3]);
    vc.beginPath();vc.arc(img.x,C2.y,4.5,0,7);vc.stroke();vc.setLineDash([]);vc.restore()}}
  drawCandle(bx,byTop,false);
- /* ===== MESIN SINAR presisi PhET =====
-    refleksi vektor r=d−2(d·n)n dengan n=(1,0); pantulan diteruskan sampai
-    sedikit lewat tepi kiri kanvas; dashed = perpanjangan eksak ke (ix,iy). */
+
  const raySet=(sx,sy,hits,col)=>{
   const ix=2*OX-sx,iy=sy;
   hits.forEach(m=>{
@@ -172,22 +149,22 @@ function drawDatar(W,H,t,c1,c2,p,f){
     vc.beginPath();vc.moveTo(m.x,m.y);vc.lineTo(ix,iy);vc.stroke();
     vc.setLineDash([])}
    vc.restore()})};
- /* titik pantul per mode (semua dari titik sumber yang sama) */
+
  const topM={x:OX,y:OY-halfLenPx+8},botM={x:OX,y:OY+halfLenPx-8},foot={x:OX,y:OY};
  const hitsFor=sy=>{
   if(mode==='marginal')return[topM,botM];
   if(mode==='principal')return[{x:OX,y:sy},foot];
   if(mode==='many'){const a=[];for(let k=0;k<9;k++)a.push({x:OX,y:topM.y+(botM.y-topM.y)*k/8});return a}
   return[]};
- /* ===== gambar sinar sesuai MODE (set oranye dulu, set utama di atas) ===== */
+
  if(mode!=='none'){
   if(S.o.titik2!==false)raySet(C2.x,C2.y,hitsFor(C2.y),ORANGE);
   raySet(An.x,An.y,hitsFor(An.y),c1)}
- /* titik kedua pada badan lilin (selalu tampil saat aktif, termasuk mode none) */
+
  if(S.o.titik2!==false){
   vc.save();vc.fillStyle=ORANGE;vc.shadowColor=ORANGE;vc.shadowBlur=8;
   vc.beginPath();vc.arc(C2.x,C2.y,4.5,0,7);vc.fill();vc.restore()}
- /* ===== label teks (toggle 'Label teks') ===== */
+
  vc.font='10px JetBrains Mono';vc.textAlign='center';
  if(S.o.labels!==false){
   vc.fillStyle='rgba(237,242,252,.75)';vc.fillText('Object',bx,OY+18);
@@ -195,7 +172,7 @@ function drawDatar(W,H,t,c1,c2,p,f){
    vc.fillStyle='#9D7BFF';vc.fillText('Virtual Image',img.x,OY+18);
    vc.fillStyle='rgba(237,242,252,.55)';vc.fillText('s='+fmt(p.s,1)+'m',(bx+OX)/2,OY+34);
    vc.fillStyle='#9D7BFF';vc.fillText("s'="+fmt(p.s,1)+'m',(OX+img.x)/2,OY+34)}}
- /* ===== partikel amb: mengikuti sinar aktual pertama (bukan jalur tempelan) ===== */
+
  if(S.o.amb&&mode!=='none'){
   const h0=hitsFor(An.y)[0];
   let adx=h0.x-An.x,ady=h0.y-An.y;const adl=Math.hypot(adx,ady)||1;adx/=adl;ady/=adl;
@@ -207,6 +184,7 @@ function drawDatar(W,H,t,c1,c2,p,f){
    else{const u2=(q.p-.45)/.55;ax=h0.x+arx*u2*RL;ay=h0.y+ary*u2*RL}
    vc.fillStyle=c1+'40';vc.beginPath();vc.arc(ax,ay,1.6,0,7);vc.fill()})}
 }
+
 /* ---- E2: baur vs teratur ---- */
 function drawBaur(W,H,t,c1,c2,p){
  const OX=W*.42,OY=H*.5;
@@ -240,7 +218,7 @@ function drawBaur(W,H,t,c1,c2,p){
  vc.stroke();vc.shadowBlur=0;vc.lineCap='butt';
  vc.fillStyle='rgba(237,242,252,.65)';vc.font='10px JetBrains Mono';vc.textAlign='center';
  vc.fillText(p.rough<10?'PERMUKAAN HALUS → TERATUR (specular)':'PERMUKAAN KASAR → BAUR (difus)',OX,OY+155);
- if(S.o.amb){ambPh.forEach((q,k)=>{
+ if(S.o.amb){ambPh.forEach((q)=>{
   q.p=(q.p+.005)%1;
   let ax,ay;
   if(q.p<.5){ax=lerp(inX,OX,q.p*2);ay=lerp(inY,OY,q.p*2)}
@@ -304,24 +282,8 @@ function drawKaleido(W,H,t,c1,c2,p){
   vc.save();vc.shadowColor='#fff';vc.shadowBlur=14;
   vc.fillStyle='#fff';vc.beginPath();vc.arc(lastPx,lastPy,6,0,7);vc.fill();vc.restore()}}
 
-/* ---- E4: cermin cekung & cembung — konstruksi bayangan presisi PhET ----
-   Aturan main (amati-tiru dari PhET Geometric Optics: 7 screenshot Convex
-   Mirror + source v1.3 LightRays.ts / Optic.ts / LightRay.ts):
-   1. Sinar dalam satu set berasal dari SATU titik sumber (puncak lilin =
-      set utama; titik kedua 35% tinggi = set oranye).
-   2. Arah pantul = garis EKSAK titik-pantul <-> titik bayangan paraksial A'
-      (PhET getTransmittedRay) -> perpanjangan dashed selalu konvergen
-      PERSIS di ujung bayangan untuk semua mode.
-   3. Marginal = 3 sinar (puncak cermin + 2 tepi busur). Principal = 3 sinar
-      istimewa yang menabrak BIDANG VERTIKAL cermin: sejajar sumbu, melalui
-      puncak, menuju F — tetap memantul walau di luar bukaan (ala PhET).
-   4. Many = kipas 20 sinar +/-60°; sinar yang meleset dari bukaan
-      diteruskan LURUS sampai tepi kanvas (PhET: no intersection).
-   5. Pantulan diteruskan sampai tepi kanvas; dashed maya sewarna set dan
-      hanya muncul saat bayangan MAYA (nyata: sinar konvergen di bayangan).
-   6. s = f: semua pantulan SEJAJAR (bayangan di tak hingga), sinar menuju
-      F lepas lurus tanpa memantul — persis perilaku PhET. */
-function drawCurved(W,H,t,c1,c2,p,f){
+/* ---- E4: cermin cekung & cembung ---- */
+function drawCurved(W,H,t,c1,c2,p){
  const convex=S.exp==='CEMBUNG';
  const cc=curvedCalc(p,convex);
  const mode=p.rays||'marginal';
@@ -330,7 +292,7 @@ function drawCurved(W,H,t,c1,c2,p,f){
  const xL=170,xR=W-140;
  const cxS=Math.round((xL+xR)/2);
  const sImg=cc.inf?0:cc.sPrime,hImg=cc.inf?0:cc.hp;
- /* iterasi skala: muat benda, R, F, dan bayangan (posisi + tinggi) */
+
  let scale=46,Vx=0,bx=0,Rpx=0,Rpt=0,Fpt=0,xb=0,halfH=140;
  for(let it=0;it<90;it++){
   Rpx=Math.max(90,p.R*scale);
@@ -354,22 +316,21 @@ function drawCurved(W,H,t,c1,c2,p,f){
  halfH=Math.min(Math.max(110,Rpx*.8),300,cy-75,H-125-cy,Rpx*.98);
  xb=cc.inf?Vx:Vx-sImg*scale;
  const yb=cc.inf?cy:cy-hImg*scale;
- /* geometri busur yang DIGAMBAR — semua titik pantul mengacu ke sini */
+
  const Cc={x:convex?Vx+Rpx:Vx-Rpx,y:cy};
  const thm=Math.asin(Math.min(halfH/Rpx,.95));
  const sag=Rpx*(1-Math.cos(thm));
  const vertH={x:Vx,y:cy},topH={x:convex?Vx+sag:Vx-sag,y:cy-halfH},
   botH={x:topH.x,y:cy+halfH};
- /* ===== sumbu utama dashed ala PhET ===== */
+
  vc.setLineDash([6,6]);vc.strokeStyle='rgba(140,160,220,.5)';vc.lineWidth=1.5;
  vc.beginPath();vc.moveTo(70,cy);vc.lineTo(W-80,cy);vc.stroke();vc.setLineDash([]);
  vc.fillStyle='rgba(148,166,195,.75)';vc.font='9px JetBrains Mono';vc.textAlign='left';
  vc.fillText('Optical Axis',74,cy-8);
- /* ===== bidang vertikal cermin setinggi kanvas =====
-    inilah permukaan tabrak mode Principal (ala PhET OpticVerticalAxis) */
+
  vc.strokeStyle='rgba(157,123,255,.15)';vc.lineWidth=1;
  vc.beginPath();vc.moveTo(Vx,18);vc.lineTo(Vx,H-26);vc.stroke();
- /* ===== ZONA I II III IV (fitur app, toggle) ===== */
+
  const xs=[bx,Rpt,Fpt,Vx,xb].filter(x=>isFinite(x));
  const axL=Math.max(70,Math.min(...xs)-55);
  const axR=Math.min(W-85,Math.max(...xs)+55+90);
@@ -384,7 +345,7 @@ function drawCurved(W,H,t,c1,c2,p,f){
   vc.fillText('IV',zc(Vx+70),cy);
   vc.textBaseline='alphabetic';
  }
- /* ===== TITIK F (dot kuning ala PhET) + tick R ===== */
+
  if(S.o.fclabel){
   vc.save();
   vc.fillStyle='#F7D046';vc.strokeStyle='rgba(50,52,66,.85)';vc.lineWidth=1.5;
@@ -396,7 +357,7 @@ function drawCurved(W,H,t,c1,c2,p,f){
   vc.fillText('R',Rpt,cy-12);
   vc.restore();
  }
- /* ===== busur cermin: punggung gelap + lapisan reflektif + kilau ===== */
+
  vc.save();
  vc.strokeStyle='rgba(18,24,44,.95)';vc.lineWidth=7;
  vc.beginPath();
@@ -418,13 +379,14 @@ function drawCurved(W,H,t,c1,c2,p,f){
  else vc.arc(Cc.x,cy,Math.max(Rpx-4,36),-thm,thm);
  vc.stroke();
  vc.restore();vc.lineCap='butt';
- /* ===== lilin: benda + bayangan (kembar dashed maya / solid terbalik nyata) ===== */
+
  const bw=Math.max(9,scale*.38);
  const byTop=cy-p.h*scale;
- const A={x:bx,y:byTop};                        /* puncak lilin (set utama) */
- const C2={x:bx,y:cy-(cy-byTop)*.35};           /* titik kedua: 35% dari bawah */
+ const A={x:bx,y:byTop};
+ const C2={x:bx,y:cy};
  const imgVis=!cc.inf&&xb>=xL-30&&xb<=W-40&&Math.abs(yb-cy)<=H-60;
- const y2=cc.inf?cy:cy-(cy-yb)*.35;             /* bayangan titik kedua */
+ const y2=cy;
+
  const drawCandle=(x,topY,ghost)=>{
   vc.save();
   const fl=1+.12*Math.sin(t*9),fd=topY>cy?1:-1,fy=topY+fd*6*fl;
@@ -444,18 +406,14 @@ function drawCurved(W,H,t,c1,c2,p,f){
   fg2.addColorStop(0,'#FFF3C9');fg2.addColorStop(.5,'#FFC46B');fg2.addColorStop(1,'rgba(255,140,60,0)');
   vc.fillStyle=fg2;vc.beginPath();vc.arc(x,fy,10*fl,0,7);vc.fill();
   vc.restore()};
+
  if(S.o.img!==false&&!cc.inf&&imgVis)drawCandle(xb,yb,cc.sPrime<0);
  drawCandle(bx,byTop,false);
- /* ===== MESIN SINAR presisi PhET =====
-    pantul = garis eksak titik pantul <-> titik bayangan SETnya (dipaksa
-    ke kiri); dashed = perpanjangan maya sewarna, berakhir PERSIS di situ. */
+
  const imgRefl=(Px,Py,tx,ty)=>{
   let ux=Px-tx,uy=Py-ty;const L=Math.hypot(ux,uy)||1;ux/=L;uy/=L;
   if(ux>0){ux=-ux;uy=-uy}
   return{ux,uy}};
- /* FIX fisika: s=f → semua sinar pantul SEJAJAR, arahnya sejajar garis C–sumber
-    (sumbu bantu). Versi lama mengarah ke dasar lilin (bx,cy) → sinar justru
-    konvergen ke satu titik — salah optik & kontradiksi pesan "SEJAJAR". */
  const uInf=(sx,sy)=>{let ux=sx-Cc.x,uy=sy-Cc.y;
   if(!convex){ux=-ux;uy=-uy}
   const L=Math.hypot(ux,uy)||1;
@@ -471,7 +429,7 @@ function drawCurved(W,H,t,c1,c2,p,f){
    vc.save();
    if(!plain){vc.shadowColor=col;vc.shadowBlur=8}
    vc.strokeStyle=col;vc.lineWidth=2.4;
-   if(hP.free){ /* sinar lepas: diteruskan lurus sampai tepi (ala PhET) */
+   if(hP.free){
     const dl=Math.hypot(hP.x-sx,hP.y-sy)||1;
     const T=edgeT(sx,sy,(hP.x-sx)/dl,(hP.y-sy)/dl);
     vc.beginPath();vc.moveTo(sx,sy);
@@ -488,15 +446,15 @@ function drawCurved(W,H,t,c1,c2,p,f){
     vc.beginPath();vc.moveTo(hP.x,hP.y);vc.lineTo(tx,ty);vc.stroke();
     vc.setLineDash([])}
    vc.restore()})};
- /* titik pantul per mode (PhET LightRays.getRayDirections) */
- const focHit=sy=>{ /* sinar menuju F menabrak BIDANG VERTIKAL cermin */
+
+ const focHit=sy=>{
   const fx=convex?Vx+Rpx/2:Vx-Rpx/2;
   let dx=fx-bx,dy=cy-sy;
   if(Math.abs(dx)<Math.abs(dy)*1e-3)
-   return{free:true,x:bx,y:sy+(dy>=0?1:-1)};  /* s=f: lepas lurus */
-  if(dx<0){dx=-dx;dy=-dy}                     /* PhET: negate agar ke kanan */
+   return{free:true,x:bx,y:sy+(dy>=0?1:-1)};
+  if(dx<0){dx=-dx;dy=-dy}
   return{x:Vx,y:sy+dy*(Vx-bx)/dx}};
- const arcHit=(sx,sy,dxu,dyu)=>{ /* perpotongan sinar dengan busur digambar */
+ const arcHit=(sx,sy,dxu,dyu)=>{
   const ox=sx-Cc.x,oy=sy-Cc.y;
   const bq=2*(ox*dxu+oy*dyu),cq=ox*ox+oy*oy-Rpx*Rpx;
   const disc=bq*bq-4*cq;if(disc<0)return null;
@@ -515,21 +473,21 @@ function drawCurved(W,H,t,c1,c2,p,f){
    const h3=focHit(sy);
    if(h3)out.push(h3);
    return out}
-  const out=[]; /* many: kipas 20 sinar +/-60° (PhET MANY_FAN_ANGLE=120°) */
+  const out=[];
   for(let i=0;i<20;i++){
    const a=(-60+120*i/19)*DEG;
    out.push(arcHit(bx,sy,Math.cos(a),Math.sin(a))||
     {free:true,x:bx+Math.cos(a),y:sy+Math.sin(a)})}
   return out};
- /* ===== gambar sinar: set oranye dulu, set utama di atas ===== */
+
  if(mode!=='none'){
   const plain=mode==='many';
   if(S.o.titik2!==false)raySet(C2.x,C2.y,buildHits(C2.y),ORANGE,plain,xb,y2);
   raySet(A.x,A.y,buildHits(A.y),c1,plain,xb,yb)}
- /* ===== busur i = r di puncak cermin (set utama, toggle arcs) ===== */
+
  if(S.o.arcs&&(mode==='marginal'||mode==='principal')){
   const dir=cc.inf?uInf(A.x,A.y):imgRefl(vertH.x,vertH.y,xb,yb);
-  const aN=Math.PI; /* normal di puncak menghadap benda */
+  const aN=Math.PI;
   const aI=Math.atan2(A.y-vertH.y,A.x-vertH.x);
   const aR=Math.atan2(dir.uy,dir.ux);
   const arcB=(a1,a2,r)=>{let dd=a2-a1;while(dd>Math.PI)dd-=2*Math.PI;
@@ -548,21 +506,21 @@ function drawCurved(W,H,t,c1,c2,p,f){
   vc.fillStyle=c1;
   vc.fillText('r',vertH.x+Math.cos(mid2)*74,vertH.y+Math.sin(mid2)*74+3);
  }
- /* ===== titik kedua: dot oranye pada benda + ring pada bayangannya ===== */
+
  if(S.o.titik2!==false){
   vc.save();vc.fillStyle=ORANGE;vc.shadowColor=ORANGE;vc.shadowBlur=8;
   vc.beginPath();vc.arc(C2.x,C2.y,4.5,0,7);vc.fill();vc.restore();
   if(S.o.img!==false&&!cc.inf&&imgVis){
    vc.save();vc.strokeStyle=ORANGE;vc.lineWidth=1.8;vc.setLineDash([3,3]);
    vc.beginPath();vc.arc(xb,y2,4.5,0,7);vc.stroke();vc.setLineDash([]);vc.restore()}}
- /* ===== pesan khusus: s=f (sejajar) / bayangan keluar bingkai ===== */
+
  if(cc.inf){
   vc.fillStyle='rgba(237,242,252,.85)';vc.font='11px JetBrains Mono';vc.textAlign='left';
   vc.fillText('s = f → sinar pantul SEJAJAR → bayangan di tak hingga (s′ = ∞)',axL+20,cy-24)
  }else if(!imgVis){
   vc.fillStyle='rgba(255,196,107,.85)';vc.font='9px JetBrains Mono';vc.textAlign='center';
   vc.fillText('* bayangan di luar bingkai (nilai aktual di HUD)',cxS,H-34)}
- /* ===== label teks (toggle 'Label teks') ===== */
+
  vc.font='10px JetBrains Mono';vc.textAlign='center';
  if(S.o.labels!==false){
   vc.fillStyle='rgba(237,242,252,.75)';
@@ -575,7 +533,7 @@ function drawCurved(W,H,t,c1,c2,p,f){
    vc.fillText(real?'Real Image':'Virtual Image',xb,ly);
    vc.fillText("s'="+fmt(Math.abs(cc.sPrime),2)+'m · '+(real?'nyata':'maya')+' '+
     (cc.tegak?'tegak':'terbalik')+' '+cc.size,xb,ly+14)}}
- /* ===== partikel amb: mengikuti sinar aktual pertama ===== */
+
  if(S.o.amb&&mode!=='none'){
   const hs=buildHits(A.y);
   const h0=hs.find(h=>!h.free)||hs[0];
@@ -593,48 +551,472 @@ function drawCurved(W,H,t,c1,c2,p,f){
      if(q.p<.45){ax=lerp(A.x,h0.x,q.p/.45);ay=lerp(A.y,h0.y,q.p/.45)}
      else{const w=(q.p-.45)/.55;ax=h0.x+u2.ux*w*T;ay=h0.y+u2.uy*w*T}}
     vc.fillStyle=c1+'40';vc.beginPath();vc.arc(ax,ay,1.6,0,7);vc.fill()})}}
- drawScaleBar(186,H-30,scale,c1)}
+ drawScaleBar(186,H-30,scale)}
 
 /* ============================================================
-   AUTO-POSITION: parkirkan konsol analisis di zona kanvas
-   yang paling kosong (diukur dari piksel terang scene)
+   MODUL 02 — E1: HUKUM SNELLIUS & PEMANTULAN INTERNAL TOTAL
+   ============================================================ */
+function drawSnellius(W,H,t,c1,c2,p){
+ const OX=Math.round(W*.5),OY=Math.round(H*.5);
+ const sc=snellCalc(p);
+
+ /* Latar medium 1 (atas) & medium 2 (bawah) dengan opasitas sebanding indeks bias */
+ const a1=clamp((sc.n1-1)*.18,0,.32);
+ const a2=clamp((sc.n2-1)*.22,0,.38);
+ vc.fillStyle=`rgba(94,160,255,${a1})`;
+ vc.fillRect(0,0,W,OY);
+ vc.fillStyle=`rgba(157,123,255,${a2})`;
+ vc.fillRect(0,OY,W,H-OY);
+
+ /* Garis batas dua medium */
+ const ig=vc.createLinearGradient(0,OY,W,OY);
+ ig.addColorStop(0,'transparent');
+ ig.addColorStop(.2,c1+'88');
+ ig.addColorStop(.5,'#E8F0FC');
+ ig.addColorStop(.8,c1+'88');
+ ig.addColorStop(1,'transparent');
+ vc.strokeStyle=ig;vc.lineWidth=2.5;
+ vc.beginPath();vc.moveTo(0,OY);vc.lineTo(W,OY);vc.stroke();
+
+ /* Garis normal vertikal (putus-putus) */
+ const normH=Math.min(H*.36,230);
+ vc.setLineDash([6,6]);vc.strokeStyle='rgba(237,242,252,.42)';vc.lineWidth=1.4;
+ vc.beginPath();vc.moveTo(OX,OY-normH);vc.lineTo(OX,OY+normH);vc.stroke();vc.setLineDash([]);
+ vc.fillStyle='rgba(148,166,195,.75)';vc.font='9px JetBrains Mono';vc.textAlign='center';
+ vc.fillText('Garis Normal',OX,OY-normH-8);
+
+ /* Garis referensi sudut kritis jika n1 > n2 */
+ if(sc.thC!==null){
+  const rc=sc.thC*DEG,Lc=normH*.92;
+  vc.setLineDash([3,5]);vc.strokeStyle='rgba(255,196,107,.45)';vc.lineWidth=1.3;
+  vc.beginPath();vc.moveTo(OX,OY);vc.lineTo(OX-Math.sin(rc)*Lc,OY-Math.cos(rc)*Lc);vc.stroke();
+  vc.setLineDash([]);
+  if(S.o.labels!==false){
+   vc.fillStyle='rgba(255,196,107,.85)';vc.font='9px JetBrains Mono';
+   vc.fillText('θc='+fmt(sc.thC,1)+'°',OX-Math.sin(rc)*(Lc+18),OY-Math.cos(rc)*(Lc+14))}}
+
+ /* Sinar datang dari kuadran kiri atas menuju (OX, OY) */
+ const rayLen=Math.min(W*.38,H*.42,320);
+ const r1=sc.th1*DEG;
+ const inX=OX-Math.sin(r1)*rayLen,inY=OY-Math.cos(r1)*rayLen;
+ vc.save();
+ vc.shadowColor=c1;vc.shadowBlur=12;
+ vc.strokeStyle=c1;vc.lineWidth=3.2;
+ vc.beginPath();vc.moveTo(inX,inY);vc.lineTo(OX,OY);vc.stroke();
+ /* Panah arah datang */
+ const mx1=lerp(inX,OX,.52),my1=lerp(inY,OY,.52);
+ arrow(mx1-Math.sin(r1)*10,my1-Math.cos(r1)*10,mx1,my1,c1,2);
+
+ /* Sinar pantul parsial (atau 100% terang saat TIR) */
+ if(S.o.refl!==false||sc.tir){
+  const reflX=OX+Math.sin(r1)*rayLen,reflY=OY-Math.cos(r1)*rayLen;
+  vc.globalAlpha=sc.tir?1:.36;
+  vc.strokeStyle=sc.tir?'#FF6B81':c1;
+  vc.lineWidth=sc.tir?3.2:2;
+  vc.beginPath();vc.moveTo(OX,OY);vc.lineTo(reflX,reflY);vc.stroke();
+  if(sc.tir){
+   const mrX=lerp(OX,reflX,.5),mrY=lerp(OY,reflY,.5);
+   arrow(mrX-Math.sin(r1)*10,mrY+Math.cos(r1)*10,mrX,mrY,'#FF6B81',2)}
+  vc.globalAlpha=1}
+
+ /* Sinar bias di medium 2 (jika tidak TIR) */
+ let outX=OX,outY=OY;
+ if(!sc.tir){
+  const r2=sc.th2*DEG;
+  outX=OX+Math.sin(r2)*rayLen;outY=OY+Math.cos(r2)*rayLen;
+  vc.shadowColor=c2;vc.shadowBlur=12;
+  vc.strokeStyle=c2;vc.lineWidth=3.2;
+  vc.beginPath();vc.moveTo(OX,OY);vc.lineTo(outX,outY);vc.stroke();
+  const mx2=lerp(OX,outX,.52),my2=lerp(OY,outY,.52);
+  arrow(mx2-Math.sin(r2)*10,my2-Math.cos(r2)*10,mx2,my2,c2,2)}
+ vc.restore();
+
+ /* Busur sudut θ1 & θ2 */
+ if(S.o.arcs!==false){
+  vc.lineWidth=2;
+  const aN1=-Math.PI/2,aIn=-Math.PI/2-r1;
+  vc.strokeStyle=c1;
+  vc.beginPath();vc.arc(OX,OY,46,aIn,aN1);vc.stroke();
+  vc.fillStyle=c1;vc.font='10px JetBrains Mono';vc.textAlign='center';
+  vc.fillText('θ₁='+fmt(sc.th1,0)+'°',OX-Math.sin(r1/2)*68,OY-Math.cos(r1/2)*68);
+  if(!sc.tir){
+   const r2=sc.th2*DEG;
+   const aN2=Math.PI/2,aOut=Math.PI/2-r2;
+   vc.strokeStyle='#41E8A5';
+   vc.beginPath();vc.arc(OX,OY,52,aOut,aN2);vc.stroke();
+   vc.fillStyle='#41E8A5';
+   vc.fillText('θ₂='+fmt(sc.th2,1)+'°',OX+Math.sin(r2/2)*74,OY+Math.cos(r2/2)*74+4)
+  }else{
+   vc.fillStyle='#FF6B81';vc.font='700 11px JetBrains Mono';
+   vc.fillText('PEMANTULAN INTERNAL TOTAL (TIR) · θᵣ = '+fmt(sc.th1,0)+'°',OX,OY+46)}}
+
+ /* Label nama medium & indeks bias */
+ if(S.o.labels!==false){
+  vc.font='600 11px JetBrains Mono';vc.textAlign='left';
+  vc.fillStyle='rgba(237,242,252,.85)';
+  vc.fillText(`MEDIUM 1 · ${mediumName(sc.n1)} (n₁ = ${fmt(sc.n1,2)})`,96,OY-22);
+  vc.fillText(`MEDIUM 2 · ${mediumName(sc.n2)} (n₂ = ${fmt(sc.n2,2)})`,96,OY+30)}
+
+ /* Partikel foton bergerak */
+ if(S.o.amb!==false){
+  ambPh.forEach((q,k)=>{
+   q.p=(q.p+.005+.002*(k%3))%1;
+   let ax,ay;
+   if(q.p<.5){const u=q.p*2;ax=lerp(inX,OX,u);ay=lerp(inY,OY,u)}
+   else{const u=(q.p-.5)*2;
+    if(sc.tir){ax=lerp(OX,OX+Math.sin(r1)*rayLen,u);ay=lerp(OY,OY-Math.cos(r1)*rayLen,u)}
+    else{ax=lerp(OX,outX,u);ay=lerp(OY,outY,u)}}
+   vc.fillStyle=(sc.tir?'#FF6B81':c1)+'66';vc.beginPath();vc.arc(ax,ay,1.8,0,7);vc.fill()})}
+}
+
+/* ============================================================
+   MODUL 02 — E2: PEMBIASAN & DISPERSI PRISMA SEGITIGA
+   ============================================================ */
+function drawPrism(W,H,t,c1,c2,p){
+ const OX=Math.round(W*.5),OY=Math.round(H*.52);
+ const pc=prismCalc(p);
+ const side=Math.min(W*.34,H*.56,280);
+ const halfB=(pc.beta/2)*DEG;
+ const hTri=side*Math.cos(halfB),halfW=side*Math.sin(halfB);
+
+ /* Tiga titik sudut prisma: puncak A, kiri bawah B, kanan bawah C */
+ const A={x:OX,y:OY-hTri*.55};
+ const B={x:OX-halfW,y:A.y+hTri};
+ const C={x:OX+halfW,y:A.y+hTri};
+
+ /* Gambar badan kaca prisma */
+ vc.save();
+ const pg=vc.createLinearGradient(B.x,A.y,C.x,C.y);
+ pg.addColorStop(0,'rgba(157,123,255,.16)');
+ pg.addColorStop(.5,'rgba(62,214,255,.10)');
+ pg.addColorStop(1,'rgba(157,123,255,.18)');
+ vc.fillStyle=pg;
+ vc.strokeStyle='rgba(210,228,255,.78)';vc.lineWidth=2.5;
+ vc.shadowColor='rgba(157,123,255,.45)';vc.shadowBlur=16;
+ vc.beginPath();vc.moveTo(A.x,A.y);vc.lineTo(B.x,B.y);vc.lineTo(C.x,C.y);vc.closePath();
+ vc.fill();vc.stroke();
+ vc.restore();
+
+ /* Titik masuk P1 di tengah sisi kiri AB */
+ const P1={x:lerp(A.x,B.x,.52),y:lerp(A.y,B.y,.52)};
+ /* Normal sisi kiri (mengarah keluar ke kiri atas) */
+ const angAB=Math.atan2(B.y-A.y,B.x-A.x);
+ const n1Out=angAB+Math.PI/2;
+ const n1In=n1Out+Math.PI;
+
+ /* Arah sinar datang (membentuk sudut th1 terhadap normal luar sisi AB) */
+ const th1Rad=pc.th1*DEG;
+ const dirInAng=n1In+th1Rad;
+ const rayL=Math.min(W*.32,260);
+ const S0={x:P1.x-Math.cos(dirInAng)*rayL,y:P1.y-Math.sin(dirInAng)*rayL};
+
+ /* Arah sinar bias di dalam prisma */
+ const r1Rad=pc.r1*DEG;
+ const dirMidAng=n1In+r1Rad;
+ const dxM=Math.cos(dirMidAng),dyM=Math.sin(dirMidAng);
+
+ /* Perpotongan sinar dalam prisma dengan sisi kanan AC */
+ const denom=(C.x-A.x)*dyM-(C.y-A.y)*dxM;
+ const tHit=Math.abs(denom)>1e-5?((C.x-A.x)*(A.y-P1.y)-(C.y-A.y)*(A.x-P1.x))/denom:80;
+ const P2={x:P1.x+dxM*Math.max(10,tHit),y:P1.y+dyM*Math.max(10,tHit)};
+
+ /* Normal sisi kanan AC (mengarah keluar ke kanan atas) */
+ const angAC=Math.atan2(C.y-A.y,C.x-A.x);
+ const n2Out=angAC-Math.PI/2;
+
+ /* Garis normal di P1 dan P2 */
+ if(S.o.arcs!==false){
+  vc.setLineDash([4,5]);vc.strokeStyle='rgba(237,242,252,.38)';vc.lineWidth=1.2;
+  vc.beginPath();
+  vc.moveTo(P1.x+Math.cos(n1Out)*55,P1.y+Math.sin(n1Out)*55);
+  vc.lineTo(P1.x+Math.cos(n1In)*55,P1.y+Math.sin(n1In)*55);
+  vc.moveTo(P2.x+Math.cos(n2Out)*55,P2.y+Math.sin(n2Out)*55);
+  vc.lineTo(P2.x-Math.cos(n2Out)*55,P2.y-Math.sin(n2Out)*55);
+  vc.stroke();vc.setLineDash([])}
+
+ /* Gambar berkas sinar datang & sinar di dalam prisma */
+ vc.save();
+ vc.shadowColor=c1;vc.shadowBlur=10;
+ vc.strokeStyle=c1;vc.lineWidth=3;
+ vc.beginPath();vc.moveTo(S0.x,S0.y);vc.lineTo(P1.x,P1.y);vc.lineTo(P2.x,P2.y);vc.stroke();
+
+ /* Sinar keluar dari sisi kanan AC */
+ if(pc.tir){
+  const tirAng=n2Out+Math.PI+(pc.r2*DEG);
+  const P3={x:P2.x+Math.cos(tirAng)*110,y:P2.y+Math.sin(tirAng)*110};
+  vc.strokeStyle='#FF6B81';
+  vc.beginPath();vc.moveTo(P2.x,P2.y);vc.lineTo(P3.x,P3.y);vc.stroke();
+ }else if(S.o.disp){
+  /* Dispersi spektrum pelangi (Merah → Ungu) */
+  const spec=[
+   ['#FF4D6D',-.028],['#FF9E3B',-.016],['#FFE066',-.005],
+   ['#41E8A5',.008],['#3ED6FF',.020],['#9D7BFF',.034]];
+  spec.forEach(([col,dn])=>{
+   const sp=prismCalc({...p,n:pc.n+dn});
+   if(sp.tir)return;
+   const outA=n2Out+(sp.th2*DEG);
+   vc.shadowColor=col;vc.strokeStyle=col;vc.lineWidth=2.1;
+   vc.beginPath();vc.moveTo(P2.x,P2.y);
+   vc.lineTo(P2.x+Math.cos(outA)*rayL,P2.y+Math.sin(outA)*rayL);vc.stroke()});
+ }else{
+  const outAng=n2Out+(pc.th2*DEG);
+  const S2={x:P2.x+Math.cos(outAng)*rayL,y:P2.y+Math.sin(outAng)*rayL};
+  vc.beginPath();vc.moveTo(P2.x,P2.y);vc.lineTo(S2.x,S2.y);vc.stroke();
+  /* Garis perpanjangan sinar datang & mundur sinar keluar untuk menunjukkan sudut deviasi δ */
+  if(S.o.labels!==false){
+   vc.shadowBlur=0;vc.setLineDash([5,5]);vc.strokeStyle='rgba(255,196,107,.55)';vc.lineWidth=1.4;
+   vc.beginPath();
+   vc.moveTo(P1.x,P1.y);vc.lineTo(P1.x+Math.cos(dirInAng)*180,P1.y+Math.sin(dirInAng)*180);
+   vc.moveTo(P2.x,P2.y);vc.lineTo(P2.x-Math.cos(outAng)*150,P2.y-Math.sin(outAng)*150);
+   vc.stroke();vc.setLineDash([])}}
+ vc.restore();
+
+ /* Label sudut pembias β & info prisma */
+ vc.font='10px JetBrains Mono';vc.textAlign='center';
+ vc.fillStyle='#F7D046';vc.fillText('β='+pc.beta+'°',A.x,A.y+28);
+ if(S.o.labels!==false){
+  vc.fillStyle='rgba(237,242,252,.78)';
+  vc.fillText(`Prisma Kaca (n = ${fmt(pc.n,2)})`,OX,C.y+22);
+  if(!pc.tir){
+   vc.fillStyle='#FFC46B';
+   vc.fillText(`Sudut Deviasi δ = ${fmt(pc.dev,2)}°`,OX,C.y+38)}}
+}
+
+/* ============================================================
+   MODUL 02 — E3 & E4: LENSA CEMBUNG & LENSA CEKUNG (PRESISI PhET)
+   ============================================================ */
+function drawLens(W,H,t,c1,c2,p){
+ const concave=S.exp==='LENSA_CEKUNG';
+ const cc=lensCalc(p,concave);
+ const mode=p.rays||'marginal';
+ const ORANGE='#FF7A1A';
+ const cy=Math.round(H*.5);
+ const xL=150,xR=W-140;
+ const cxS=Math.round((xL+xR)/2);
+ const sImg=cc.inf?0:cc.sPrime,hImg=cc.inf?0:cc.hp;
+
+ /* Iterasi skala agar benda, F1, F2, 2F1, 2F2, dan bayangan muat di layar */
+ let scale=36,Vx=cxS,bx=0,Fpx=0,xb=0,halfH=140;
+ for(let it=0;it<90;it++){
+  Fpx=Math.max(55,p.f*scale);
+  Vx=cxS;
+  bx=Vx-p.s*scale;
+  xb=cc.inf?Vx:Vx+sImg*scale;
+  halfH=Math.min(Math.max(115,Fpx*.85),260,cy-75,H-115-cy);
+  const up=Math.max(p.h,hImg>0?hImg:0)*scale,dn=(hImg<0?-hImg:0)*scale;
+  if(up<=cy-75&&dn<=H-115-cy&&bx>=xL&&(Vx-2*Fpx)>=xL-10&&
+   (Vx+2*Fpx)<=xR+10&&(cc.inf||(xb>=xL-10&&xb<=xR+10)))break;
+  scale*=.94;
+ }
+ scale=Math.max(scale,6);
+ Fpx=Math.max(55,p.f*scale);
+ Vx=cxS;
+ bx=Vx-p.s*scale;
+ xb=cc.inf?Vx:Vx+sImg*scale;
+ halfH=Math.min(Math.max(115,Fpx*.85),260,cy-75,H-115-cy);
+ const yb=cc.inf?cy:cy-hImg*scale;
+
+ const F1x=Vx-Fpx,F2x=Vx+Fpx;
+ const F2L=Vx-2*Fpx,F2R=Vx+2*Fpx;
+
+ /* Sumbu utama dashed */
+ vc.setLineDash([6,6]);vc.strokeStyle='rgba(140,160,220,.5)';vc.lineWidth=1.5;
+ vc.beginPath();vc.moveTo(70,cy);vc.lineTo(W-80,cy);vc.stroke();vc.setLineDash([]);
+ vc.fillStyle='rgba(148,166,195,.75)';vc.font='9px JetBrains Mono';vc.textAlign='left';
+ vc.fillText('Optical Axis',74,cy-8);
+
+ /* Bidang vertikal tipis lensa */
+ vc.strokeStyle='rgba(157,123,255,.16)';vc.lineWidth=1;
+ vc.beginPath();vc.moveTo(Vx,18);vc.lineTo(Vx,H-26);vc.stroke();
+
+ /* Zona I-III untuk lensa cembung */
+ if(S.o.zone!==false&&!concave){
+  const axL=Math.max(85,Math.min(bx,F2L)-45);
+  const zc=x=>clamp(x,axL+24,Vx-24);
+  vc.fillStyle=c1;vc.font='600 13px Outfit';vc.textAlign='center';vc.textBaseline='middle';
+  vc.fillText('III',zc((axL+F2L)/2),cy);
+  vc.fillText('II',zc((F2L+F1x)/2),cy);
+  vc.fillText('I',zc((F1x+Vx)/2),cy);
+  vc.textBaseline='alphabetic';
+ }
+
+ /* Titik Fokus F1, F2 & 2F */
+ if(S.o.fclabel!==false){
+  vc.save();
+  [[F1x,'F₁'],[F2x,'F₂']].forEach(([fx,lbl])=>{
+   vc.fillStyle='#F7D046';vc.strokeStyle='rgba(50,52,66,.85)';vc.lineWidth=1.5;
+   vc.beginPath();vc.arc(fx,cy,5,0,7);vc.fill();vc.stroke();
+   vc.font='10px JetBrains Mono';vc.textAlign='center';
+   vc.fillText(lbl,fx,cy+19)});
+  [[F2L,'2F₁'],[F2R,'2F₂']].forEach(([fx,lbl])=>{
+   vc.strokeStyle='rgba(237,242,252,.55)';vc.fillStyle='rgba(237,242,252,.7)';
+   vc.beginPath();vc.moveTo(fx,cy-5);vc.lineTo(fx,cy+5);vc.stroke();
+   vc.font='9px JetBrains Mono';vc.textAlign='center';
+   vc.fillText(lbl,fx,cy-11)});
+  vc.restore();
+ }
+
+ /* Gambar Lensa Kaca Transparan (Bikonveks atau Bikonkaf) */
+ vc.save();
+ const lg=vc.createLinearGradient(Vx-22,cy-halfH,Vx+22,cy+halfH);
+ lg.addColorStop(0,'rgba(157,123,255,.24)');
+ lg.addColorStop(.5,'rgba(62,214,255,.16)');
+ lg.addColorStop(1,'rgba(157,123,255,.24)');
+ vc.fillStyle=lg;
+ vc.strokeStyle='rgba(200,225,255,.82)';vc.lineWidth=2.5;
+ vc.shadowColor='rgba(157,123,255,.5)';vc.shadowBlur=15;
+ vc.beginPath();
+ if(!concave){
+  const bulge=Math.min(26,halfH*.18);
+  vc.moveTo(Vx,cy-halfH);
+  vc.quadraticCurveTo(Vx+bulge,cy,Vx,cy+halfH);
+  vc.quadraticCurveTo(Vx-bulge,cy,Vx,cy-halfH);
+ }else{
+  const edgeW=18,waist=6;
+  vc.moveTo(Vx-edgeW,cy-halfH);
+  vc.lineTo(Vx+edgeW,cy-halfH);
+  vc.quadraticCurveTo(Vx+waist,cy,Vx+edgeW,cy+halfH);
+  vc.lineTo(Vx-edgeW,cy+halfH);
+  vc.quadraticCurveTo(Vx-waist,cy,Vx-edgeW,cy-halfH);
+ }
+ vc.closePath();vc.fill();vc.stroke();
+ vc.restore();
+
+ /* Benda lilin & bayangan */
+ const bw=Math.max(9,scale*.38);
+ const byTop=cy-p.h*scale;
+ const A={x:bx,y:byTop};
+ const C2={x:bx,y:cy}; /* Titik kedua tepat di ujung bawah benda */
+ const imgVis=!cc.inf&&xb>=70&&xb<=W-70&&Math.abs(yb-cy)<=H-60;
+
+ const drawCandle=(x,topY,ghost)=>{
+  vc.save();
+  const fl=1+.12*Math.sin(t*9),fd=topY>cy?1:-1,fy=topY+fd*6*fl;
+  const y0=Math.min(topY,cy),hh=Math.abs(cy-topY);
+  if(ghost){
+   vc.fillStyle='rgba(157,123,255,.10)';
+   vc.strokeStyle='#9D7BFF';vc.lineWidth=2;vc.setLineDash([5,4]);
+   vc.beginPath();vc.roundRect(x-bw/2,y0,bw,hh,3);vc.fill();vc.stroke();
+   vc.beginPath();vc.arc(x,fy,7*fl,0,7);vc.stroke();
+   vc.setLineDash([]);vc.restore();return}
+  vc.fillStyle='rgba(237,242,252,.85)';
+  vc.beginPath();vc.roundRect(x-bw/2,y0,bw,hh,3);vc.fill();
+  vc.fillStyle='rgba(255,255,255,.25)';
+  vc.fillRect(x+bw*.3,y0+3,bw*.15,Math.max(hh-6,2));
+  vc.shadowColor='#FFC46B';vc.shadowBlur=14;
+  const fg2=vc.createRadialGradient(x,fy,0,x,fy,10*fl);
+  fg2.addColorStop(0,'#FFF3C9');fg2.addColorStop(.5,'#FFC46B');fg2.addColorStop(1,'rgba(255,140,60,0)');
+  vc.fillStyle=fg2;vc.beginPath();vc.arc(x,fy,10*fl,0,7);vc.fill();
+  vc.restore()};
+
+ if(S.o.img!==false&&!cc.inf&&imgVis)drawCandle(xb,yb,cc.sPrime<0);
+ drawCandle(bx,byTop,false);
+
+ /* Mesin sinar bias tipis lensa (merambat ke kanan +x) */
+ const edgeT=(x,y,ux,uy)=>{let T=1e5;
+  if(ux>1e-6)T=Math.min(T,(W+40-x)/ux);
+  else if(ux<-1e-6)T=Math.min(T,(x+40)/(-ux));
+  if(uy>1e-6)T=Math.min(T,(H+40-y)/uy);
+  else if(uy<-1e-6)T=Math.min(T,(y+40)/(-uy));
+  return T};
+
+ const lensRefrDir=(hy,ty)=>{
+  /* Jika bayangan nyata (xb > Vx): sinar bias menuju (xb, ty) */
+  if(cc.sPrime>0){
+   let ux=xb-Vx,uy=ty-hy;const L=Math.hypot(ux,uy)||1;
+   return{ux:ux/L,uy:uy/L}}
+  /* Jika bayangan maya (xb < Vx): sinar bias divergen seolah berasal dari (xb, ty) */
+  let ux=Vx-xb,uy=hy-ty;const L=Math.hypot(ux,uy)||1;
+  return{ux:ux/L,uy:uy/L}};
+
+ const uInf=(sy)=>{
+  let ux=Vx-bx,uy=cy-sy;const L=Math.hypot(ux,uy)||1;
+  return{ux:ux/L,uy:uy/L}};
+
+ const raySet=(sx,sy,hits,col,plain,ty)=>{
+  hits.forEach(hP=>{
+   vc.save();
+   if(!plain){vc.shadowColor=col;vc.shadowBlur=8}
+   vc.strokeStyle=col;vc.lineWidth=2.3;
+   if(hP.free){
+    const dl=Math.hypot(hP.x-sx,hP.y-sy)||1;
+    const T=edgeT(sx,sy,(hP.x-sx)/dl,(hP.y-sy)/dl);
+    vc.beginPath();vc.moveTo(sx,sy);vc.lineTo(sx+(hP.x-sx)/dl*T,sy+(hP.y-sy)/dl*T);vc.stroke();
+    vc.restore();return}
+   /* Sinar datang dari benda ke bidang lensa */
+   vc.beginPath();vc.moveTo(sx,sy);vc.lineTo(Vx,hP.y);vc.stroke();
+   /* Arah sinar bias ke kanan lensa */
+   const dir=cc.inf?uInf(sy):lensRefrDir(hP.y,ty);
+   const T=edgeT(Vx,hP.y,dir.ux,dir.uy);
+   vc.beginPath();vc.moveTo(Vx,hP.y);vc.lineTo(Vx+dir.ux*T,hP.y+dir.uy*T);vc.stroke();
+   vc.shadowBlur=0;
+   /* Perpanjangan maya ke kiri lensa bila bayangan maya (s' < 0) */
+   if(S.o.dash!==false&&!cc.inf&&cc.sPrime<0){
+    vc.globalAlpha=.62;vc.setLineDash([6,6]);vc.lineWidth=1.7;
+    vc.beginPath();vc.moveTo(Vx,hP.y);vc.lineTo(xb,ty);vc.stroke();
+    vc.setLineDash([])}
+   vc.restore()})};
+
+ const buildHits=sy=>{
+  if(mode==='none')return[];
+  if(mode==='marginal')return[{y:cy-halfH+8},{y:cy},{y:cy+halfH-8}];
+  if(mode==='principal'){
+   const out=[{y:sy},{y:cy}];
+   const fTarget=concave?F2x:F1x;
+   const dx=fTarget-bx;
+   if(Math.abs(dx)>1e-3){
+    const hy=sy+(cy-sy)*(Vx-bx)/dx;
+    out.push({y:hy});
+   }
+   return out}
+  const out=[];
+  for(let i=0;i<18;i++){
+   const a=(-55+110*i/17)*DEG;
+   const hy=sy+Math.tan(a)*(Vx-bx);
+   if(Math.abs(hy-cy)<=halfH)out.push({y:hy});
+   else out.push({free:true,x:bx+Math.cos(a),y:sy+Math.sin(a)})}
+  return out};
+
+ if(mode!=='none'){
+  const plain=mode==='many';
+  if(S.o.titik2!==false)raySet(C2.x,C2.y,buildHits(C2.y),ORANGE,plain,cy);
+  raySet(A.x,A.y,buildHits(A.y),c1,plain,yb)}
+
+ /* Titik kedua oranye tepat di ujung bawah benda & cincin bayangannya */
+ if(S.o.titik2!==false){
+  vc.save();vc.fillStyle=ORANGE;vc.shadowColor=ORANGE;vc.shadowBlur=8;
+  vc.beginPath();vc.arc(C2.x,C2.y,4.5,0,7);vc.fill();vc.restore();
+  if(S.o.img!==false&&!cc.inf&&imgVis){
+   vc.save();vc.strokeStyle=ORANGE;vc.lineWidth=1.8;vc.setLineDash([3,3]);
+   vc.beginPath();vc.arc(xb,cy,4.5,0,7);vc.stroke();vc.setLineDash([]);vc.restore()}}
+
+ if(cc.inf){
+  vc.fillStyle='rgba(237,242,252,.85)';vc.font='11px JetBrains Mono';vc.textAlign='center';
+  vc.fillText('s = f → sinar bias SEJAJAR → bayangan di tak hingga (s′ = ∞)',cxS,cy-halfH-14)
+ }else if(!imgVis){
+  vc.fillStyle='rgba(255,196,107,.85)';vc.font='9px JetBrains Mono';vc.textAlign='center';
+  vc.fillText('* bayangan di luar bingkai (nilai aktual pada Hasil Pengukuran)',cxS,H-34)}
+
+ vc.font='10px JetBrains Mono';vc.textAlign='center';
+ if(S.o.labels!==false){
+  vc.fillStyle='rgba(237,242,252,.75)';
+  vc.fillText('Object',bx,cy+18);
+  vc.fillText(concave?'Concave Lens':'Convex Lens',Vx,Math.min(cy+halfH+22,H-16));
+  if(!cc.inf&&imgVis){
+   const real=cc.sPrime>0;
+   vc.fillStyle=real?'#41E8A5':'#9D7BFF';
+   const ly=real?Math.min(yb+16,H-10):cy+18;
+   vc.fillText(real?'Real Image':'Virtual Image',xb,ly);
+   vc.fillText("s'="+fmt(Math.abs(cc.sPrime),2)+'m · '+(real?'nyata':'maya')+' '+
+    (cc.tegak?'tegak':'terbalik')+' '+cc.size,xb,ly+14)}}
+
+ drawScaleBar(186,H-30,scale)}
+
+/* ============================================================
+   CONSOLE ANALISIS (Terparkir di Tumpukan Pojok Kiri Bawah)
    ============================================================ */
 export function positionConsole(){
  const c=document.getElementById('console');if(!c)return;
+ c.style.left='';c.style.top='';
  c.classList.add('show');
- const cw=c.offsetWidth||440,ch=c.offsetHeight||160;
- const W=innerWidth,H=innerHeight;
- const slots=[
-  ['tengah-atas',(W-cw)/2,64],
-  ['kiri-atas',110,64],
-  ['kanan-atas',W-cw-110,64],
-  ['kiri-tengah',150,clamp((H-ch)/2,64,Math.max(H-ch-130,64))],
-  ['kanan-tengah',W-cw-150,clamp((H-ch)/2,64,Math.max(H-ch-130,64))],
-  ['kiri-bawah',150,Math.max(H-ch-120,64)],
-  ['kanan-bawah',W-cw-150,Math.max(H-ch-120,64)]
- ];
- let best=slots[0],bestScore=Infinity;
- for(const s of slots){
-  const sc=busyScore(s[1],s[2],cw,Math.min(ch,180));
-  if(sc<bestScore){bestScore=sc;best=s}
-  if(bestScore===0)break;
- }
- c.style.left=Math.round(clamp(best[1],8,W-cw-8))+'px';
- c.style.top=Math.round(clamp(best[2],8,H-ch-8))+'px';
-}
-function busyScore(x,y,w,h){
- try{
-  if(!vc)return 999;
-  const d=devicePixelRatio||1;
-  const sx=Math.max(0,Math.round(x*d)),sy=Math.max(0,Math.round(y*d));
-  const sw=Math.min(Math.round(w*d),vp.width-sx),sh=Math.min(Math.round(h*d),vp.height-sy);
-  if(sw<20||sh<20)return 999;
-  const px=vc.getImageData(sx,sy,sw,sh).data;
-  let hits=0;
-  for(let i=0;i<px.length;i+=16){
-   const lum=px[i]*0.3+px[i+1]*0.5+px[i+2]*0.2;
-   if(px[i+3]>40&&lum>100)hits++;
-  }
-  return hits;
- }catch(e){return 999}
 }

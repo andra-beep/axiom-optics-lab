@@ -18,16 +18,42 @@ document.addEventListener('click',e=>{
   $('pDrawer').classList.remove('open')});
 export function toggleDrawerLab(){$('pDrawer').classList.toggle('open')}
 
+export function setModule(modIdx,silent){
+ const idx=MODULES[modIdx]?modIdx:0;
+ S.mod=idx;
+ const modExps=EXPIDS.filter(id=>(EXPS[id].mod||0)===idx);
+ if(modExps.length&&!modExps.includes(S.exp)){
+  setExp(modExps[0],true);
+ }else{
+  renderExpList();
+ }
+ const tag=$('drawerModTag');
+ if(tag)tag.textContent=MODULES[idx].name.toUpperCase();
+ if(!silent){
+  toast(MODULES[idx].tag+' · '+MODULES[idx].name);
+  sfx.param();
+ }
+}
+window.setModule=setModule;
+
 export function renderExpList(){
- $('expList').innerHTML=EXPIDS.map(id=>{const e=EXPS[id];
+ const curMod=S.mod||0;
+ const modExps=EXPIDS.filter(id=>(EXPS[id].mod||0)===curMod);
+ const ptEl=document.querySelector('#pMode .pt');
+ if(ptEl)ptEl.textContent='PILIH PERCOBAAN — '+MODULES[curMod].name.toUpperCase();
+
+ $('expList').innerHTML=modExps.map((id,idx)=>{const e=EXPS[id];
   return`<button class="mi ${id===S.exp?'on':''}" data-e="${id}">
    <span class="ic">${icon(e.icon,16)}</span><span><b>${e.name}</b>
-   <small>eksperimen ${EXPIDS.indexOf(id)+1} dari ${EXPIDS.length}</small></span><span class="dot"></span></button>`}).join('');
+   <small>eksperimen ${idx+1} dari ${modExps.length}</small></span><span class="dot"></span></button>`}).join('');
  [...$('expList').children].forEach(b=>b.onclick=()=>{setExp(b.dataset.e);togglePop('pMode')});
- $('soonList').innerHTML=MODULES.slice(1).map(m=>`
-  <button class="mi" data-soon="${m.name}">
-  <span class="ic">${icon(m.icon,16)}</span><span><b>${m.name}</b><small>segera hadir</small></span></button>`).join('');
- [...$('soonList').children].forEach(b=>b.onclick=()=>toast('Modul '+b.dataset.soon+' sedang dibangun'))}
+
+ $('soonList').innerHTML=MODULES.map((m,idx)=>({m,idx})).filter(({idx})=>idx!==curMod).map(({m,idx})=>`
+  <button class="mi" data-mod="${idx}" data-live="${m.live?'1':'0'}" data-soon="${m.name}">
+  <span class="ic">${icon(m.icon,16)}</span><span><b>${m.name}</b><small>${m.live?'klik untuk beralih modul':'segera hadir'}</small></span></button>`).join('');
+ [...$('soonList').children].forEach(b=>b.onclick=()=>{
+  if(b.dataset.live==='1'){setModule(+b.dataset.mod);togglePop('pMode')}
+  else toast('Modul '+b.dataset.soon+' sedang dibangun')})}
 
 export function renderLaserList(){
  $('laserList').innerHTML=LASERS.map(e=>`
@@ -43,17 +69,21 @@ export function applyLaser(){const e=LASERS.find(x=>x.id===S.laser);
 
 export function renderParams(){
  const ps=EXPS[S.exp].params;
- $('paramList').innerHTML=ps.map(p=>`
-  <div class="prow"><label>${p.l} <b><span id="pv_${p.k}">${fmt(S.p[S.exp][p.k],p.step<1?1:0)}</span> ${p.u}</b></label>
-  <input type="range" id="ps_${p.k}" min="${p.min}" max="${p.max}" step="${p.step}" value="${S.p[S.exp][p.k]}"></div>`).join('');
- ps.forEach(p=>{$('ps_'+p.k).oninput=e=>{
-  S.p[S.exp][p.k]=+e.target.value;$('pv_'+p.k).textContent=fmt(e.target.value,p.step<1?1:0);
-  resetRun(true);updateHUD()}});
- if(S.exp==='DATAR'||S.exp==='CEKUNG'||S.exp==='CEMBUNG'){
+ $('paramList').innerHTML=ps.map(p=>{
+  const dec=p.step<0.05?2:(p.step<1?1:0);
+  return`<div class="prow"><label>${p.l} <b><span id="pv_${p.k}">${fmt(S.p[S.exp][p.k],dec)}</span> ${p.u}</b></label>
+  <input type="range" id="ps_${p.k}" min="${p.min}" max="${p.max}" step="${p.step}" value="${S.p[S.exp][p.k]}"></div>`}).join('');
+ ps.forEach(p=>{
+  const dec=p.step<0.05?2:(p.step<1?1:0);
+  $('ps_'+p.k).oninput=e=>{
+   S.p[S.exp][p.k]=+e.target.value;$('pv_'+p.k).textContent=fmt(e.target.value,dec);
+   resetRun(true);updateHUD()}});
+ const rayExps=['DATAR','CEKUNG','CEMBUNG','LENSA_CEMBUNG','LENSA_CEKUNG'];
+ if(rayExps.includes(S.exp)){
   const d=document.createElement('div');d.className='prow';
   const modes=S.exp==='DATAR'
    ?[['marginal','Marginal (2 sinar tepi)'],['principal','Principal (konstruksi)'],['many','Many (banyak sinar)'],['none','None (tanpa sinar)']]
-   :[['marginal','Marginal (3 sinar: puncak + 2 tepi)'],['principal','Principal (3 sinar istimewa)'],['many','Many (kipas ±60°)'],['none','None (tanpa sinar)']];
+   :[['marginal','Marginal (3 sinar: pusat + 2 tepi)'],['principal','Principal (3 sinar istimewa)'],['many','Many (kipas ±60°)'],['none','None (tanpa sinar)']];
   d.innerHTML=`<label style="margin-bottom:4px">Mode Sinar</label>
    <div style="display:flex;flex-direction:column;gap:6px">
    ${modes.map(([v,l])=>`<button class="mbtn" style="width:100%;${(S.p[S.exp].rays||'marginal')===v?'color:var(--acc);border-color:color-mix(in srgb,var(--acc) 40%,transparent)':''}" data-m="${v}">${l}</button>`).join('')}
@@ -74,7 +104,26 @@ export function renderOverlays(){
 const PRESET_VALS={
  spion:{R:2,s:4,h:1},
  reflektor:{R:8,s:4,h:1},
- teleskop:{R:8,s:18,h:1}};
+ teleskop:{R:8,s:18,h:1},
+ air:{n1:1.0,n2:1.33,i:45},
+ tir:{n1:1.5,n2:1.0,i:50},
+ berlian:{n1:2.42,n2:1.0,i:30},
+ lup:{f:6,s:3.5,h:1.2},
+ kamera:{f:6,s:18,h:2.0},
+ miopi:{f:5,s:14,h:1.8},
+ merah:{a:.08,lam:650,L:1.5},
+ celah_sempit:{a:.03,lam:532,L:1.5},
+ kisi100:{N:100,lam:532,L:1.2},
+ kisi600:{N:600,lam:532,L:1.2},
+ violet:{N:300,lam:405,L:1.2},
+ orde2:{N:300,L:1.0,mOrd:2},
+ kisi600_sp:{N:600,L:1.0,mOrd:1},
+ merah_yg:{d:.20,lam:650,L:1.5},
+ celah_rapat:{d:.10,lam:532,L:1.5},
+ minyak:{nf:1.47,d:360,lam:532,i:20},
+ anti_refleksi:{nf:1.38,d:100,lam:552,i:0},
+ celah_air:{R:1.5,lam:532,n:1.33},
+ lensa_landai:{R:3.0,lam:532,n:1.00}};
 
 export function renderPresets(){
  const prs=EXPS[S.exp].presets;
@@ -86,13 +135,23 @@ export function renderPresets(){
   [...$('presetRow').children].forEach(b=>b.onclick=()=>{
    S.presetMap[S.exp]=b.dataset.p;applyPreset(b.dataset.p)})}
  else $('presetSec').style.display='none';
- $('tanSec').style.display=(S.exp==='CEKUNG'||S.exp==='CEMBUNG')?'block':'none'}
+ const hasChallenge=['CEKUNG','CEMBUNG','LENSA_CEMBUNG','LENSA_CEKUNG'].includes(S.exp);
+ $('tanSec').style.display=hasChallenge?'block':'none'}
 
 function applyPreset(v){
  const pv=PRESET_VALS[v];
  Object.assign(S.p[S.exp],pv?JSON.parse(JSON.stringify(pv)):JSON.parse(JSON.stringify(DEF[S.exp])));
  resetRun(true);renderParams();renderPresets();updateHUD();sfx.param();
- const nm={spion:'Spion (cembung)',reflektor:'Reflektor (cekung)',teleskop:'Teleskop (cekung)'}[v]||'Bebas';
+ const nm={spion:'Spion (cembung)',reflektor:'Reflektor (cekung)',teleskop:'Teleskop (cekung)',
+  air:'Udara → Air',tir:'Kaca → Udara (TIR)',berlian:'Berlian → Udara',
+  lup:'Lup / Kaca Pembesar',kamera:'Kamera (s > 2f)',miopi:'Kacamata Miopi',
+  merah:'Laser Merah 650 nm',celah_sempit:'Celah Sempit (a = 0,03 mm)',
+  kisi100:'Kisi 100 garis/mm (d = 10 μm)',kisi600:'Kisi 600 garis/mm (d = 1,67 μm)',
+  violet:'Laser Violet 405 nm',orde2:'Spektrum Orde ke-2',
+  kisi600_sp:'Kisi Resolusi Tinggi (600 grs/mm)',
+  merah_yg:'Laser Merah 650 nm',celah_rapat:'Celah Ganda Rapat (d = 0,10 mm)',
+  minyak:'Lapisan Minyak di Udara (n = 1,47)',anti_refleksi:'Lapisan Anti-Refleksi MgF₂ (d = λ/4n)',
+  celah_air:'Celah Lensa Terisi Air (n = 1,33)',lensa_landai:'Lensa Plan-Konveks Landai (R = 3,0 m)'}[v]||'Standar';
  toast('Preset: '+nm)}
 
 export function resetParams(){
@@ -152,7 +211,11 @@ export function renderLKPD(){
 addEventListener('axiom:data-changed',renderLKPD);
 
 export function setExp(id,silent){
- S.exp=id;resetRun(true);
+ S.exp=id;
+ S.mod=EXPS[id]?.mod||0;
+ const tag=$('drawerModTag');
+ if(tag&&MODULES[S.mod])tag.textContent=MODULES[S.mod].name.toUpperCase();
+ resetRun(true);
  renderExpList();renderParams();renderOverlays();renderPresets();renderCalc();renderAIHead();renderHist();renderLKPD();
  updateHUD();$('console').classList.remove('show');
  if(!silent){toast('Eksperimen: '+EXPS[id].name);sfx.param();

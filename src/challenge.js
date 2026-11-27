@@ -4,12 +4,47 @@
 import {$,fmt,clamp,sfx,showOvl,toast} from './core.js';
 import {S} from './state.js';
 import {icon} from './icons.js';
-import {curvedCalc} from './physics.js';
+import {curvedCalc,lensCalc} from './physics.js';
 import {resetRun,updateHUD} from './engine.js';
 import {renderParams} from './uilab.js';
 
 export function startChallenge(){
- if(S.exp!=='CEKUNG'&&S.exp!=='CEMBUNG'){toast('Mode tantangan tersedia untuk cermin lengkung');return}
+ const isMirror=S.exp==='CEKUNG'||S.exp==='CEMBUNG';
+ const isLens=S.exp==='LENSA_CEMBUNG'||S.exp==='LENSA_CEKUNG';
+ if(!isMirror&&!isLens){toast('Mode tantangan tersedia untuk cermin lengkung & lensa');return}
+
+ if(isLens){
+  const concave=S.exp==='LENSA_CEKUNG';
+  const f=+(2+Math.floor(Math.random()*13)*0.5).toFixed(1);
+  let s_t;
+  const zone=Math.random();
+  if(concave){
+   s_t=+(1.5+Math.floor(Math.random()*34)*0.5).toFixed(1);
+  }else if(zone<.35){
+   const steps=Math.max(1,Math.round((f-1)/0.5));
+   s_t=+(1+Math.floor(Math.random()*steps)*0.5).toFixed(1);
+  }else if(zone<.7){
+   const steps=Math.max(1,Math.round((f-1)/0.5));
+   s_t=+(f+0.5+Math.floor(Math.random()*steps)*0.5).toFixed(1);
+  }else{
+   const maxS=Math.min(24,3.2*f);
+   const steps=Math.max(1,Math.round((maxS-(2*f+0.5))/0.5));
+   s_t=+(2*f+0.5+Math.floor(Math.random()*steps)*0.5).toFixed(1);
+  }
+  s_t=clamp(s_t,1,26);
+  S.p[S.exp].f=f;
+  let decoy=+(Math.round((s_t>7?(s_t/2.4):(s_t*2.4+1.5))*2)/2).toFixed(1);
+  if(Math.abs(decoy-s_t)<1.5)decoy=+(s_t>12?s_t-3:s_t+3).toFixed(1);
+  S.p[S.exp].s=clamp(decoy,1,26);
+  S.tan={isLens:true,concave,f,s_t};
+  resetRun(true);renderParams();updateHUD();
+  const c0=lensCalc({f,s:s_t,h:1},concave);
+  $('tanDesc').innerHTML=`Lensa <b>${concave?'CEKUNG':'CEMBUNG'}</b> dengan f = <b>${concave?'−':''}${fmt(f,1)} m</b>.<br>Sifat bayangan yang diminta:<br>• ${c0.real?'NYATA (di kanan / belakang lensa)':'MAYA (di kiri / depan lensa)'}<br>• ${c0.tegak?'TEGAK':'TERBALIK'}<br>• Perbesaran |M| ≈ <b>${fmt(Math.abs(c0.M),2)}×</b>`;
+  $('tanRes').style.display='none';$('tanHint').style.display='none';
+  showOvl('ovlTan');
+  return;
+ }
+
  const convex=S.exp==='CEMBUNG';
  const R=+(2+Math.random()*8).toFixed(1);
  const f=R/2;
@@ -24,16 +59,46 @@ export function startChallenge(){
  let decoy=+(s_t>6?(s_t/2.6):(s_t*2.8+1)).toFixed(1);
  if(Math.abs(decoy-s_t)<.5)decoy=+(decoy+1.4).toFixed(1);
  S.p[S.exp].s=clamp(decoy,.5,30);
- S.tan={convex,R,s_t};
+ S.tan={isLens:false,convex,R,s_t};
  resetRun(true);renderParams();updateHUD();
  const c0=curvedCalc({R,s:s_t,h:1},convex);
  $('tanDesc').innerHTML=`Cermin <b>${convex?'CEMBUNG':'CEKUNG'}</b> dengan R = <b>${fmt(R,1)} m</b> (f = ${fmt(f,2)} m).<br>Sifat bayangan yang diminta:<br>• ${c0.real?'NYATA (di depan cermin)':'MAYA (di belakang cermin)'}<br>• ${c0.tegak?'TEGAK':'TERBALIK'}<br>• Perbesaran |M| ≈ <b>${fmt(Math.abs(c0.M),2)}×</b>`;
  $('tanRes').style.display='none';$('tanHint').style.display='none';
  showOvl('ovlTan');
 }
+
 export function checkChallenge(){
  if(!S.tan)return;
  const d=Math.abs(S.p[S.exp].s-S.tan.s_t);
+
+ if(S.tan.isLens){
+  const c0=lensCalc({f:S.tan.f,s:S.tan.s_t,h:1},S.tan.concave);
+  const cMe=lensCalc({f:S.tan.f,s:S.p[S.exp].s,h:1},S.tan.concave);
+  $('tanRes').style.display='inline-flex';$('tanHint').style.display='block';
+  if(d<=.3){
+   $('tanRes').style.color='var(--ok)';
+   $('tanRes').innerHTML=icon('check',16)+' TEPAT! s = '+fmt(S.tan.s_t,1)+' m';
+   $('tanHint').textContent='Perbesaran di posisi itu M = '+fmt(c0.M,3)+'. Sinar-sinar bias di meja kini persis membentuk bayangan tersebut.';
+   sfx.good();
+  }else{
+   $('tanRes').style.color='var(--bad)';
+   $('tanRes').innerHTML=icon('close',16)+' Belum tepat — jawabanmu s = '+fmt(S.p[S.exp].s,1)+' m (selisih '+fmt(d,2)+' m)';
+   if(cMe.inf){
+    $('tanHint').textContent='benda berada tepat di titik fokus F₁ (bayangan di tak hingga) — geser menjauhi F₁';
+   }else{
+    const big=Math.abs(cMe.M)>Math.abs(c0.M);
+    const hintCore=Math.abs(Math.abs(cMe.M)-Math.abs(c0.M))<.08
+     ?'ukuran bayanganmu hampir tepat — periksa lagi posisi nyata (kanan) atau maya (kiri)-nya!'
+     :(big?'bayanganmu terlalu BESAR':'bayanganmu terlalu KECIL');
+    $('tanHint').textContent=hintCore+' — '+(S.tan.concave
+     ?'lensa cekung: makin dekat lensa → bayangan makin besar'
+     :'lensa cembung: geser benda '+(big?'menjauhi':'mendekati')+' titik fokus F₁');
+   }
+   sfx.param();
+  }
+  return;
+ }
+
  const c0=curvedCalc({R:S.tan.R,s:S.tan.s_t,h:1},S.tan.convex);
  const cMe=curvedCalc({R:S.tan.R,s:S.p[S.exp].s,h:1},S.tan.convex);
  $('tanRes').style.display='inline-flex';$('tanHint').style.display='block';
@@ -45,13 +110,17 @@ export function checkChallenge(){
  }else{
   $('tanRes').style.color='var(--bad)';
   $('tanRes').innerHTML=icon('close',16)+' Belum tepat — jawabanmu s = '+fmt(S.p[S.exp].s,1)+' m (selisih '+fmt(d,2)+' m)';
-  const big=Math.abs(cMe.M)>Math.abs(c0.M);
-  const hintCore=Math.abs(Math.abs(cMe.M)-Math.abs(c0.M))<.08
-   ?'ukuran bayanganmu hampir tepat — periksa lagi nyata/maya-nya!'
-   :(big?'bayanganmu terlalu BESAR':'bayanganmu terlalu KECIL');
-  $('tanHint').textContent=hintCore+' — '+(S.tan.convex
-   ?'cermin cembung: makin dekat cermin → bayangan makin besar'
-   :'cermin cekung: geser benda '+(big?'menjauhi':'mendekati')+' titik fokus F');
+  if(cMe.inf){
+   $('tanHint').textContent='benda berada tepat di titik fokus F (bayangan di tak hingga) — geser menjauhi F';
+  }else{
+   const big=Math.abs(cMe.M)>Math.abs(c0.M);
+   const hintCore=Math.abs(Math.abs(cMe.M)-Math.abs(c0.M))<.08
+    ?'ukuran bayanganmu hampir tepat — periksa lagi nyata/maya-nya!'
+    :(big?'bayanganmu terlalu BESAR':'bayanganmu terlalu KECIL');
+   $('tanHint').textContent=hintCore+' — '+(S.tan.convex
+    ?'cermin cembung: makin dekat cermin → bayangan makin besar'
+    :'cermin cekung: geser benda '+(big?'menjauhi':'mendekati')+' titik fokus F');
+  }
   sfx.param();
  }
 }
