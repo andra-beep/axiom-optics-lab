@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Konfigurasi lokal Claude Code
+.claude/
+desktop.ini
