@@ -120,8 +120,8 @@ const PRESET_VALS={
  kisi600_sp:{N:600,L:1.0,mOrd:1},
  merah_yg:{d:.20,lam:650,L:1.5},
  celah_rapat:{d:.10,lam:532,L:1.5},
- minyak:{nf:1.47,d:360,lam:532,i:20},
- anti_refleksi:{nf:1.38,d:100,lam:552,i:0},
+ minyak:{nf:1.46,d:360,lam:532,i:20,ns:1.00},
+ anti_refleksi:{nf:1.38,d:100,lam:550,i:0,ns:1.52},
  celah_air:{R:1.5,lam:532,n:1.33},
  lensa_landai:{R:3.0,lam:532,n:1.00}};
 
@@ -150,7 +150,7 @@ function applyPreset(v){
   violet:'Laser Violet 405 nm',orde2:'Spektrum Orde ke-2',
   kisi600_sp:'Kisi Resolusi Tinggi (600 grs/mm)',
   merah_yg:'Laser Merah 650 nm',celah_rapat:'Celah Ganda Rapat (d = 0,10 mm)',
-  minyak:'Lapisan Minyak di Udara (n = 1,47)',anti_refleksi:'Lapisan Anti-Refleksi MgF₂ (d = λ/4n)',
+  minyak:'Lapisan Minyak di Udara (n = 1,46)',anti_refleksi:'Anti-Refleksi MgF₂ di atas Kaca (d ≈ λ/4n)',
   celah_air:'Celah Lensa Terisi Air (n = 1,33)',lensa_landai:'Lensa Plan-Konveks Landai (R = 3,0 m)'}[v]||'Standar';
  toast('Preset: '+nm)}
 

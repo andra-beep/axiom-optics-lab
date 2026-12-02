@@ -5,6 +5,7 @@ import './styles.css';
 
 import {$,store,sndOn,toast,showOvl,hideOvl,toggleFS,showKeys,toggleSnd} from './core.js';
 import {S} from './state.js';
+import {LASERS} from './config.js';
 import {icon,hydrateIcons} from './icons.js';
 import {buildCarousel,applyCar,restartAuto,modEnter,enterActiveMod,enterLab,goHome,toggleDrawer,chooseMode,askMode,route,moveMod} from './home.js';
 import {resetRun,playPause,stepFrame,updateHUD,loop,closeConsole} from './engine.js';
@@ -16,7 +17,7 @@ import './shortcuts.js';
 
 /* ---------- INIT ---------- */
 hydrateIcons();
-const savedL=store.get('laser',null);if(savedL)S.laser=savedL;
+const savedL=store.get('laser',null);if(LASERS.some(x=>x.id===savedL))S.laser=savedL;
 applyLaser();
 renderExpList();renderLaserList();renderParams();renderOverlays();renderPresets();renderLKPD();
 renderCalc();renderAIHead();renderDataTable();

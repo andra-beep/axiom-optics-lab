@@ -343,7 +343,7 @@ export function modEnter(ri){
 }
 
 /* ---------- ROUTING & RIWAYAT BACK (APLIKASI, HP & PC) ---------- */
-let layerPushed=false;
+let layerPushed=false,ignorePop=false;
 
 function hasOpenLayer(){
  const isMobileDrawer=window.innerWidth<=960 && $('pDrawer')?.classList.contains('open');
@@ -387,8 +387,10 @@ const layerObserver=new MutationObserver(()=>{
  if(open && !layerPushed){
   layerPushed=true;
   history.pushState({axiomLayer:1},'',location.href);
- }else if(!open){
+ }else if(!open&&layerPushed){
   layerPushed=false;
+  // lapisan ditutup lewat UI: buang entri riwayatnya agar tombol Back tidak "kosong"
+  if(history.state&&history.state.axiomLayer){ignorePop=true;history.back()}
  }
 });
 layerObserver.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
@@ -435,6 +437,7 @@ function _showHome(){
 }
 
 addEventListener('popstate',()=>{
+ if(ignorePop){ignorePop=false;return}
  if(closeTopLayer())return;
  route();
 });

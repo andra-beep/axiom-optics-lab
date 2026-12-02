@@ -285,7 +285,7 @@ export function drawCharts(){
    c.fillStyle='rgba(148,166,195,.9)';c.textAlign='left';c.font='9px JetBrains Mono';
    c.fillText('M vs s (asimtot di s = f) — '+S.ptsM[e].length+' data',L+6,T+4)}}}
 function dlCSV(name,rows){const a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));a.download=name;a.click();toast('Diunduh: '+name)}
+ a.href=URL.createObjectURL(new Blob(['﻿'+rows.join('\n')],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();toast('Diunduh: '+name)}
 export function expGraph(){
  const e=S.exp,R=S.rows[e]||[];if(!R.length)return toast('Belum ada data');
  let rows=null;
@@ -352,13 +352,18 @@ export function renderCalc(){
 export function doCalc(){
  const c=EXPS[S.exp].calc,inp={};
  c.ins.forEach(i=>inp[i.k]=+$('ci_'+i.k).value||0);
+ // sudut datang & kekasaran boleh 0; besaran lain harus positif (hindari ∞/NaN di hasil)
+ const bad=c.ins.find(i=>!isFinite(inp[i.k])||(['i','rough'].includes(i.k)?inp[i.k]<0:inp[i.k]<=0));
+ if(bad){$('calcOuts').innerHTML=`<div class="resRow"><small>Input tidak valid</small><b style="color:var(--bad)">${bad.l} harus ${['i','rough'].includes(bad.k)?'≥ 0':'> 0'}</b></div>`;return}
  $('calcOuts').innerHTML=c.run(inp,{preset:(S.presetMap&&S.presetMap[S.exp])||'default'}).map(([l,v])=>
   `<div class="resRow"><small>${l}</small><b>${v}</b></div>`).join('')}
 
 /* ================= AI ================= */
 export function renderAIHead(){
  $('aiCtx').innerHTML=`● MEMANTAU <b style="color:var(--acc)">${EXPS[S.exp].short}</b> — ${EXPS[S.exp].params.map(pp=>`${pp.k}=${fmt(P()[pp.k],pp.step<1?2:0)}${pp.u}`).join(' · ')}`}
-function aiBubble(html,me){$('aiMsgs').insertAdjacentHTML('beforeend',`<div class="bub ${me?'me':''}">${html}</div>`)}
+function aiBubble(content,me){const d=document.createElement('div');d.className='bub'+(me?' me':'');
+ if(me)d.textContent=content;else d.innerHTML=content; // input pengguna tidak boleh dirender sebagai HTML
+ $('aiMsgs').appendChild(d)}
 function aiReply(q){
  const e=S.exp,lq=q.toLowerCase();let a;
  if(lq.includes('rumus')){
@@ -366,7 +371,7 @@ function aiReply(q){
  else if(lq.includes('young')||lq.includes('celah ganda')||lq.includes('frinji')){
   a='Pada eksperimen <b>celah ganda Young</b>, jarak antar pita terang berdekatan memenuhi <b>Δy = λL / d</b>. Semakin rapat jarak celah <b>d</b> atau semakin jauh layar <b>L</b>, pita terang-gelap tampak semakin melebar.'}
  else if(lq.includes('lapisan')||lq.includes('tipis')||lq.includes('sabun')||lq.includes('anti-refleksi')||lq.includes('fase')){
-  a='Pada <b>lapisan tipis</b> di udara (n > 1), sinar pantul permukaan atas mengalami loncatan fase <b>π (½λ)</b>, sedangkan pantulan batas bawah tidak. Akibatnya syarat terang menjadi <b>2nd cos r = (m + ½)λ</b> dan syarat gelap (anti-refleksi) menjadi <b>2nd cos r = mλ</b>.'}
+  a='Pada <b>lapisan tipis</b> di udara (n > 1), sinar pantul permukaan atas mengalami loncatan fase <b>π (½λ)</b>, sedangkan pantulan batas bawah tidak. Akibatnya syarat terang menjadi <b>2nd cos r = (m + ½)λ</b> dan syarat gelap menjadi <b>2nd cos r = mλ</b>. Pada lapisan anti-refleksi di atas kaca (n_kaca > n), kedua pantulan sama-sama terbalik fase sehingga syaratnya bertukar: tebal <b>d = λ/4n</b> menghasilkan gelap.'}
  else if(lq.includes('newton')||lq.includes('cincin')){
   a='Pada <b>Cincin Newton</b>, pemantulan di pelat kaca datar bawah mengalami pembalikan fase <b>π</b> sehingga pusat kontak lensa (d = 0) selalu tampak <b>GELAP</b>. Jari-jari cincin gelap ke-m memenuhi <b>rₘ = √(mλR / n)</b>.'}
  else if(lq.includes('kisi')||lq.includes('difraksi')||lq.includes('orde')||lq.includes('konstanta')){

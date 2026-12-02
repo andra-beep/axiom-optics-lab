@@ -87,8 +87,8 @@ export const EXPS={
 
  /* ==================== MODUL 02: PEMBIASAN CAHAYA ==================== */
  SNELLIUS:{mod:1,name:'Hukum Snellius & TIR',short:'SNELLIUS',icon:'refract',photon:false,
-  params:[{k:'n1',l:'Indeks bias medium 1 (n₁)',min:1,max:2.5,step:.05,u:'',d:1.0},
-          {k:'n2',l:'Indeks bias medium 2 (n₂)',min:1,max:2.5,step:.05,u:'',d:1.5},
+  params:[{k:'n1',l:'Indeks bias medium 1 (n₁)',min:1,max:2.5,step:.01,u:'',d:1.0},
+          {k:'n2',l:'Indeks bias medium 2 (n₂)',min:1,max:2.5,step:.01,u:'',d:1.5},
           {k:'i',l:'Sudut datang θ₁',min:0,max:85,step:1,u:'°',d:45}],
   presets:[['default','Udara→Kaca','refract'],['air','Udara→Air','refract'],['tir','Kaca→Udara (TIR)','bolt'],['berlian','Berlian→Udara','target']],
   overlays:[['Busur sudut θ₁ & θ₂','arcs'],['Sinar pantul parsial','refl'],['Label medium & θc','labels'],['Partikel foton (amb)','amb']],
@@ -209,7 +209,7 @@ export const EXPS={
           {k:'d',l:'Ketebalan lapisan d',min:50,max:800,step:10,u:'nm',d:300},
           {k:'lam',l:'Panjang gelombang λ',min:400,max:700,step:5,u:'nm',d:532},
           {k:'i',l:'Sudut datang θ₁',min:0,max:60,step:2,u:'°',d:15}],
-  presets:[['default','Gelembung Sabun (n=1,33)','interfere'],['minyak','Lapisan Minyak (n=1,47)','refract'],['anti_refleksi','Anti-Refleksi MgF₂','target']],
+  presets:[['default','Gelembung Sabun (n=1,33)','interfere'],['minyak','Lapisan Minyak (n=1,46)','refract'],['anti_refleksi','Anti-Refleksi MgF₂','target']],
   overlays:[['Gelombang pantul Sinar 1 & 2','waves'],['Busur sudut datang & bias','arcs'],['Label beda lintasan optik','labels']],
   calc:{ins:[{k:'nf',l:'n — indeks bias lapisan',d:1.33},{k:'d',l:'d — tebal lapisan (nm)',d:300},{k:'lam',l:'λ — panjang gelombang (nm)',d:532},{k:'i',l:'θ₁ — sudut datang (°)',d:15}],
    f:'ΔL = 2 n d cos r  ·  Terang: 2nd cos r = (m + ½)λ  ·  Gelap: 2nd cos r = mλ',
@@ -222,7 +222,7 @@ export const EXPS={
  CINCIN_NEWTON:{mod:3,name:'Interferensi Cincin Newton',short:'NEWTON',icon:'interfere',photon:false,
   params:[{k:'R',l:'Radius lensa plan-konveks R',min:.5,max:4.0,step:.1,u:'m',d:1.5},
           {k:'lam',l:'Panjang gelombang λ',min:400,max:700,step:5,u:'nm',d:532},
-          {k:'n',l:'Indeks bias medium celah n',min:1.00,max:1.50,step:.05,u:'',d:1.00}],
+          {k:'n',l:'Indeks bias medium celah n',min:1.00,max:1.50,step:.01,u:'',d:1.00}],
   presets:[['default','Celah Udara (n=1,00)','interfere'],['celah_air','Celah Air (n=1,33)','refract'],['lensa_landai','Lensa Landai (R=3,0m)','target']],
   overlays:[['Garis ukur jari-jari rₘ','orders'],['Kurva intensitas radial I(r)','inten'],['Label orde cincin gelap','labels']],
   calc:{ins:[{k:'R',l:'R — radius kelengkungan lensa (m)',d:1.5},{k:'lam',l:'λ — panjang gelombang (nm)',d:532},{k:'n',l:'n — indeks bias celah',d:1.00}],
@@ -343,6 +343,6 @@ export const DEF={
  KISI_DIFRAKSI:{N:300,lam:532,L:1.2},
  SPEKTROMETER_KISI:{N:300,L:1.0,mOrd:1},
  CELAH_GANDA:{d:.20,lam:532,L:1.5},
- LAPISAN_TIPIS:{nf:1.33,d:300,lam:532,i:15},
+ LAPISAN_TIPIS:{nf:1.33,d:300,lam:532,i:15,ns:1.00},
  CINCIN_NEWTON:{R:1.5,lam:532,n:1.00}
 };

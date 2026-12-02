@@ -46,7 +46,7 @@ export function startChallenge(){
  }
 
  const convex=S.exp==='CEMBUNG';
- const R=+(2+Math.random()*8).toFixed(1);
+ const R=Math.round((2+Math.random()*8)*2)/2; // kelipatan 0,5 = step slider R
  const f=R/2;
  let s_t;
  const zone=Math.random();

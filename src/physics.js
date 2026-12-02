@@ -58,7 +58,7 @@ export function prismCalc(p){
 
 /* lensa tipis: f bertanda (cembung +, cekung −); s' > 0 nyata (kanan), s' < 0 maya (kiri) */
 export function lensCalc(p,concave){
- const fAbs=+(p.f||6),f=(concave?-1:1)*fAbs,den=p.s-f;
+ const fAbs=+(p.f??6),f=(concave?-1:1)*fAbs,den=p.s-f;
  if(Math.abs(den)<.06)return{f,fAbs,inf:true};
  const sp=f*p.s/den,M=-sp/p.s,hp=M*p.h;
  let size='diperkecil';
@@ -153,19 +153,21 @@ export function youngCalc(p){
    const c=Math.cos(phi);
    return c*c}}}
 
-/* interferensi lapisan tipis (udara - lapisan nf - udara): nf, d (nm), lam (nm), i (°) */
+/* interferensi lapisan tipis (udara - lapisan nf - substrat ns): nf, d (nm), lam (nm), i (°), ns (default udara) */
 export function thinFilmCalc(p){
- const nf=+(p.nf||1.33),d_nm=+(p.d||300),lam_nm=+(p.lam||532),th1=+(p.i||15);
+ const nf=+(p.nf??1.33),d_nm=+(p.d??300),lam_nm=+(p.lam??532),th1=+(p.i??15),ns=+(p.ns??1);
  const sinR=Math.sin(th1*DEG)/nf;
  const r_deg=Math.asin(clamp(sinR,-1,1))/DEG;
  const cosR=Math.cos(r_deg*DEG);
  const opd_nm=2*nf*d_nm*cosR;
  const orderRatio=opd_nm/lam_nm;
- const relInt=Math.pow(Math.sin(Math.PI*orderRatio),2);
+ // pembalikan fase π di atas (nf>1) dan di bawah (ns>nf); dua-duanya atau tidak sama sekali → saling batal
+ const netFlip=(nf>1)!==(ns>nf);
+ const relInt=Math.pow(netFlip?Math.sin(Math.PI*orderRatio):Math.cos(Math.PI*orderRatio),2);
  let state='Interferensi Parsial';
  if(relInt>=0.85)state='KONSTRUKTIF (Terang)';
  else if(relInt<=0.15)state='DESTRUKTIF (Gelap)';
- return{nf,d_nm,lam_nm,th1,r_deg,cosR,opd_nm,orderRatio,relInt,state}}
+ return{nf,d_nm,lam_nm,th1,ns,netFlip,r_deg,cosR,opd_nm,orderRatio,relInt,state}}
 
 /* interferensi cincin Newton: R (m), lam (nm), n (indeks medium celah) */
 export function newtonCalc(p){

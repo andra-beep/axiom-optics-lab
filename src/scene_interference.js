@@ -322,7 +322,7 @@ function drawThinFilm(ctx,W,H,now){
   ctx.fillStyle='#E2E8F0';
   ctx.fillText(`LAPISAN TIPIS (n = ${fmt(p.nf,2)} · d = ${p.d} nm)`,filmLeft+8,topY+16);
   ctx.fillStyle='rgba(148,166,195,.85)';
-  ctx.fillText('UDARA (n₀ = 1,00)',filmLeft+8,botY+16);
+  ctx.fillText(tc.ns>1?`KACA (n = ${fmt(tc.ns,2)})`:'UDARA (n₀ = 1,00)',filmLeft+8,botY+16);
  }
  ctx.restore();
 
@@ -393,7 +393,7 @@ function drawThinFilm(ctx,W,H,now){
  if(S.o.waves){
   const anim=-((now||0)*0.008);
   const phase1=anim+Math.PI; // pembalikan fase π di permukaan atas
-  const phase2=anim-(2*Math.PI*tc.orderRatio); // selisih lintasan optik 2nd cos r
+  const phase2=anim-(2*Math.PI*tc.orderRatio)+(tc.netFlip?0:Math.PI); // + π bila pantulan bawah juga terbalik (substrat lebih rapat)
   drawSinusoidAlongRay(ctx,hitAx,topY,r1EndX,r1EndY,col,phase1,5.5);
   drawSinusoidAlongRay(ctx,hitCx,topY,r2EndX,r2EndY,col,phase2,5.5);
  }
@@ -419,7 +419,7 @@ function drawThinFilm(ctx,W,H,now){
   ctx.fillStyle='#F8FAFC';
   ctx.textAlign='left';
   ctx.fillText('Sinar 1 (fase +π)',r1EndX+6,r1EndY+4);
-  ctx.fillText('Sinar 2',r2EndX+6,r2EndY+8);
+  ctx.fillText(tc.netFlip?'Sinar 2':'Sinar 2 (fase +π)',r2EndX+6,r2EndY+8);
 
   ctx.fillStyle='#FFE066';
   ctx.textAlign='center';

@@ -7,7 +7,7 @@ import {S,P,noisy} from './state.js';
 import {icon} from './icons.js';
 import {kaleidoN,curvedCalc,physDatar,snellCalc,prismCalc,lensCalc,singleSlitCalc,gratingCalc,spectroCalc,youngCalc,thinFilmCalc,newtonCalc} from './physics.js';
 import {drawScene,trailPts,burst,positionConsole} from './scene.js';
-import {addHist,drawCharts,renderDataTable,renderHist} from './panels.js';
+import {addHist,drawCharts,renderDataTable,renderHist,renderAIHead} from './panels.js';
 
 const PRESET_NAMES={spion:'Spion (cembung)',reflektor:'Reflektor (cekung)',teleskop:'Teleskop (cekung)',
  lup:'Lup (lensa cembung)',kamera:'Kamera (lensa cembung)',miopi:'Kacamata Miopi'};
@@ -25,7 +25,7 @@ export function resetRun(silent){
  S.running=false;S.paused=false;S.finished=false;S.frame=0;trailPts.length=0;burst.length=0;
  S.data=[];$('scrub').value=0;$('scrub').max=0;$('scrub').disabled=true;
  $('btnPlay').innerHTML=icon('play',18);$('tTot').textContent=EXPS[S.exp].photon?'0.0':'100';
- $('console').classList.remove('show');updateHUD()}
+ $('console').classList.remove('show');renderAIHead();updateHUD()}
 
 export function analyzeExp(){
  const p=P(),e=S.exp;let txt='',mis='',hit=null;
@@ -108,7 +108,9 @@ export function analyzeExp(){
  else if(e==='LAPISAN_TIPIS'){
   const c=thinFilmCalc(p);
   txt=`Interferensi lapisan tipis (n = ${fmt(c.nf,2)}, tebal d = ${c.d_nm} nm, λ = ${c.lam_nm} nm, θ₁ = ${c.th1}°): selisih lintasan optik 2nd cos r = ${fmt(c.opd_nm,1)} nm (${fmt(c.orderRatio,2)} λ) menghasilkan intensitas pantul relatif ${fmt(c.relInt*100,0)}% (${c.state}).`;
-  mis='Pembalikan fase π terjadi pada pantulan batas atas (udara → lapisan lebih rapat), sehingga ketebalan d = λ / 4n menghasilkan interferensi destruktif (lapisan anti-refleksi).';
+  mis=c.netFlip
+   ?'Hanya pantulan batas atas (udara → lapisan) yang mengalami pembalikan fase π, sehingga tebal d = λ / 4n justru menghasilkan pantulan TERANG.'
+   :'Kedua pantulan (udara → lapisan dan lapisan → kaca) mengalami pembalikan fase π sehingga saling meniadakan; tebal d = λ / 4n menghasilkan interferensi destruktif (lapisan anti-refleksi).';
  }
  else if(e==='CINCIN_NEWTON'){
   const c=newtonCalc(p);
@@ -128,24 +130,26 @@ export function analyzeExp(){
    if(S.o.noise)mis='Catatan: Mode noise aktif — titik rekaman mengandung ketidakpastian ±2%.';}}
  return{txt,mis,hit}}
 
+let typeIv=0;
 export function finishRun(){
  S.running=false;S.finished=true;$('btnPlay').innerHTML=icon('replay',18);
  const r=analyzeExp();
  let row=null;
  const p=P(),R=S.rows[S.exp];if(R.length>60)R.shift();
+ const nextN=(R.length?R[R.length-1].n:0)+1; // nomor tetap urut walau baris lama dibuang
  sfx.finish();
  if(S.exp==='DATAR'){
-  row={n:R.length+1,s:p.s,sp:p.s,h:p.h,hp:p.h,sifat:'maya, tegak, sama besar'};
+  row={n:nextN,s:p.s,sp:p.s,h:p.h,hp:p.h,sifat:'maya, tegak, sama besar'};
  }
  else if(S.exp==='BAUR'){
   if(S.pts.BAUR.length>80)S.pts.BAUR.shift();
   S.pts.BAUR.push({x:p.rough,y:p.rough/100*60});
-  row={n:R.length+1,rough:p.rough,sp:p.rough/100*60};
+  row={n:nextN,rough:p.rough,sp:p.rough/100*60};
  }
  else if(S.exp==='KALEIDO'){
   if(S.pts.KALEIDO.length>80)S.pts.KALEIDO.shift();
   S.pts.KALEIDO.push({x:p.theta,y:kaleidoN(p.theta)});
-  row={n:R.length+1,th:p.theta,nB:kaleidoN(p.theta)};
+  row={n:nextN,th:p.theta,nB:kaleidoN(p.theta)};
  }
  else if(S.exp==='SNELLIUS'){
   const c=snellCalc(p);
@@ -153,7 +157,7 @@ export function finishRun(){
    if(S.pts.SNELLIUS.length>80)S.pts.SNELLIUS.shift();
    S.pts.SNELLIUS.push({x:Math.sin(c.th1*DEG),y:Math.sin(c.th2*DEG)});
   }
-  row={n:R.length+1,n1:c.n1,n2:c.n2,th1:c.th1,th2:c.tir?'TIR':fmt(c.th2,2)+'°',
+  row={n:nextN,n1:c.n1,n2:c.n2,th1:c.th1,th2:c.tir?'TIR':fmt(c.th2,2)+'°',
    ket:c.tir?'Pemantulan Total':(c.n2>c.n1?'Mendekati normal':'Menjauhi normal')};
  }
  else if(S.exp==='PRISMA'){
@@ -162,7 +166,7 @@ export function finishRun(){
    if(S.pts.PRISMA.length>80)S.pts.PRISMA.shift();
    S.pts.PRISMA.push({x:c.th1,y:c.dev});
   }
-  row={n:R.length+1,beta:c.beta,nKaca:c.n,th1:c.th1,th2:c.tir?'TIR':fmt(c.th2,2)+'°',dev:c.tir?'TIR':fmt(c.dev,2)+'°'};
+  row={n:nextN,beta:c.beta,nKaca:c.n,th1:c.th1,th2:c.tir?'TIR':fmt(c.th2,2)+'°',dev:c.tir?'TIR':fmt(c.dev,2)+'°'};
  }
  else if(S.exp==='LENSA_CEMBUNG'||S.exp==='LENSA_CEKUNG'){
   const concave=S.exp==='LENSA_CEKUNG';
@@ -172,7 +176,7 @@ export function finishRun(){
    S.pts[S.exp].push({x:1/p.s,y:1/c.sPrime});
    if(S.ptsM[S.exp].length>80)S.ptsM[S.exp].shift();
    S.ptsM[S.exp].push({x:p.s,y:c.M});
-   row={n:R.length+1,s:p.s,sp:c.sPrime,M:c.M,
+   row={n:nextN,s:p.s,sp:c.sPrime,M:c.M,
     sifat:(c.real?'nyata':'maya')+', '+(c.tegak?'tegak':'terbalik')+', '+c.size};
   }
   if(!c.inf&&S.o.noise){
@@ -181,7 +185,7 @@ export function finishRun(){
    S.pts[S.exp].push({x:1/p.s,y:1/spm});
    const err=Math.abs((spm-c.sPrime)/c.sPrime*100);
    r.txt+=` [noise] s′ terukur = ${fmt(spm,2)} m → error ${fmt(err,1)}% terhadap teori.`;
-   row={n:R.length+1,s:p.s,sp:spm,M:c.M,
+   row={n:nextN,s:p.s,sp:spm,M:c.M,
     sifat:(c.real?'nyata':'maya')+', '+(c.tegak?'tegak':'terbalik')+', terukur'};
   }
   if(c.inf)toast('s = f → bayangan di tak hingga; titik data tak terdefinisi');
@@ -192,7 +196,7 @@ export function finishRun(){
    if(S.pts.CELAH_TUNGGAL.length>80)S.pts.CELAH_TUNGGAL.shift();
    S.pts.CELAH_TUNGGAL.push({x:1/c.a_mm,y:c.y1_mm});
   }
-  row={n:R.length+1,a:c.a_mm,lam:c.lam_nm,L:c.L,
+  row={n:nextN,a:c.a_mm,lam:c.lam_nm,L:c.L,
    y1:c.y1_mm!==null?fmt(c.y1_mm,2):'—',lebar:c.width_mm!==null?fmt(c.width_mm,2):'—'};
  }
  else if(S.exp==='KISI_DIFRAKSI'){
@@ -202,7 +206,7 @@ export function finishRun(){
    S.pts.KISI_DIFRAKSI.push({x:o.m,y:o.sinTh});
   });
   const o1=c.orders[1];
-  row={n:R.length+1,N:c.N,d_um:fmt(c.d_um,2),lam:c.lam_nm,
+  row={n:nextN,N:c.N,d_um:fmt(c.d_um,2),lam:c.lam_nm,
    th1:o1?fmt(o1.th,2)+'°':'—',y1:o1?fmt(o1.y_cm,2)+' cm':'—'};
  }
  else if(S.exp==='SPEKTROMETER_KISI'){
@@ -211,7 +215,7 @@ export function finishRun(){
    if(S.pts.SPEKTROMETER_KISI.length>80)S.pts.SPEKTROMETER_KISI.shift();
    S.pts.SPEKTROMETER_KISI.push({x:c.N,y:c.dy_cm});
   }
-  row={n:R.length+1,N:c.N,m:c.mOrd,
+  row={n:nextN,N:c.N,m:c.mOrd,
    thV:c.vLine.vis?fmt(c.vLine.th,1)+'°':'—',
    thR:c.rLine.vis?fmt(c.rLine.th,1)+'°':'—',
    dy:c.fullVis?fmt(c.dy_cm,2)+' cm':'Terpotong'};
@@ -220,19 +224,19 @@ export function finishRun(){
   const c=youngCalc(p);
   if(S.pts.CELAH_GANDA.length>80)S.pts.CELAH_GANDA.shift();
   S.pts.CELAH_GANDA.push({x:1/c.d_mm,y:c.dy_mm});
-  row={n:R.length+1,d:c.d_mm,lam:c.lam_nm,L:c.L,dy:fmt(c.dy_mm,2),yg1:fmt(c.dy_mm*0.5,2)};
+  row={n:nextN,d:c.d_mm,lam:c.lam_nm,L:c.L,dy:fmt(c.dy_mm,2),yg1:fmt(c.dy_mm*0.5,2)};
  }
  else if(S.exp==='LAPISAN_TIPIS'){
   const c=thinFilmCalc(p);
   if(S.pts.LAPISAN_TIPIS.length>80)S.pts.LAPISAN_TIPIS.shift();
   S.pts.LAPISAN_TIPIS.push({x:c.d_nm,y:c.relInt*100});
-  row={n:R.length+1,nf:fmt(c.nf,2),d:c.d_nm,lam:c.lam_nm,opd:fmt(c.opd_nm,1),status:c.state};
+  row={n:nextN,nf:fmt(c.nf,2),d:c.d_nm,lam:c.lam_nm,opd:fmt(c.opd_nm,1),status:c.state};
  }
  else if(S.exp==='CINCIN_NEWTON'){
   const c=newtonCalc(p);
   if(S.pts.CINCIN_NEWTON.length>80)S.pts.CINCIN_NEWTON.shift();
   S.pts.CINCIN_NEWTON.push({x:c.R,y:c.rDark1_mm*c.rDark1_mm});
-  row={n:R.length+1,R:fmt(c.R,1),lam:c.lam_nm,nMed:fmt(c.n,2),r1:fmt(c.rDark1_mm,2),r2:fmt(c.rDark2_mm,2)};
+  row={n:nextN,R:fmt(c.R,1),lam:c.lam_nm,nMed:fmt(c.n,2),r1:fmt(c.rDark1_mm,2),r2:fmt(c.rDark2_mm,2)};
  }
  else{
   const convex=S.exp==='CEMBUNG';
@@ -242,7 +246,7 @@ export function finishRun(){
    S.pts[S.exp].push({x:1/p.s,y:1/c.sPrime});
    if(S.ptsM[S.exp].length>80)S.ptsM[S.exp].shift();
    S.ptsM[S.exp].push({x:p.s,y:c.M});
-   row={n:R.length+1,s:p.s,sp:c.sPrime,M:c.M,
+   row={n:nextN,s:p.s,sp:c.sPrime,M:c.M,
     sifat:(c.real?'nyata':'maya')+', '+(c.tegak?'tegak':'terbalik')+', '+c.size};
   }
   if(!c.inf&&S.o.noise){
@@ -251,7 +255,7 @@ export function finishRun(){
    S.pts[S.exp].push({x:1/p.s,y:1/spm});
    const err=Math.abs((spm-c.sPrime)/c.sPrime*100);
    r.txt+=` [noise] s′ terukur = ${fmt(spm,2)} m → error ${fmt(err,1)}% terhadap teori.`;
-   row={n:R.length+1,s:p.s,sp:spm,M:c.M,
+   row={n:nextN,s:p.s,sp:spm,M:c.M,
     sifat:(c.real?'nyata':'maya')+', '+(c.tegak?'tegak':'terbalik')+', terukur'};
   }
   if(c.inf)toast('s = f → bayangan di tak hingga; titik data tak terdefinisi');
@@ -267,8 +271,9 @@ export function finishRun(){
  store.set('pts',S.pts);store.set('ptsM',S.ptsM);
  setTimeout(positionConsole,140);
  const pEl=$('conTxt');pEl.textContent='';let j=0;
- const iv=setInterval(()=>{pEl.textContent=r.txt.slice(0,++j)+' ▌';
-  if(j>=r.txt.length){clearInterval(iv);pEl.textContent=r.txt}},12);
+ clearInterval(typeIv);
+ typeIv=setInterval(()=>{pEl.textContent=r.txt.slice(0,++j)+' ▌';
+  if(j>=r.txt.length){clearInterval(typeIv);pEl.textContent=r.txt}},12);
  const misEl=$('conMis');
  if(r.mis){misEl.style.display='block';misEl.textContent=r.mis}else misEl.style.display='none';
  addHist();drawCharts();renderDataTable();renderHist();
