@@ -438,8 +438,9 @@ table.ht td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.05);font-f
 
 /* ================= RESPONSIVE TUNING ================= */
 @media (max-width:960px){
-  #home.scr.on{overflow-y:auto;height:auto;min-height:100dvh;gap:22px}
-  .hp-main{grid-template-columns:1fr;text-align:center;gap:24px;padding-top:10px}
+  #home.scr.on{overflow-y:auto;overflow-x:hidden;height:auto;min-height:100dvh;gap:22px}
+  /* flex:none — #home tetap setinggi layar (position:fixed), jadi hero jangan menyusut; biarkan beranda di-scroll */
+  .hp-main{grid-template-columns:1fr;text-align:center;gap:24px;padding-top:10px;flex:none}
   .hero-copy{max-width:600px;margin:0 auto}
   .hero-pills,.hero-actions{justify-content:center}
   .hero-copy p{margin-left:auto;margin-right:auto}
