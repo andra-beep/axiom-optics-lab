@@ -66,7 +66,7 @@ export function drawScene(now){
  else if(e==='SNELLIUS')drawSnellius(W,H,t,c1,c2,p);
  else if(e==='PRISMA')drawPrism(W,H,t,c1,c2,p);
  else if(e==='LENSA_CEMBUNG'||e==='LENSA_CEKUNG')drawLens(W,H,t,c1,c2,p);
- else if(drawDiffractionScene(vc,W,H,now)){}else if(drawDiffractionScene(vc,W,H,now)){}
+ else if(drawDiffractionScene(vc,W,H,now)){}
  else if(drawInterferenceScene(vc,W,H,now)){}
  else drawCurved(W,H,t,c1,c2,p,f);
  for(let i=burst.length-1;i>=0;i--){const b=burst[i];

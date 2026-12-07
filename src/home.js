@@ -3,7 +3,7 @@
    ============================================================ */
 import {$,sfx,store,toast,showOvl,hideOvl} from './core.js';
 import {MODULES} from './config.js';
-import {S} from './state.js';
+import {S,l1} from './state.js';
 import {icon} from './icons.js';
 import {resetRun} from './engine.js';
 import {fitScene} from './scene.js';
@@ -156,13 +156,11 @@ function syncLabIndicators(){
  const activeLaser=document.querySelector('#laserList .mi.on');
  const dot=$('topLaserDot'),lbl=$('topLaserLbl');
  if(activeLaser&&dot&&lbl){
-  const swatch=activeLaser.querySelector('.ic');
   const rawName=activeLaser.querySelector('b')?.textContent.trim()||'';
   const shortName=rawName.split(' ')[0]||'Laser';
-  if(swatch&&swatch.style.color){
-   dot.style.background=swatch.style.color;
-   dot.style.boxShadow=`0 0 9px ${swatch.style.color}`;
-  }
+  const c=l1();
+  dot.style.background=c;
+  dot.style.boxShadow=`0 0 9px ${c}`;
   if(lbl.textContent!==shortName)lbl.textContent=shortName;
  }
 }
@@ -333,7 +331,6 @@ export function moveMod(d){
  renderShowcase(false,d>=0?1:-1);
  sfx.click();
 }
-export function restartAuto(){clearInterval(window._auto)}
 
 export function enterActiveMod(){modEnter(curIdx)}
 export function modEnter(ri){
@@ -458,7 +455,6 @@ export function chooseMode(m){
  else toast(m==='guided'?'Mode Pembelajaran Terbimbing (LKPD) aktif':'Mode Eksperimen Bebas aktif');
 }
 export function askMode(){showOvl('ovlMode')}
-export function toggleDrawer(){const dr=$('drawer');if(dr)dr.classList.toggle('open')}
 
 /* Pantau perubahan telemetri #tcol agar kapsul atas selalu sinkron */
 const tcolEl=$('tcol');
