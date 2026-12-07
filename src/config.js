@@ -4,6 +4,9 @@
 import {fmt} from './core.js';
 import {kaleidoN,curvedCalc,snellCalc,prismCalc,lensCalc,singleSlitCalc,gratingCalc,spectroCalc,youngCalc,thinFilmCalc,newtonCalc} from './physics.js';
 
+// Alamat Cloudflare Worker AXIOM AI (folder worker/). Kosong = pakai asisten lokal saja.
+export const AI_URL='https://axiom-ai.andraizazi.workers.dev';
+
 export const MODULES=[
  {tag:'MODUL 01',name:'Pemantulan Cahaya',icon:'mirrorFlat',orb:'reflection',pm:'#3ED6FF',p1:'#1a6fd4',p2:'#4fe0c8',live:true,
   desc:'Lima eksperimen bertahap: cermin datar, baur vs teratur, dua cermin bersudut, cermin cekung, dan cermin cembung — lengkap dengan ray diagram dan tabel data.',

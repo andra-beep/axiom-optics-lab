@@ -40,6 +40,8 @@ Vanilla JS (ES modules) + Vite + Canvas 2D. Tanpa framework, tanpa dependensi ru
 
 Event `axiom:data-changed` memicu render ulang LKPD.
 
+**AXIOM AI**: panel AI memanggil Cloudflare Worker di `worker/` (proxy ke Google Gemini; kunci disimpan sebagai secret `GEMINI_API_KEY`, tidak pernah di kode situs). Alamatnya di `AI_URL` (`src/config.js`); jika kosong atau gagal, panel memakai asisten lokal berbasis aturan (`aiReply` di `panels.js`). Tes worker: `node --test worker/`. Deploy worker: `cd worker && npx wrangler deploy`.
+
 ## Menambah / mengubah percobaan
 
 Kunci percobaan (mis. `CINCIN_NEWTON`) muncul di banyak tempat. Kalau menambah percobaan baru, sentuh semuanya:

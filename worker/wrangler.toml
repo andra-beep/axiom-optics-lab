@@ -1,0 +1,14 @@
+name = "axiom-ai"
+main = "index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+# Maksimal 10 pertanyaan per menit per alamat IP, supaya kuota API tidak dihabiskan orang lain.
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 10
+  period = 60
