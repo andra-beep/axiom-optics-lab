@@ -1,6 +1,7 @@
 /* ============================================================
    AXIOM | scene_diffraction.js — visualisasi kanvas Modul 03 (Kisi Difraksi)
    ============================================================ */
+import {t} from './i18n.js';
 import {fmt,clamp,DEG} from './core.js';
 import {S,P} from './state.js';
 import {singleSlitCalc,gratingCalc,spectroCalc,wavelengthToHex} from './physics.js';
@@ -218,7 +219,7 @@ function drawSingleSlit(ctx,W,H,now){
      ctx.font='500 9.5px "JetBrains Mono",monospace';
      ctx.fillStyle='rgba(248,113,113,.92)';
      ctx.textAlign='left';
-     ctx.fillText(`gelap p=${ord}`,scrX+15,yy+3);
+     ctx.fillText(`${t('gelap')} p=${ord}`,scrX+15,yy+3);
     }
    });
   }
@@ -323,7 +324,7 @@ function drawDiffractionGrating(ctx,W,H,now){
   ctx.font='600 10px "JetBrains Mono",monospace';
   ctx.fillStyle='#E2E8F0';
   ctx.textAlign='center';
-  ctx.fillText(`N=${p.N} grs/mm`,gratX,cy-plateH-22);
+  ctx.fillText(`N=${p.N} ${t('grs/mm')}`,gratX,cy-plateH-22);
   ctx.fillStyle='#41E8A5';
   ctx.fillText(`d=${fmt(gc.d_um,2)} μm`,gratX,cy-plateH-9);
  }
@@ -485,7 +486,7 @@ function drawGratingSpectrometer(ctx,W,H,now){
   ctx.font='600 10px "JetBrains Mono",monospace';
   ctx.fillStyle='#E2E8F0';
   ctx.textAlign='center';
-  ctx.fillText(`N=${p.N} grs/mm`,gratX,cy-plateH-12);
+  ctx.fillText(`N=${p.N} ${t('grs/mm')}`,gratX,cy-plateH-12);
  }
  ctx.restore();
 
@@ -599,7 +600,7 @@ function drawGratingSpectrometer(ctx,W,H,now){
   ctx.font='600 10px "JetBrains Mono",monospace';
   ctx.fillStyle='#FF5C7A';
   ctx.textAlign='center';
-  ctx.fillText(`⚠ TUMPANG TINDIH ORDE m=${sp.mOrd} & m=${sp.mOrd+1}`,(gratX+scrX)*0.5,cy-scrH-10);
+  ctx.fillText(`⚠ ${t('TUMPANG TINDIH ORDE')} m=${sp.mOrd} & m=${sp.mOrd+1}`,(gratX+scrX)*0.5,cy-scrH-10);
   ctx.restore();
  }
 

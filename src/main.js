@@ -2,6 +2,7 @@
    AXIOM | main.js — bootstrap: impor berurutan + jembatan onclick
    ============================================================ */
 import './styles.css';
+import {LANG,LANGS,t,setLang} from './i18n.js'; // pertama: pemasang terjemahan otomatis
 
 import {$,store,sndOn,toast,showOvl,hideOvl,toggleFS,showKeys,toggleSnd} from './core.js';
 import {S} from './state.js';
@@ -25,7 +26,10 @@ renderCalc();renderAIHead();renderDataTable();
 mountChat($('homeChat'),{
  placeholder:'Tanya apa saja…',
  chips:['Jelaskan hukum Snellius','Bedanya difraksi dan interferensi?','Buatkan 5 soal latihan optik','Bantu kerjakan soal fisika'],
- fallback:()=>'AXIOM AI sedang tidak bisa dihubungi. Periksa koneksi internet, lalu coba lagi.'});
+ fallback:()=>t('AXIOM AI sedang tidak bisa dihubungi. Periksa koneksi internet, lalu coba lagi.')});
+document.querySelectorAll('.lang-code').forEach(e=>e.textContent=LANG.toUpperCase());
+$('langList').innerHTML=LANGS.map(([k,name])=>`<button class="${k===LANG?'pri':'gho'} mode-choice" data-l="${k}"><span class="mc-title">${name}</span></button>`).join('');
+$('langList').onclick=e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.l)};
 if(!sndOn)$('btnSnd').innerHTML=icon('volumeOff',17);
 updateHUD();requestAnimationFrame(loop);
 buildCarousel();setTimeout(applyCar,80);

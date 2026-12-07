@@ -5,6 +5,7 @@ import {$,fmt,sfx,store,toast,showOvl} from './core.js';
 import {EXPS,EXPIDS,MODULES,LASERS,DEF,LKPD} from './config.js';
 import {S} from './state.js';
 import {icon} from './icons.js';
+import {t,tr} from './i18n.js';
 import {resetRun,updateHUD} from './engine.js';
 import {openPanel,renderCalc,renderAIHead,renderHist} from './panels.js';
 
@@ -40,12 +41,12 @@ export function renderExpList(){
  const curMod=S.mod||0;
  const modExps=EXPIDS.filter(id=>(EXPS[id].mod||0)===curMod);
  const ptEl=document.querySelector('#pMode .pt');
- if(ptEl)ptEl.textContent='PILIH PERCOBAAN — '+MODULES[curMod].name.toUpperCase();
+ if(ptEl)ptEl.textContent=t('PILIH PERCOBAAN')+' — '+MODULES[curMod].name.toUpperCase();
 
  $('expList').innerHTML=modExps.map((id,idx)=>{const e=EXPS[id];
   return`<button class="mi ${id===S.exp?'on':''}" data-e="${id}">
    <span class="ic">${icon(e.icon,16)}</span><span><b>${e.name}</b>
-   <small>eksperimen ${idx+1} dari ${modExps.length}</small></span><span class="dot"></span></button>`}).join('');
+   <small>${t('eksperimen {i} dari {n}',{i:idx+1,n:modExps.length})}</small></span><span class="dot"></span></button>`}).join('');
  [...$('expList').children].forEach(b=>b.onclick=()=>{setExp(b.dataset.e);togglePop('pMode')});
 
  $('soonList').innerHTML=MODULES.map((m,idx)=>({m,idx})).filter(({idx})=>idx!==curMod).map(({m,idx})=>`
@@ -53,7 +54,7 @@ export function renderExpList(){
   <span class="ic">${icon(m.icon,16)}</span><span><b>${m.name}</b><small>${m.live?'klik untuk beralih modul':'segera hadir'}</small></span></button>`).join('');
  [...$('soonList').children].forEach(b=>b.onclick=()=>{
   if(b.dataset.live==='1'){setModule(+b.dataset.mod);togglePop('pMode')}
-  else toast('Modul '+b.dataset.soon+' sedang dibangun')})}
+  else toast(t('Modul {m} sedang dibangun',{m:b.dataset.soon}))})}
 
 export function renderLaserList(){
  $('laserList').innerHTML=LASERS.map(e=>`
@@ -142,7 +143,7 @@ function applyPreset(v){
  const pv=PRESET_VALS[v];
  Object.assign(S.p[S.exp],pv?JSON.parse(JSON.stringify(pv)):JSON.parse(JSON.stringify(DEF[S.exp])));
  resetRun(true);renderParams();renderPresets();updateHUD();sfx.param();
- const nm={spion:'Spion (cembung)',reflektor:'Reflektor (cekung)',teleskop:'Teleskop (cekung)',
+ const nm=tr({spion:'Spion (cembung)',reflektor:'Reflektor (cekung)',teleskop:'Teleskop (cekung)',
   air:'Udara → Air',tir:'Kaca → Udara (TIR)',berlian:'Berlian → Udara',
   lup:'Lup / Kaca Pembesar',kamera:'Kamera (s > 2f)',miopi:'Kacamata Miopi',
   merah:'Laser Merah 650 nm',celah_sempit:'Celah Sempit (a = 0,03 mm)',
@@ -151,8 +152,8 @@ function applyPreset(v){
   kisi600_sp:'Kisi Resolusi Tinggi (600 grs/mm)',
   merah_yg:'Laser Merah 650 nm',celah_rapat:'Celah Ganda Rapat (d = 0,10 mm)',
   minyak:'Lapisan Minyak di Udara (n = 1,46)',anti_refleksi:'Anti-Refleksi MgF₂ di atas Kaca (d ≈ λ/4n)',
-  celah_air:'Celah Lensa Terisi Air (n = 1,33)',lensa_landai:'Lensa Plan-Konveks Landai (R = 3,0 m)'}[v]||'Standar';
- toast('Preset: '+nm)}
+  celah_air:'Celah Lensa Terisi Air (n = 1,33)',lensa_landai:'Lensa Plan-Konveks Landai (R = 3,0 m)'})[v]||t('Standar');
+ toast(t('Preset: {p}',{p:nm}))}
 
 export function resetParams(){
  Object.assign(S.p[S.exp],JSON.parse(JSON.stringify(DEF[S.exp])));
@@ -187,8 +188,8 @@ export function renderLKPD(){
  const isLast=idx===guide.steps.length-1;
  box.innerHTML=`
   <div class="lkHead">
-   <span class="lkTag">LKPD TERBIMBING · TAHAP ${idx+1}/${guide.steps.length}</span>
-   <span class="lkBadge ${done?'done':''}">${done?'SELESAI · ':''}Data: ${recCount}/${guide.minRows}</span>
+   <span class="lkTag">${t('LKPD TERBIMBING · TAHAP {i}/{n}',{i:idx+1,n:guide.steps.length})}</span>
+   <span class="lkBadge ${done?'done':''}">${done?t('SELESAI')+' · ':''}Data: ${recCount}/${guide.minRows}</span>
    <button class="lkMinBtn" id="lkCollapse" title="Perkecil">—</button>
   </div>
   <div class="lkTitle">${step.t}</div>
@@ -218,7 +219,7 @@ export function setExp(id,silent){
  resetRun(true);
  renderExpList();renderParams();renderOverlays();renderPresets();renderCalc();renderAIHead();renderHist();renderLKPD();
  updateHUD();$('console').classList.remove('show');
- if(!silent){toast('Eksperimen: '+EXPS[id].name);sfx.param();
+ if(!silent){toast(t('Eksperimen: {e}',{e:EXPS[id].name}));sfx.param();
   if(!store.get('tut_'+id,false)){store.set('tut_'+id,true);setTimeout(showTutor,650)}}}
 
 export function showTutor(){

@@ -1,6 +1,7 @@
 /* ============================================================
    AXIOM | scene_interference.js — visualisasi kanvas Modul 04 (Interferensi)
    ============================================================ */
+import {t} from './i18n.js';
 import {fmt,clamp,DEG} from './core.js';
 import {S,P} from './state.js';
 import {youngCalc,thinFilmCalc,newtonCalc,wavelengthToHex} from './physics.js';
@@ -320,9 +321,9 @@ function drawThinFilm(ctx,W,H,now){
   ctx.textAlign='left';
   ctx.fillText('UDARA (n₀ = 1,00)',filmLeft+8,topY-10);
   ctx.fillStyle='#E2E8F0';
-  ctx.fillText(`LAPISAN TIPIS (n = ${fmt(p.nf,2)} · d = ${p.d} nm)`,filmLeft+8,topY+16);
+  ctx.fillText(`${t('LAPISAN TIPIS')} (n = ${fmt(p.nf,2)} · d = ${p.d} nm)`,filmLeft+8,topY+16);
   ctx.fillStyle='rgba(148,166,195,.85)';
-  ctx.fillText(tc.ns>1?`KACA (n = ${fmt(tc.ns,2)})`:'UDARA (n₀ = 1,00)',filmLeft+8,botY+16);
+  ctx.fillText(tc.ns>1?`${t('KACA')} (n = ${fmt(tc.ns,2)})`:'UDARA (n₀ = 1,00)',filmLeft+8,botY+16);
  }
  ctx.restore();
 
@@ -516,9 +517,9 @@ function drawNewtonRings(ctx,W,H){
    ctx.font='600 9.5px "JetBrains Mono",monospace';
    ctx.fillStyle='#E2E8F0';
    ctx.textAlign='center';
-   ctx.fillText(`LENSA R = ${fmt(p.R,1)} m`,sx,sy-70);
+   ctx.fillText(`${t('LENSA')} R = ${fmt(p.R,1)} m`,sx,sy-70);
    ctx.fillStyle='rgba(148,166,195,.85)';
-   ctx.fillText(`Celah n = ${fmt(p.n,2)}`,sx,sy+40);
+   ctx.fillText(`${t('Celah')} n = ${fmt(p.n,2)}`,sx,sy+40);
   }
   ctx.restore();
  }

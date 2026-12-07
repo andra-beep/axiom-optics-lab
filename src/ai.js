@@ -9,6 +9,7 @@ import 'katex/dist/katex.min.css';
 import {store,sfx,toast} from './core.js';
 import {icon} from './icons.js';
 import {AI_URL} from './config.js';
+import {t} from './i18n.js'; // isi .chat-msgs tidak diterjemahkan otomatis
 
 // Harus sama dengan MODELS di worker/index.js. Hanya model yang tersedia di paket gratis Gemini.
 export const AI_MODELS=[
@@ -78,7 +79,7 @@ export function mountChat(root,o){
   const text=ta.value.trim();if((!text&&!image)||ctrl)return;
   const img=image;image=null;att.hidden=true;ta.value='';autoGrow();sfx.click();
   const me=bubble('me');
-  if(img){const im=new Image();im.src=img.url;im.className='bub-img';im.alt='Gambar terkirim';me.appendChild(im)}
+  if(img){const im=new Image();im.src=img.url;im.className='bub-img';im.alt=t('Gambar terkirim');me.appendChild(im)}
   if(text)me.appendChild(document.createTextNode(text)); // teks pengguna tidak dirender sebagai HTML
   if(!AI_URL){bubble('',o.fallback(text));return}
 
@@ -108,14 +109,14 @@ export function mountChat(root,o){
 
   if(!out.trim()){
    hist.pop(); // giliran yang gagal tidak ikut riwayat
-   b.innerHTML=stopped?'<small>Jawaban dihentikan.</small>'
-    :fail===429?'Terlalu banyak pertanyaan dalam semenit. Tunggu sebentar, lalu coba lagi.'
+   b.innerHTML=stopped?'<small>'+t('Jawaban dihentikan.')+'</small>'
+    :fail===429?t('Terlalu banyak pertanyaan dalam semenit. Tunggu sebentar, lalu coba lagi.')
     :o.fallback(text||'gambar');
    return}
   hist.push({role:'model',text:out.slice(0,40000)});
-  b.innerHTML=renderMd(out)+(stopped?'<p><small>(dihentikan)</small></p>':cut?'<p><small>(Jawaban terputus karena server AI sedang sibuk.)</small></p>':'');
+  b.innerHTML=renderMd(out)+(stopped?'<p><small>('+t('dihentikan')+')</small></p>':cut?'<p><small>('+t('Jawaban terputus karena server AI sedang sibuk.')+')</small></p>':'');
   const foot=document.createElement('div');foot.className='bub-foot';
-  foot.innerHTML=`<small>AXIOM AI · ${modelLabel(model)}</small>${cut&&!stopped?'<button class="retry" title="Kirim ulang pertanyaan">Ulangi</button>':''}<button class="copy" title="Salin jawaban">${icon('copy',12)}<span>Salin</span></button>`;
+  foot.innerHTML=`<small>AXIOM AI · ${modelLabel(model)}</small>${cut&&!stopped?`<button class="retry" title="${t('Kirim ulang pertanyaan')}">${t('Ulangi')}</button>`:''}<button class="copy" title="${t('Salin jawaban')}">${icon('copy',12)}<span>${t('Salin')}</span></button>`;
   const re=foot.querySelector('.retry');
   if(re)re.onclick=()=>{if(ctrl)return;re.remove();image=img;if(img){att.querySelector('img').src=img.url;att.hidden=false}ta.value=text;go()};
   foot.querySelector('.copy').onclick=()=>navigator.clipboard.writeText(out).then(()=>toast('Jawaban disalin'),()=>toast('Gagal menyalin'));

@@ -46,6 +46,10 @@
         <span data-icon="help" data-icon-size="14"></span>
         <span>Bantuan</span>
       </button>
+      <button class="nav-link" onclick="showOvl('ovlLang')" aria-label="Bahasa">
+        <span data-icon="lang" data-icon-size="14"></span>
+        <span class="lang-code"></span>
+      </button>
       <button id="hpModePill" class="mode-pill" onclick="askMode()" title="Ganti mode pembelajaran">
         <span id="hpModeLbl">Mode Bebas</span>
       </button>
@@ -113,11 +117,6 @@
   <footer class="hp-foot">
     <small>© 2026 AXIOM · LABORATORIUM VIRTUAL FISIKA OPTIK</small>
   </footer>
-
-  <div id="drawer" hidden>
-    <button id="lgID"></button>
-    <button id="lgEN"></button>
-  </div>
 </div>
 
 <!-- ==================== LAB (RUANG EKSPERIMEN) ==================== -->
@@ -180,6 +179,9 @@
       <small>Data</small>
     </button>
     <div class="rail-sep"></div>
+    <button class="rail-btn compact" onclick="showOvl('ovlLang')" title="Bahasa">
+      <span data-icon="lang" data-icon-size="15"></span>
+    </button>
     <button class="rail-btn compact" onclick="showKeys()" title="Pintasan Keyboard (?)">
       <span data-icon="help" data-icon-size="15"></span>
     </button>
@@ -346,7 +348,7 @@
 <div class="ovl" id="ovlGuide"><div class="mcard2">
   <div class="ic2" data-icon="book" data-icon-size="26"></div>
   <h2>Panduan Praktikum AXIOM</h2>
-  <p><b>1. Pilih Modul & Mode Belajar:</b> Klik <i>Mulai Bereksperimen</i> lalu pilih <b>Eksperimen Bebas</b> untuk eksplorasi mandiri atau <b>Terbimbing (LKPD)</b> untuk panduan inkuiri langkah demi langkah.<br><br><b>2. Atur Parameter Optik:</b> Ubah sudut datang, kelengkungan cermin, jarak benda, atau panjang gelombang laser pada panel parameter di sisi kiri meja optik.<br><br><b>3. Catat & Analisis Data:</b> Klik tombol <b>Catat Data</b> di bagian bawah untuk menyimpan titik pengukuran ke tabel maupun grafik, lalu unduh sebagai <code>.csv</code>.</p>
+  <p data-i18n="html.guide"><b>1. Pilih Modul & Mode Belajar:</b> Klik <i>Mulai Bereksperimen</i> lalu pilih <b>Eksperimen Bebas</b> untuk eksplorasi mandiri atau <b>Terbimbing (LKPD)</b> untuk panduan inkuiri langkah demi langkah.<br><br><b>2. Atur Parameter Optik:</b> Ubah sudut datang, kelengkungan cermin, jarak benda, atau panjang gelombang laser pada panel parameter di sisi kiri meja optik.<br><br><b>3. Catat & Analisis Data:</b> Klik tombol <b>Catat Data</b> di bagian bawah untuk menyimpan titik pengukuran ke tabel maupun grafik, lalu unduh sebagai <code>.csv</code>.</p>
   <button class="pri" onclick="hideOvl('ovlGuide');enterActiveMod()">Mulai Sekarang</button>
   <button class="gho" onclick="hideOvl('ovlGuide')">Tutup</button>
 </div></div>
@@ -354,7 +356,7 @@
 <div class="ovl" id="ovlAbout"><div class="mcard2">
   <div class="ic2" data-icon="axiom" data-icon-size="26"></div>
   <h2>Tentang AXIOM</h2>
-  <p><b>AXIOM</b> adalah laboratorium optik virtual interaktif berbasis web yang dirancang untuk memvisualisasikan perambatan sinar, pembentukan bayangan, dan fenomena gelombang cahaya secara waktu nyata.<br><br>Dilengkapi diagram sinar otomatis, kalkulator verifikasi rumus, tabel pencatatan data pengamatan, serta mode panduan inkuiri (LKPD) yang berjalan langsung di peramban tanpa instalasi.</p>
+  <p data-i18n="html.about"><b>AXIOM</b> adalah laboratorium optik virtual interaktif berbasis web yang dirancang untuk memvisualisasikan perambatan sinar, pembentukan bayangan, dan fenomena gelombang cahaya secara waktu nyata.<br><br>Dilengkapi diagram sinar otomatis, kalkulator verifikasi rumus, tabel pencatatan data pengamatan, serta mode panduan inkuiri (LKPD) yang berjalan langsung di peramban tanpa instalasi.</p>
   <button class="pri" onclick="hideOvl('ovlAbout')">Mengerti</button>
 </div></div>
 
@@ -398,7 +400,7 @@
   <div class="tanBox" id="tanDesc"></div>
   <div class="res" id="tanRes" style="display:none"></div>
   <p id="tanHint" style="display:none"></p>
-  <p style="font-size:12.5px">Atur <b>jarak benda s</b> pada panel parameter sesuai dugaanmu, lalu periksa.</p>
+  <p style="font-size:12.5px" data-i18n="html.tan">Atur <b>jarak benda s</b> pada panel parameter sesuai dugaanmu, lalu periksa.</p>
   <button class="pri" onclick="checkChallenge()">Periksa Jawaban</button>
   <button class="gho" onclick="hideOvl('ovlTan')">Nanti Saja</button>
 </div></div>
@@ -426,6 +428,14 @@
     <button class="ai-x" onclick="hideOvl('ovlAI')" title="Tutup" data-icon="close" data-icon-size="14"></button>
   </div>
   <div id="homeChat"></div>
+</div></div>
+
+<div class="ovl" id="ovlLang"><div class="mcard2">
+  <div class="ic2" data-icon="lang" data-icon-size="26"></div>
+  <h2>Bahasa</h2>
+  <p style="text-align:center">Pilih bahasa tampilan aplikasi.</p>
+  <div id="langList"></div>
+  <button class="gho" onclick="hideOvl('ovlLang')">Tutup</button>
 </div></div>
 
 <div id="toast"></div>

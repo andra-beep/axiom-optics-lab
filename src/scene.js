@@ -3,6 +3,7 @@
    ============================================================ */
 import {$,fmt,clamp,DEG} from './core.js';
 import {S,P,l1,l2} from './state.js';
+import {t as tx} from './i18n.js'; // t = waktu animasi di fungsi gambar
 import {kaleidoN,curvedCalc,mediumName,snellCalc,prismCalc,lensCalc} from './physics.js';
 import {curFrame} from './engine.js';
 import {drawDiffractionScene} from './scene_diffraction.js';
@@ -275,7 +276,7 @@ function drawKaleido(W,H,t,c1,c2,p){
    const ang=bA+sgn*k*2*th;
    if(ang>-Math.PI-.05&&ang<Math.PI+.05){drawObjArrow(ang,false);placed++}}}
  vc.fillStyle='rgba(237,242,252,.75)';vc.font='11px JetBrains Mono';vc.textAlign='center';
- vc.fillText('n = 360/θ − 1 = '+n+' bayangan',OX,OY+Rpx+40);
+ vc.fillText(tx('n = 360/θ − 1 = {n} bayangan',{n}),OX,OY+Rpx+40);
  const u=(curFrame().u||0);
  if(u>0){const a2=bA+u*Math.PI*2;
   lastPx=OX+Math.cos(a2)*rb;lastPy=OY+Math.sin(a2)*rb;
@@ -531,8 +532,8 @@ function drawCurved(W,H,t,c1,c2,p){
    vc.fillStyle=real?'#41E8A5':'#9D7BFF';
    const ly=real?Math.min(yb+16,H-10):cy+18;
    vc.fillText(real?'Real Image':'Virtual Image',xb,ly);
-   vc.fillText("s'="+fmt(Math.abs(cc.sPrime),2)+'m · '+(real?'nyata':'maya')+' '+
-    (cc.tegak?'tegak':'terbalik')+' '+cc.size,xb,ly+14)}}
+   vc.fillText("s'="+fmt(Math.abs(cc.sPrime),2)+'m · '+tx(real?'nyata':'maya')+' '+
+    tx(cc.tegak?'tegak':'terbalik')+' '+cc.size,xb,ly+14)}}
 
  if(S.o.amb&&mode!=='none'){
   const hs=buildHits(A.y);
@@ -648,7 +649,7 @@ function drawSnellius(W,H,t,c1,c2,p){
    vc.fillText('θ₂='+fmt(sc.th2,1)+'°',OX+Math.sin(r2/2)*74,OY+Math.cos(r2/2)*74+4)
   }else{
    vc.fillStyle='#FF6B81';vc.font='700 11px JetBrains Mono';
-   vc.fillText('PEMANTULAN INTERNAL TOTAL (TIR) · θᵣ = '+fmt(sc.th1,0)+'°',OX,OY+46)}}
+   vc.fillText(tx('PEMANTULAN INTERNAL TOTAL (TIR)')+' · θᵣ = '+fmt(sc.th1,0)+'°',OX,OY+46)}}
 
  /* Label nama medium & indeks bias */
  if(S.o.labels!==false){
@@ -776,10 +777,10 @@ function drawPrism(W,H,t,c1,c2,p){
  vc.fillStyle='#F7D046';vc.fillText('β='+pc.beta+'°',A.x,A.y+28);
  if(S.o.labels!==false){
   vc.fillStyle='rgba(237,242,252,.78)';
-  vc.fillText(`Prisma Kaca (n = ${fmt(pc.n,2)})`,OX,C.y+22);
+  vc.fillText(`${tx('Prisma Kaca')} (n = ${fmt(pc.n,2)})`,OX,C.y+22);
   if(!pc.tir){
    vc.fillStyle='#FFC46B';
-   vc.fillText(`Sudut Deviasi δ = ${fmt(pc.dev,2)}°`,OX,C.y+38)}}
+   vc.fillText(`${tx('Sudut Deviasi')} δ = ${fmt(pc.dev,2)}°`,OX,C.y+38)}}
 }
 
 /* ============================================================
@@ -1007,8 +1008,8 @@ function drawLens(W,H,t,c1,c2,p){
    vc.fillStyle=real?'#41E8A5':'#9D7BFF';
    const ly=real?Math.min(yb+16,H-10):cy+18;
    vc.fillText(real?'Real Image':'Virtual Image',xb,ly);
-   vc.fillText("s'="+fmt(Math.abs(cc.sPrime),2)+'m · '+(real?'nyata':'maya')+' '+
-    (cc.tegak?'tegak':'terbalik')+' '+cc.size,xb,ly+14)}}
+   vc.fillText("s'="+fmt(Math.abs(cc.sPrime),2)+'m · '+tx(real?'nyata':'maya')+' '+
+    tx(cc.tegak?'tegak':'terbalik')+' '+cc.size,xb,ly+14)}}
 
  drawScaleBar(186,H-30,scale)}
 

@@ -5,6 +5,7 @@ import {$,sfx,store,toast,showOvl,hideOvl} from './core.js';
 import {MODULES} from './config.js';
 import {S,l1} from './state.js';
 import {icon} from './icons.js';
+import {t,tr} from './i18n.js';
 import {resetRun} from './engine.js';
 import {fitScene} from './scene.js';
 
@@ -127,6 +128,7 @@ const HERO_DATA={
   fBot:{sym:'rₘ',eq:'rₘ = √(m λ R / n)',sub:'Jari-jari cincin Newton'}
  }
 };
+tr(HERO_DATA);
 
 const MOD_ICONS={reflection:'mirrorFlat',refraction:'refract',diffraction:'diffract',interference:'interfere'};
 const N=MODULES.length;
@@ -200,7 +202,7 @@ function buildBottomDock(){
  const grid=$('modGrid');
  if(!grid)return;
  const liveCount=MODULES.filter(m=>m.live).length;
- $('dockCount').textContent=`${liveCount} dari ${N} modul tersedia`;
+ $('dockCount').textContent=t('{n} dari {N} modul tersedia',{n:liveCount,N});
 
  grid.innerHTML=MODULES.map((mod,idx)=>{
   const num=String(idx+1).padStart(2,'0');
@@ -221,7 +223,7 @@ function buildBottomDock(){
    const idx=+card.dataset.modIdx;
    if(idx===curIdx){
     if(MODULES[idx].live)modEnter(idx);
-    else toast('Modul '+MODULES[idx].name+' sedang dalam tahap pengembangan');
+    else toast(t('Modul {m} sedang dalam tahap pengembangan',{m:MODULES[idx].name}));
    }else{
     setMod(idx);
     sfx.click();
@@ -335,7 +337,7 @@ export function moveMod(d){
 export function enterActiveMod(){modEnter(curIdx)}
 export function modEnter(ri){
  const m=MODULES[ri];
- if(!m||!m.live){toast('Modul '+(m?m.name:'ini')+' sedang dalam tahap pengembangan');return}
+ if(!m||!m.live){toast(t('Modul {m} sedang dalam tahap pengembangan',{m:m?m.name:''}));return}
  curIdx=ri;
  if(window.setModule)window.setModule(ri,true);
  showOvl('ovlMode');

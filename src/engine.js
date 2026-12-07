@@ -5,12 +5,13 @@ import {$,fmt,clamp,FDT,DUR,DEG,store,sfx,toast} from './core.js';
 import {EXPS,LKPD} from './config.js';
 import {S,P,noisy} from './state.js';
 import {icon} from './icons.js';
+import {t,tr} from './i18n.js';
 import {kaleidoN,curvedCalc,physDatar,snellCalc,prismCalc,lensCalc,singleSlitCalc,gratingCalc,spectroCalc,youngCalc,thinFilmCalc,newtonCalc} from './physics.js';
 import {drawScene,trailPts,burst,positionConsole} from './scene.js';
 import {addHist,drawCharts,renderDataTable,renderHist,renderAIHead} from './panels.js';
 
-const PRESET_NAMES={spion:'Spion (cembung)',reflektor:'Reflektor (cekung)',teleskop:'Teleskop (cekung)',
- lup:'Lup (lensa cembung)',kamera:'Kamera (lensa cembung)',miopi:'Kacamata Miopi'};
+const PRESET_NAMES=tr({spion:'Spion (cembung)',reflektor:'Reflektor (cekung)',teleskop:'Teleskop (cekung)',
+ lup:'Lup (lensa cembung)',kamera:'Kamera (lensa cembung)',miopi:'Kacamata Miopi'});
 
 export function playPause(){
  if(S.finished){startRun();return}
@@ -30,35 +31,35 @@ export function resetRun(silent){
 export function analyzeExp(){
  const p=P(),e=S.exp;let txt='',mis='',hit=null;
  if(e==='DATAR'){
-  txt=`Konstruksi bayangan cermin datar: bayangan bersifat MAYA, TEGAK, SAMA BESAR — jarak bayangan s′ = s = ${fmt(p.s,1)} m, tinggi h′ = h = ${fmt(p.h,1)} m, terletak simetris di belakang cermin. Satu baris data masuk Tabel Data.`;
-  if(p.h*100>p.D)mis='Catatan: Tinggi benda ('+fmt(p.h,1)+' m) melebihi panjang cermin ('+p.D+' cm) — perbesar Diameter cermin (D) di panel Parameter.';
+  txt=t('Konstruksi bayangan cermin datar: bayangan bersifat MAYA, TEGAK, SAMA BESAR — jarak bayangan s′ = s = {a} m, tinggi h′ = h = {b} m, terletak simetris di belakang cermin. Satu baris data masuk Tabel Data.',{a:fmt(p.s,1),b:fmt(p.h,1)});
+  if(p.h*100>p.D)mis=t('Catatan: Tinggi benda ({h} m) melebihi panjang cermin ({d} cm) — perbesar Diameter cermin (D) di panel Parameter.',{h:fmt(p.h,1),d:p.D});
  }
  else if(e==='BAUR'){const sp=p.rough/100*60;
   txt=p.rough<5?
-   `Kekasaran ~0% → pemantulan TERATUR (specular): seluruh berkas pantul menyatu pada satu arah θᵢ = θᵣ = ${fmt(p.i,0)}°.`:
-   `Kekasaran ${p.rough}% → berkas pantul menyebar ±${fmt(sp,0)}° (pemantulan ${p.rough>60?'BAUR kuat':'semi-baur'}).`;
+   t('Kekasaran ~0% → pemantulan TERATUR (specular): seluruh berkas pantul menyatu pada satu arah θᵢ = θᵣ = {a}°.',{a:fmt(p.i,0)}):
+   t('Kekasaran {a}% → berkas pantul menyebar ±{b}° (pemantulan {c}).',{a:p.rough,b:fmt(sp,0),c:p.rough>60?t('BAUR kuat'):t('semi-baur')});
   if(p.rough>0&&p.rough<40)mis='Catatan: Bandingkan ekstrem kekasaran 0% vs 100% untuk melihat konsentrasi berkas pantul.';}
  else if(e==='KALEIDO'){const n=kaleidoN(p.theta);
-  txt=`θ = ${p.theta}° → 360/θ = ${fmt(360/p.theta,1)} → jumlah bayangan n = ${n}. Bayangan terletak merata pada lingkaran berpusat di poros.`;
+  txt=t('θ = {a}° → 360/θ = {b} → jumlah bayangan n = {c}. Bayangan terletak merata pada lingkaran berpusat di poros.',{a:p.theta,b:fmt(360/p.theta,1),c:n});
   if(360/p.theta<=2.5)mis='Catatan: θ sangat kecil → n sangat besar. Cermin sejajar (θ→0) memberi bayangan tak terhingga.';}
  else if(e==='SNELLIUS'){
   const c=snellCalc(p);
   if(c.tir){
-   txt=`Pemantulan Internal Total (TIR): karena n₁ (${fmt(c.n1,2)}) > n₂ (${fmt(c.n2,2)}) dan sudut datang θ₁ = ${fmt(c.th1,0)}° melebihi sudut kritis θc = ${fmt(c.thC,2)}°, tidak ada sinar bias yang keluar ke medium 2 — seluruh berkas dipantulkan sempurna dengan θᵣ = ${fmt(c.th1,0)}°.`;
+   txt=t('Pemantulan Internal Total (TIR): karena n₁ ({a}) > n₂ ({b}) dan sudut datang θ₁ = {c}° melebihi sudut kritis θc = {d}°, tidak ada sinar bias yang keluar ke medium 2 — seluruh berkas dipantulkan sempurna dengan θᵣ = {e}°.',{a:fmt(c.n1,2),b:fmt(c.n2,2),c:fmt(c.th1,0),d:fmt(c.thC,2),e:fmt(c.th1,0)});
    mis='Aplikasi nyata: prinsip pemantulan internal total ini digunakan pada kabel serat optik dan berlian.';
   }else{
-   const arah=c.n2>c.n1?'mendekati garis normal (medium lebih rapat)':c.n2<c.n1?'menjauhi garis normal (medium kurang rapat)':'lurus tanpa pembelokan (n₁ = n₂)';
-   txt=`Hukum Snellius: n₁ sin ${fmt(c.th1,0)}° = n₂ sin θ₂ → diperoleh sudut bias θ₂ = ${fmt(c.th2,2)}°. Sinar dibiaskan ${arah}.`;
-   if(c.thC!==null)mis=`Catatan: Sudut kritis batas medium ini adalah θc = ${fmt(c.thC,2)}°. Naikkan θ₁ di atas ${fmt(c.thC,1)}° untuk mengamati TIR.`;
+   const arah=t(c.n2>c.n1?'mendekati garis normal (medium lebih rapat)':c.n2<c.n1?'menjauhi garis normal (medium kurang rapat)':'lurus tanpa pembelokan (n₁ = n₂)');
+   txt=t('Hukum Snellius: n₁ sin {a}° = n₂ sin θ₂ → diperoleh sudut bias θ₂ = {b}°. Sinar dibiaskan {c}.',{a:fmt(c.th1,0),b:fmt(c.th2,2),c:arah});
+   if(c.thC!==null)mis=t('Catatan: Sudut kritis batas medium ini adalah θc = {a}°. Naikkan θ₁ di atas {b}° untuk mengamati TIR.',{a:fmt(c.thC,2),b:fmt(c.thC,1)});
   }
  }
  else if(e==='PRISMA'){
   const c=prismCalc(p);
   if(c.tir){
-   txt=`Pada sudut datang θ₁ = ${fmt(c.th1,0)}° dan prisma β = ${c.beta}° (n = ${fmt(c.n,2)}), sudut datang di sisi keluar (r₂ = ${fmt(c.r2,1)}°) melampaui sudut kritis kaca → sinar mengalami pemantulan internal di dalam prisma.`;
+   txt=t('Pada sudut datang θ₁ = {a}° dan prisma β = {b}° (n = {c}), sudut datang di sisi keluar (r₂ = {d}°) melampaui sudut kritis kaca → sinar mengalami pemantulan internal di dalam prisma.',{a:fmt(c.th1,0),b:c.beta,c:fmt(c.n,2),d:fmt(c.r2,1)});
    mis='Catatan: Perbesar sudut datang θ₁ atau perkecil sudut pembias β agar sinar dapat menembus keluar sisi kanan prisma.';
   }else{
-   txt=`Pembiasan prisma (β = ${c.beta}°, n = ${fmt(c.n,2)}): sinar datang θ₁ = ${fmt(c.th1,0)}° dibiaskan di dalam kaca (r₁ = ${fmt(c.r1,1)}°, r₂ = ${fmt(c.r2,1)}°) dan keluar dengan sudut θ₂ = ${fmt(c.th2,2)}°. Total pembelokan sudut deviasi δ = ${fmt(c.dev,2)}° (deviasi minimum δmin = ${fmt(c.devMin,2)}°).`;
+   txt=t('Pembiasan prisma (β = {a}°, n = {b}): sinar datang θ₁ = {c}° dibiaskan di dalam kaca (r₁ = {d}°, r₂ = {e}°) dan keluar dengan sudut θ₂ = {f}°. Total pembelokan sudut deviasi δ = {g}° (deviasi minimum δmin = {h}°).',{a:c.beta,b:fmt(c.n,2),c:fmt(c.th1,0),d:fmt(c.r1,1),e:fmt(c.r2,1),f:fmt(c.th2,2),g:fmt(c.dev,2),h:fmt(c.devMin,2)});
    if(!S.o.disp)mis='Tips: Aktifkan overlay "Dispersi cahaya putih" di panel Parameter untuk melihat penguraian spektrum merah hingga ungu.';
   }
  }
@@ -68,11 +69,11 @@ export function analyzeExp(){
   const preset=S.presetMap[e];
   const nm=preset&&PRESET_NAMES[preset]?PRESET_NAMES[preset]:EXPS[e].short;
   if(c.inf){
-   txt=`${nm}: s = f = ${fmt(p.f,2)} m → s′ = ∞. Sinar bias keluar SEJAJAR sumbu utama — bayangan terbentuk di tak hingga.`;
+   txt=t('{a}: s = f = {b} m → s′ = ∞. Sinar bias keluar SEJAJAR sumbu utama — bayangan terbentuk di tak hingga.',{a:nm,b:fmt(p.f,2)});
    mis='Catatan: Ketika benda berada tepat di titik fokus F₁ lensa cembung, berkas bias menjadi sejajar (kolimator).';
   }else{
-   const nm2=(c.real?'NYATA':'MAYA')+', '+(c.tegak?'TEGAK':'TERBALIK')+', '+c.size+' ('+fmt(Math.abs(c.M),2)+'×)';
-   txt=`${nm}: s = ${fmt(p.s,1)} m, f = ${concave?'−':''}${fmt(c.fAbs,2)} m → s′ = ${fmt(c.sPrime,2)} m (${c.real?'di kanan / belakang':'di kiri / depan'} lensa). M = −s′/s = ${fmt(c.M,3)}. Bayangan: ${nm2}. h′ = ${fmt(c.hp,2)} m.`;
+   const nm2=t(c.real?'NYATA':'MAYA')+', '+t(c.tegak?'TEGAK':'TERBALIK')+', '+c.size+' ('+fmt(Math.abs(c.M),2)+'×)';
+   txt=t('{a}: s = {b} m, f = {c}{d} m → s′ = {e} m ({f} lensa). M = −s′/s = {g}. Bayangan: {h}. h′ = {i} m.',{a:nm,b:fmt(p.s,1),c:concave?'−':'',d:fmt(c.fAbs,2),e:fmt(c.sPrime,2),f:c.real?t('di kanan / belakang'):t('di kiri / depan'),g:fmt(c.M,3),h:nm2,i:fmt(c.hp,2)});
    if(concave)mis='Catatan: Lensa cekung selalu menghasilkan bayangan maya, tegak, diperkecil di depan lensa — digunakan untuk mengoreksi rabun jauh (miopi).';
    else if(p.s<p.f)mis='Catatan: s < f pada lensa cembung menghasilkan bayangan maya, tegak, diperbesar di depan lensa — prinsip kerja lup (kaca pembesar).';
   }
@@ -80,51 +81,51 @@ export function analyzeExp(){
  else if(e==='CELAH_TUNGGAL'){
   const c=singleSlitCalc(p);
   if(c.th1===null){
-   txt=`Lebar celah a = ${fmt(c.a_mm,2)} mm terlalu kecil dibanding panjang gelombang λ = ${c.lam_nm} nm sehingga pita gelap pertama tidak terbentuk.`;
+   txt=t('Lebar celah a = {a} mm terlalu kecil dibanding panjang gelombang λ = {b} nm sehingga pita gelap pertama tidak terbentuk.',{a:fmt(c.a_mm,2),b:c.lam_nm});
   }else{
-   txt=`Difraksi celah tunggal (a = ${fmt(c.a_mm,2)} mm, λ = ${c.lam_nm} nm, L = ${fmt(c.L,1)} m): pita gelap pertama (p = 1) terletak pada sudut θ₁ = ${fmt(c.th1,2)}° atau y₁ = ${fmt(c.y1_mm,2)} mm dari pusat, menghasilkan lebar terang pusat 2y₁ = ${fmt(c.width_mm,2)} mm.`;
+   txt=t('Difraksi celah tunggal (a = {a} mm, λ = {b} nm, L = {c} m): pita gelap pertama (p = 1) terletak pada sudut θ₁ = {d}° atau y₁ = {e} mm dari pusat, menghasilkan lebar terang pusat 2y₁ = {f} mm.',{a:fmt(c.a_mm,2),b:c.lam_nm,c:fmt(c.L,1),d:fmt(c.th1,2),e:fmt(c.y1_mm,2),f:fmt(c.width_mm,2)});
    mis='Hubungan terbalik: mempersempit celah a membuat pola difraksi semakin melebar di layar.';
   }
  }
  else if(e==='KISI_DIFRAKSI'){
   const c=gratingCalc(p);
   const o1=c.orders[1];
-  txt=`Kisi difraksi N = ${c.N} garis/mm (konstanta kisi d = ${fmt(c.d_um,2)} μm) disinari λ = ${c.lam_nm} nm pada jarak layar L = ${fmt(c.L,1)} m. Teramati hingga orde m_max = ${c.mMax}`
-   +(o1?`, dengan orde pertama pada θ₁ = ${fmt(o1.th,2)}° (y₁ = ${fmt(o1.y_cm,2)} cm).`:'.');
+  txt=t('Kisi difraksi N = {a} garis/mm (konstanta kisi d = {b} μm) disinari λ = {c} nm pada jarak layar L = {d} m. Teramati hingga orde m_max = {e}',{a:c.N,b:fmt(c.d_um,2),c:c.lam_nm,d:fmt(c.L,1),e:c.mMax})
+   +(o1?t(', dengan orde pertama pada θ₁ = {a}° (y₁ = {b} cm).',{a:fmt(o1.th,2),b:fmt(o1.y_cm,2)}):'.');
   mis='Persamaan kisi: d sin θₘ = m λ. Semakin besar N (celah makin rapat), sudut belok θₘ semakin besar.';
  }
  else if(e==='SPEKTROMETER_KISI'){
   const c=spectroCalc(p);
-  txt=`Spektrometer kisi N = ${c.N} garis/mm pada orde m = ${c.mOrd} (L = ${fmt(c.L,1)} m): spektrum cahaya putih terurai dari ungu (${fmt(c.vLine.th,1)}°) hingga merah (${c.rLine.vis?fmt(c.rLine.th,1)+'°':'>90°'})`
-   +(c.fullVis?` dengan lebar pita Δy = ${fmt(c.dy_cm,2)} cm di layar.`:'.');
-  if(c.overlap)mis=`Perhatian: Pada orde m = ${c.mOrd}, ujung merah spektrum bertumpuk dengan ungu orde m = ${c.mOrd+1}.`;
+  txt=t('Spektrometer kisi N = {a} garis/mm pada orde m = {b} (L = {c} m): spektrum cahaya putih terurai dari ungu ({d}°) hingga merah ({e})',{a:c.N,b:c.mOrd,c:fmt(c.L,1),d:fmt(c.vLine.th,1),e:c.rLine.vis?fmt(c.rLine.th,1)+'°':'>90°'})
+   +(c.fullVis?t(' dengan lebar pita Δy = {a} cm di layar.',{a:fmt(c.dy_cm,2)}):'.');
+  if(c.overlap)mis=t('Perhatian: Pada orde m = {a}, ujung merah spektrum bertumpuk dengan ungu orde m = {b}.',{a:c.mOrd,b:c.mOrd+1});
   else mis='Kebalikan dari prisma: pada kisi difraksi, cahaya merah dibelokkan lebih jauh daripada ungu karena λ_merah > λ_ungu.';
  }
  else if(e==='CELAH_GANDA'){
   const c=youngCalc(p);
-  txt=`Interferensi celah ganda Young (d = ${fmt(c.d_mm,2)} mm, λ = ${c.lam_nm} nm, L = ${fmt(c.L,1)} m): jarak antar pita terang berdekatan Δy = λL/d = ${fmt(c.dy_mm,2)} mm, dengan pita gelap pertama terletak di setengah jaraknya (${fmt(c.dy_mm*0.5,2)} mm).`;
+  txt=t('Interferensi celah ganda Young (d = {a} mm, λ = {b} nm, L = {c} m): jarak antar pita terang berdekatan Δy = λL/d = {d} mm, dengan pita gelap pertama terletak di setengah jaraknya ({e} mm).',{a:fmt(c.d_mm,2),b:c.lam_nm,c:fmt(c.L,1),d:fmt(c.dy_mm,2),e:fmt(c.dy_mm*0.5,2)});
   mis='Hubungan kunci: memperkecil jarak antar celah d atau memperpanjang jarak layar L membuat jarak antar frinji Δy semakin lebar.';
  }
  else if(e==='LAPISAN_TIPIS'){
   const c=thinFilmCalc(p);
-  txt=`Interferensi lapisan tipis (n = ${fmt(c.nf,2)}, tebal d = ${c.d_nm} nm, λ = ${c.lam_nm} nm, θ₁ = ${c.th1}°): selisih lintasan optik 2nd cos r = ${fmt(c.opd_nm,1)} nm (${fmt(c.orderRatio,2)} λ) menghasilkan intensitas pantul relatif ${fmt(c.relInt*100,0)}% (${c.state}).`;
+  txt=t('Interferensi lapisan tipis (n = {a}, tebal d = {b} nm, λ = {c} nm, θ₁ = {d}°): selisih lintasan optik 2nd cos r = {e} nm ({f} λ) menghasilkan intensitas pantul relatif {g}% ({h}).',{a:fmt(c.nf,2),b:c.d_nm,c:c.lam_nm,d:c.th1,e:fmt(c.opd_nm,1),f:fmt(c.orderRatio,2),g:fmt(c.relInt*100,0),h:c.state});
   mis=c.netFlip
    ?'Hanya pantulan batas atas (udara → lapisan) yang mengalami pembalikan fase π, sehingga tebal d = λ / 4n justru menghasilkan pantulan TERANG.'
    :'Kedua pantulan (udara → lapisan dan lapisan → kaca) mengalami pembalikan fase π sehingga saling meniadakan; tebal d = λ / 4n menghasilkan interferensi destruktif (lapisan anti-refleksi).';
  }
  else if(e==='CINCIN_NEWTON'){
   const c=newtonCalc(p);
-  txt=`Cincin Newton (R = ${fmt(c.R,1)} m, λ = ${c.lam_nm} nm, medium celah n = ${fmt(c.n,2)}): pusat lensa tampak GELAP akibat pembalikan fase π, dikelilingi cincin gelap ke-1 pada r₁ = ${fmt(c.rDark1_mm,2)} mm dan ke-2 pada r₂ = ${fmt(c.rDark2_mm,2)} mm.`;
+  txt=t('Cincin Newton (R = {a} m, λ = {b} nm, medium celah n = {c}): pusat lensa tampak GELAP akibat pembalikan fase π, dikelilingi cincin gelap ke-1 pada r₁ = {d} mm dan ke-2 pada r₂ = {e} mm.',{a:fmt(c.R,1),b:c.lam_nm,c:fmt(c.n,2),d:fmt(c.rDark1_mm,2),e:fmt(c.rDark2_mm,2)});
   mis='Jika ruang udara di bawah lensa diisi cairan (n > 1), jari-jari cincin menyusut sebesar faktor 1/√n.';
  }
  else{const convex=e==='CEMBUNG';
   const c=curvedCalc(p,convex);
   const preset=S.presetMap[e];
   const nm=preset&&PRESET_NAMES[preset]?PRESET_NAMES[preset]:EXPS[e].short;
-  if(c.inf){txt=`${nm}: s = f = ${fmt(p.R/2,2)} m → s′ = ∞. Sinar-sinar pantul SEJAJAR — bayangan terbentuk di tak hingga.`;
+  if(c.inf){txt=t('{a}: s = f = {b} m → s′ = ∞. Sinar-sinar pantul SEJAJAR — bayangan terbentuk di tak hingga.',{a:nm,b:fmt(p.R/2,2)});
    mis='Catatan: Sinar pantul paralel satu sama lain — prinsip reflektor senter.';}
-  else{const nm2=(c.real?'NYATA':'MAYA')+', '+(c.tegak?'TEGAK':'TERBALIK')+', '+c.size+' ('+fmt(Math.abs(c.M),2)+'×)';
-   txt=`${nm}: s=${fmt(p.s,1)} m, f=${fmt(c.fAbs,2)} m → s′ = ${fmt(c.sPrime,2)} m (${c.real?'di depan':'di belakang'} cermin). M = −s′/s = ${fmt(c.M,3)}. Bayangan: ${nm2}. h′ = ${fmt(c.hp,2)} m.`;
+  else{const nm2=t(c.real?'NYATA':'MAYA')+', '+t(c.tegak?'TEGAK':'TERBALIK')+', '+c.size+' ('+fmt(Math.abs(c.M),2)+'×)';
+   txt=t('{a}: s={b} m, f={c} m → s′ = {d} m ({e} cermin). M = −s′/s = {f}. Bayangan: {g}. h′ = {h} m.',{a:nm,b:fmt(p.s,1),c:fmt(c.fAbs,2),d:fmt(c.sPrime,2),e:c.real?t('di depan'):t('di belakang'),f:fmt(c.M,3),g:nm2,h:fmt(c.hp,2)});
    if(e==='CEMBUNG')mis='Catatan: Cermin cembung selalu menghasilkan bayangan maya, tegak, diperkecil.';
    if(e==='CEKUNG'&&p.s<p.R/2)mis='Catatan: s < f membuat sinar pantul divergen sehingga terbentuk bayangan maya tegak diperbesar.';
    if(S.o.noise)mis='Catatan: Mode noise aktif — titik rekaman mengandung ketidakpastian ±2%.';}}
@@ -139,7 +140,7 @@ export function finishRun(){
  const nextN=(R.length?R[R.length-1].n:0)+1; // nomor tetap urut walau baris lama dibuang
  sfx.finish();
  if(S.exp==='DATAR'){
-  row={n:nextN,s:p.s,sp:p.s,h:p.h,hp:p.h,sifat:'maya, tegak, sama besar'};
+  row={n:nextN,s:p.s,sp:p.s,h:p.h,hp:p.h,sifat:t('maya, tegak, sama besar')};
  }
  else if(S.exp==='BAUR'){
   if(S.pts.BAUR.length>80)S.pts.BAUR.shift();
@@ -158,7 +159,7 @@ export function finishRun(){
    S.pts.SNELLIUS.push({x:Math.sin(c.th1*DEG),y:Math.sin(c.th2*DEG)});
   }
   row={n:nextN,n1:c.n1,n2:c.n2,th1:c.th1,th2:c.tir?'TIR':fmt(c.th2,2)+'°',
-   ket:c.tir?'Pemantulan Total':(c.n2>c.n1?'Mendekati normal':'Menjauhi normal')};
+   ket:t(c.tir?'Pemantulan Total':(c.n2>c.n1?'Mendekati normal':'Menjauhi normal'))};
  }
  else if(S.exp==='PRISMA'){
   const c=prismCalc(p);
@@ -177,16 +178,16 @@ export function finishRun(){
    if(S.ptsM[S.exp].length>80)S.ptsM[S.exp].shift();
    S.ptsM[S.exp].push({x:p.s,y:c.M});
    row={n:nextN,s:p.s,sp:c.sPrime,M:c.M,
-    sifat:(c.real?'nyata':'maya')+', '+(c.tegak?'tegak':'terbalik')+', '+c.size};
+    sifat:t(c.real?'nyata':'maya')+', '+t(c.tegak?'tegak':'terbalik')+', '+c.size};
   }
   if(!c.inf&&S.o.noise){
    const spm=noisy(c.sPrime);
    if(S.pts[S.exp].length>80)S.pts[S.exp].shift();
    S.pts[S.exp].push({x:1/p.s,y:1/spm});
    const err=Math.abs((spm-c.sPrime)/c.sPrime*100);
-   r.txt+=` [noise] s′ terukur = ${fmt(spm,2)} m → error ${fmt(err,1)}% terhadap teori.`;
+   r.txt+=t(' [noise] s′ terukur = {a} m → error {b}% terhadap teori.',{a:fmt(spm,2),b:fmt(err,1)});
    row={n:nextN,s:p.s,sp:spm,M:c.M,
-    sifat:(c.real?'nyata':'maya')+', '+(c.tegak?'tegak':'terbalik')+', terukur'};
+    sifat:t(c.real?'nyata':'maya')+', '+t(c.tegak?'tegak':'terbalik')+', '+t('terukur')};
   }
   if(c.inf)toast('s = f → bayangan di tak hingga; titik data tak terdefinisi');
  }
@@ -218,7 +219,7 @@ export function finishRun(){
   row={n:nextN,N:c.N,m:c.mOrd,
    thV:c.vLine.vis?fmt(c.vLine.th,1)+'°':'—',
    thR:c.rLine.vis?fmt(c.rLine.th,1)+'°':'—',
-   dy:c.fullVis?fmt(c.dy_cm,2)+' cm':'Terpotong'};
+   dy:c.fullVis?fmt(c.dy_cm,2)+' cm':t('Terpotong')};
  }
  else if(S.exp==='CELAH_GANDA'){
   const c=youngCalc(p);
@@ -247,16 +248,16 @@ export function finishRun(){
    if(S.ptsM[S.exp].length>80)S.ptsM[S.exp].shift();
    S.ptsM[S.exp].push({x:p.s,y:c.M});
    row={n:nextN,s:p.s,sp:c.sPrime,M:c.M,
-    sifat:(c.real?'nyata':'maya')+', '+(c.tegak?'tegak':'terbalik')+', '+c.size};
+    sifat:t(c.real?'nyata':'maya')+', '+t(c.tegak?'tegak':'terbalik')+', '+c.size};
   }
   if(!c.inf&&S.o.noise){
    const spm=noisy(c.sPrime);
    if(S.pts[S.exp].length>80)S.pts[S.exp].shift();
    S.pts[S.exp].push({x:1/p.s,y:1/spm});
    const err=Math.abs((spm-c.sPrime)/c.sPrime*100);
-   r.txt+=` [noise] s′ terukur = ${fmt(spm,2)} m → error ${fmt(err,1)}% terhadap teori.`;
+   r.txt+=t(' [noise] s′ terukur = {a} m → error {b}% terhadap teori.',{a:fmt(spm,2),b:fmt(err,1)});
    row={n:nextN,s:p.s,sp:spm,M:c.M,
-    sifat:(c.real?'nyata':'maya')+', '+(c.tegak?'tegak':'terbalik')+', terukur'};
+    sifat:t(c.real?'nyata':'maya')+', '+t(c.tegak?'tegak':'terbalik')+', '+t('terukur')};
   }
   if(c.inf)toast('s = f → bayangan di tak hingga; titik data tak terdefinisi');
  }
@@ -265,7 +266,7 @@ export function finishRun(){
   dispatchEvent(new Event('axiom:data-changed'));
   const g=LKPD[S.exp];
   if(S.appMode==='guided'&&g&&R.length===g.minRows){
-   toast('Target '+g.minRows+' data LKPD tercapai — lanjutkan ke tahap analisis');
+   toast(t('Target {n} data LKPD tercapai — lanjutkan ke tahap analisis',{n:g.minRows}));
   }
  }
  store.set('pts',S.pts);store.set('ptsM',S.ptsM);
@@ -333,10 +334,10 @@ export function updateHUD(){
  else if(e==='KISI_DIFRAKSI'){const c=gratingCalc(p);const o1=c.orders[1];
   cells+=`<div class="tchip g"><small>KONSTANTA d</small><b style="color:var(--ok)">${fmt(c.d_um,2)} μm</b></div>
    <div class="tchip g"><small>SUDUT ORDE 1 (θ₁)</small><b style="color:var(--acc2)">${o1?fmt(o1.th,2)+'°':'—'}</b></div>
-   <div class="tchip g"><small>JARAK y₁ (L=${fmt(c.L,1)}m)</small><b style="color:var(--warn)">${o1?fmt(o1.y_cm,2)+' cm':'—'}</b></div>
-   <div class="tchip g"><small>ORDE MAKS (m_max)</small><b style="color:var(--acc)">${c.mMax} orde</b></div>`}
+   <div class="tchip g"><small>${t('JARAK y₁')} (L=${fmt(c.L,1)}m)</small><b style="color:var(--warn)">${o1?fmt(o1.y_cm,2)+' cm':'—'}</b></div>
+   <div class="tchip g"><small>ORDE MAKS (m_max)</small><b style="color:var(--acc)">${t('{n} orde',{n:c.mMax})}</b></div>`}
  else if(e==='SPEKTROMETER_KISI'){const c=spectroCalc(p);
-  cells+=`<div class="tchip g"><small>KISI · ORDE</small><b style="color:var(--ok)">${c.N} grs/mm · m=${c.mOrd}</b></div>
+  cells+=`<div class="tchip g"><small>KISI · ORDE</small><b style="color:var(--ok)">${c.N} ${t('grs/mm')} · m=${c.mOrd}</b></div>
    <div class="tchip g"><small>θ UNGU → MERAH</small><b style="color:var(--acc2)">${c.vLine.vis?fmt(c.vLine.th,1)+'°':'—'} → ${c.rLine.vis?fmt(c.rLine.th,1)+'°':'—'}</b></div>
    <div class="tchip g"><small>LEBAR PITA Δy</small><b style="color:var(--warn)">${c.fullVis?fmt(c.dy_cm,2)+' cm':'Terpotong'}</b></div>
    <div class="tchip g"><small>TUMPANG TINDIH</small><b style="color:${c.overlap?'var(--bad)':'var(--ok)'}">${c.overlap?'YA (m & m+1)':'TIDAK'}</b></div>`}

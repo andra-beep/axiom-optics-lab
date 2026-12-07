@@ -37,6 +37,8 @@ Vanilla JS (ES modules) + Vite + Canvas 2D. Tanpa framework, tanpa dependensi ru
 | `src/uilab.js` | UI lab: daftar percobaan/laser, slider, overlay, preset, LKPD |
 | `src/home.js` | Beranda (hero, kartu modul), routing hash `#/` ↔ `#/lab`, lapisan history tombol Back |
 | `src/icons.js` | `ICONS` + `icon(name,size)`; nama tak dikenal jatuh ke ikon `axiom` (globe) tanpa error |
+| `src/i18n.js` | Bahasa: `LANG`, `t()`, `tr()`, `setLang()`; penerjemah otomatis DOM + kanvas |
+| `src/lang/en.js` | Kamus Inggris; kunci = teks asli Bahasa Indonesia |
 | `src/styles.css` | Semua gaya; breakpoint ≤960, ≤720, ≤560 dan laptop pendek (≥961 & tinggi ≤720) |
 
 Event `axiom:data-changed` memicu render ulang LKPD.
@@ -65,4 +67,10 @@ Cari referensi dengan `grep -n NAMA_KUNCI src/*.js`.
 - Fisika dipakai untuk kelas dan tugas akhir: periksa rumus dan teks penjelasan dengan teliti. Model lapisan tipis memakai substrat `ns`: `netFlip=(nf>1)!==(ns>nf)` → sin² bila satu pembalikan fase, cos² bila tidak.
 - Tes setiap perubahan UI di lebar HP. `.scr` adalah `position:fixed; inset:0`; di ≤960px `#home` scroll di dalam dirinya sendiri.
 - Font dari Google Fonts (butuh internet) — perlu dibundel lokal untuk APK.
-- Teks UI saat ini Bahasa Indonesia, hardcode di HTML/JS; toggle EN di `shortcuts.js` masih stub.
+- **Bahasa (i18n)**: teks sumber tetap Bahasa Indonesia di HTML/JS dan sekaligus jadi kunci kamus `src/lang/en.js`. Pilihan bahasa (overlay `#ovlLang`) disimpan lalu halaman dimuat ulang, jadi `t()` boleh dipanggil saat modul dimuat.
+  - Teks yang tampil **utuh** (HTML statis, `textContent`/`innerHTML`, toast, label kanvas `fillText`) diterjemahkan otomatis — cukup tambah entri kamus.
+  - Teks yang **dirangkai** dengan angka/variabel wajib `t('… {a} …',{a:x})`; potongan kata di dalamnya juga `t()`. Data statis yang dirangkai (config, `HERO_DATA`, nama preset) dibungkus `tr()`.
+  - Isi `.chat-msgs` tidak diterjemahkan otomatis (jawaban AI); teks UI di dalamnya pakai `t()`. Blok HTML kaya pakai `data-i18n="kunci"`.
+  - Fungsi gambar di `scene.js` punya parameter waktu `t`, jadi penerjemah di sana diimpor sebagai `tx`.
+  - Cek teks yang belum diterjemahkan: mode dev, bahasa EN, lalu lihat `window.__i18nMiss` di konsol. Data/riwayat yang sudah tersimpan tetap dalam bahasa saat direkam.
+  - Menambah bahasa: buat `src/lang/xx.js`, daftarkan di `LANGS` dan `DICTS` (`i18n.js`).

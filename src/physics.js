@@ -2,6 +2,7 @@
    AXIOM | physics.js — fungsi fisika murni (tanpa UI)
    ============================================================ */
 import {C,DEG,clamp} from './core.js';
+import {t} from './i18n.js';
 
 export function kaleidoN(th){const m=360/th;
  if(Math.abs(m-Math.round(m))<1e-9){const mi=Math.round(m);return mi%2===0?mi-1:mi}
@@ -12,9 +13,9 @@ export function curvedCalc(p,convex){
  const f=(convex?-1:1)*p.R/2,den=p.s-f;
  if(Math.abs(den)<.06)return{f,fAbs:p.R/2,inf:true};
  const sp=f*p.s/den,M=-sp/p.s,hp=M*p.h;
- let size='diperkecil';
- if(Math.abs(Math.abs(M)-1)<.03)size='sama besar';
- else if(Math.abs(M)>1)size='diperbesar';
+ let size=t('diperkecil');
+ if(Math.abs(Math.abs(M)-1)<.03)size=t('sama besar');
+ else if(Math.abs(M)>1)size=t('diperbesar');
  return{f,fAbs:p.R/2,inf:false,sPrime:sp,M,hp,
   real:sp>0,tegak:hp>0,size}}
 
@@ -25,14 +26,14 @@ export function physDatar(p){
 
 /* nama medium optik berdasarkan indeks bias n */
 export function mediumName(n){
- if(Math.abs(n-1.0)<.03)return'Udara';
- if(Math.abs(n-1.33)<.03)return'Air';
- if(Math.abs(n-1.36)<.03)return'Etanol';
- if(Math.abs(n-1.46)<.03)return'Kuarsa';
- if(Math.abs(n-1.50)<.04)return'Kaca Kerona';
- if(Math.abs(n-1.65)<.04)return'Kaca Flinta';
- if(Math.abs(n-2.42)<.05)return'Berlian';
- return'Medium'}
+ if(Math.abs(n-1.0)<.03)return t('Udara');
+ if(Math.abs(n-1.33)<.03)return t('Air');
+ if(Math.abs(n-1.36)<.03)return t('Etanol');
+ if(Math.abs(n-1.46)<.03)return t('Kuarsa');
+ if(Math.abs(n-1.50)<.04)return t('Kaca Kerona');
+ if(Math.abs(n-1.65)<.04)return t('Kaca Flinta');
+ if(Math.abs(n-2.42)<.05)return t('Berlian');
+ return t('Medium')}
 
 /* pembiasan bidang batas: Hukum Snellius & Pemantulan Internal Total (TIR) */
 export function snellCalc(p){
@@ -61,9 +62,9 @@ export function lensCalc(p,concave){
  const fAbs=+(p.f??6),f=(concave?-1:1)*fAbs,den=p.s-f;
  if(Math.abs(den)<.06)return{f,fAbs,inf:true};
  const sp=f*p.s/den,M=-sp/p.s,hp=M*p.h;
- let size='diperkecil';
- if(Math.abs(Math.abs(M)-1)<.03)size='sama besar';
- else if(Math.abs(M)>1)size='diperbesar';
+ let size=t('diperkecil');
+ if(Math.abs(Math.abs(M)-1)<.03)size=t('sama besar');
+ else if(Math.abs(M)>1)size=t('diperbesar');
  return{f,fAbs,inf:false,sPrime:sp,M,hp,
   real:sp>0,tegak:hp>0,size}}
 
@@ -120,11 +121,11 @@ export function spectroCalc(p){
  const N=+(p.N||300),L=+(p.L||1.0),mOrd=Math.max(1,Math.round(+(p.mOrd||1)));
  const d_m=1e-3/N,d_um=1000/N;
  const bands=[
-  {name:'Ungu',lam:400,col:'#9D7BFF'},
-  {name:'Biru',lam:470,col:'#3ED6FF'},
-  {name:'Hijau',lam:532,col:'#41E8A5'},
-  {name:'Kuning',lam:585,col:'#FFE066'},
-  {name:'Merah',lam:680,col:'#FF5C7A'}];
+  {name:t('Ungu'),lam:400,col:'#9D7BFF'},
+  {name:t('Biru'),lam:470,col:'#3ED6FF'},
+  {name:t('Hijau'),lam:532,col:'#41E8A5'},
+  {name:t('Kuning'),lam:585,col:'#FFE066'},
+  {name:t('Merah'),lam:680,col:'#FF5C7A'}];
  const lines=bands.map(b=>{
   const sinTh=mOrd*(b.lam*1e-9)/d_m;
   const vis=sinTh<1-1e-9;
@@ -164,9 +165,9 @@ export function thinFilmCalc(p){
  // pembalikan fase π di atas (nf>1) dan di bawah (ns>nf); dua-duanya atau tidak sama sekali → saling batal
  const netFlip=(nf>1)!==(ns>nf);
  const relInt=Math.pow(netFlip?Math.sin(Math.PI*orderRatio):Math.cos(Math.PI*orderRatio),2);
- let state='Interferensi Parsial';
- if(relInt>=0.85)state='KONSTRUKTIF (Terang)';
- else if(relInt<=0.15)state='DESTRUKTIF (Gelap)';
+ let state=t('Interferensi Parsial');
+ if(relInt>=0.85)state=t('KONSTRUKTIF (Terang)');
+ else if(relInt<=0.15)state=t('DESTRUKTIF (Gelap)');
  return{nf,d_nm,lam_nm,th1,ns,netFlip,r_deg,cosR,opd_nm,orderRatio,relInt,state}}
 
 /* interferensi cincin Newton: R (m), lam (nm), n (indeks medium celah) */

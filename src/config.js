@@ -2,6 +2,7 @@
    AXIOM | config.js — data statis: modul, laser, eksperimen, LKPD
    ============================================================ */
 import {fmt} from './core.js';
+import {t,tr} from './i18n.js';
 import {kaleidoN,curvedCalc,snellCalc,prismCalc,lensCalc,singleSlitCalc,gratingCalc,spectroCalc,youngCalc,thinFilmCalc,newtonCalc} from './physics.js';
 
 // Alamat Cloudflare Worker AXIOM AI (folder worker/). Kosong = pakai asisten lokal saja.
@@ -54,7 +55,7 @@ export const EXPS={
   overlays:[['Label bayangan','klabel']],
   calc:{ins:[{k:'theta',l:'θ (°)',d:45}],
    f:'n = 360/θ − 1 (benda pada garis bagi; 360/θ genap)',
-   run:i=>[['Jumlah bayangan n',kaleidoN(i.theta)+' buah'],['360/θ',fmt(360/i.theta,1)],['Aplikasi','kaleidoskop']]},
+   run:i=>[['Jumlah bayangan n',t('{n} buah',{n:kaleidoN(i.theta)})],['360/θ',fmt(360/i.theta,1)],['Aplikasi','kaleidoskop']]},
   tutorial:'Dua cermin membentuk sudut θ. Bayangan terakhir dari satu cermin menjadi benda bagi cermin lain sehingga jumlah bayangan berlipat sesuai n = 360/θ − 1.'},
  CEKUNG:{mod:0,name:'Pemantulan Cermin Cekung',short:'CEKUNG',icon:'mirrorConcave',photon:false,
   params:[{k:'R',l:'Radius kelengkungan R',min:2,max:20,step:.5,u:'m',d:8},
@@ -70,7 +71,7 @@ export const EXPS={
    run:i=>{const c=curvedCalc(i,false);
     if(c.inf)return[['f = R/2',fmt(i.R/2,2)+' m'],['s′','∞ (bayangan tak hingga)'],['Sinar pantul','SEJAJAR — prinsip reflektor!']];
     return[['f = R/2',fmt(c.fAbs,2)+' m'],['s′',fmt(c.sPrime,2)+' m'],['M = −s′/s',fmt(c.M,3)],
-     ['Bayangan',(c.real?'nyata':'maya')+', '+(c.tegak?'tegak':'terbalik')+', '+c.size]]}},
+     ['Bayangan',t(c.real?'nyata':'maya')+', '+t(c.tegak?'tegak':'terbalik')+', '+c.size]]}},
   tutorial:'Cermin cekung memiliki fokus nyata f = R/2. Jelajahi 5 zona benda: s<f maya tegak diperbesar; s=f pantulan sejajar; f<s<2f nyata terbalik diperbesar; s=2f nyata sama besar; s>2f nyata terbalik diperkecil.'},
  CEMBUNG:{mod:0,name:'Pemantulan Cermin Cembung',short:'CEMBUNG',icon:'mirrorConvex',photon:false,
   params:[{k:'R',l:'Radius kelengkungan R',min:2,max:20,step:.5,u:'m',d:8},
@@ -98,8 +99,8 @@ export const EXPS={
   calc:{ins:[{k:'n1',l:'n₁ — medium datang',d:1.0},{k:'n2',l:'n₂ — medium bias',d:1.5},{k:'i',l:'θ₁ — sudut datang (°)',d:45}],
    f:'n₁ · sin θ₁ = n₂ · sin θ₂  ·  sin θc = n₂ / n₁ (n₁ > n₂)',
    run:i=>{const c=snellCalc(i);
-    return[['Sudut bias θ₂',c.tir?'TIR (terpantul total)':fmt(c.th2,2)+'°'],
-     ['Sudut kritis θc',c.thC!==null?fmt(c.thC,2)+'°':'Tidak ada (n₁ ≤ n₂)'],
+    return[['Sudut bias θ₂',c.tir?t('TIR (terpantul total)'):fmt(c.th2,2)+'°'],
+     ['Sudut kritis θc',c.thC!==null?fmt(c.thC,2)+'°':t('Tidak ada (n₁ ≤ n₂)')],
      ['Arah pembelokan',c.tir?'Pemantulan internal total':c.n2>c.n1?'Mendekati garis normal':c.n2<c.n1?'Menjauhi garis normal':'Lurus tanpa pembiasan']]}},
   tutorial:'Hukum Snellius: n₁ sin θ₁ = n₂ sin θ₂. Ketika cahaya merambat dari medium kurang rapat ke lebih rapat (n₁ < n₂), sinar dibiaskan mendekati normal. Sebaliknya, jika n₁ > n₂ dan sudut datang θ₁ melebihi sudut kritis θc = arcsin(n₂/n₁), seluruh cahaya dipantulkan sempurna (Total Internal Reflection / TIR) — prinsip serat optik!'},
 
@@ -112,8 +113,8 @@ export const EXPS={
    f:'δ = θ₁ + θ₂ − β  ·  δmin = 2 arcsin(n sin(β/2)) − β',
    run:i=>{const c=prismCalc(i);
     return[['Sudut bias dalam (r₁, r₂)',fmt(c.r1,1)+'°, '+fmt(c.r2,1)+'°'],
-     ['Sudut keluar θ₂',c.tir?'TIR di sisi keluar':fmt(c.th2,2)+'°'],
-     ['Sudut deviasi δ',c.tir?'Terpantul internal':fmt(c.dev,2)+'° (δmin = '+fmt(c.devMin,2)+'°)']]}},
+     ['Sudut keluar θ₂',c.tir?t('TIR di sisi keluar'):fmt(c.th2,2)+'°'],
+     ['Sudut deviasi δ',c.tir?t('Terpantul internal'):fmt(c.dev,2)+'° (δmin = '+fmt(c.devMin,2)+'°)']]}},
   tutorial:'Berkas cahaya mengalami dua kali pembiasan pada sisi masuk dan sisi keluar prisma sehingga membelok sebesar sudut deviasi δ = θ₁ + θ₂ − β. Aktifkan overlay Dispersi cahaya putih untuk mengamati penguraian spektrum merah hingga ungu akibat perbedaan indeks bias tiap panjang gelombang.'},
 
  LENSA_CEMBUNG:{mod:1,name:'Pembiasan Lensa Cembung',short:'LENSA +',icon:'refract',photon:false,
@@ -129,8 +130,8 @@ export const EXPS={
    f:'1/f = 1/s + 1/s′  ·  M = −s′/s  ·  h′ = M·h',
    run:i=>{const c=lensCalc(i,false);
     if(c.inf)return[['f',fmt(i.f,2)+' m'],['s′','∞ (bayangan tak hingga)'],['Sinar bias','SEJAJAR — prinsip kolimator']];
-    return[['s′',fmt(c.sPrime,2)+' m ('+(c.real?'kanan lensa':'kiri lensa')+')'],['M = −s′/s',fmt(c.M,3)],
-     ['Bayangan',(c.real?'nyata':'maya')+', '+(c.tegak?'tegak':'terbalik')+', '+c.size]]}},
+    return[['s′',fmt(c.sPrime,2)+' m ('+t(c.real?'kanan lensa':'kiri lensa')+')'],['M = −s′/s',fmt(c.M,3)],
+     ['Bayangan',t(c.real?'nyata':'maya')+', '+t(c.tegak?'tegak':'terbalik')+', '+c.size]]}},
   tutorial:'Lensa cembung (konvergen, f > 0) mengumpulkan sinar sejajar menuju titik fokus F₂ di sisi kanan lensa. Jika s > f terbentuk bayangan NYATA terbalik di kanan lensa; jika s < f terbentuk bayangan MAYA tegak diperbesar di kiri lensa (prinsip lup/kaca pembesar).'},
 
  LENSA_CEKUNG:{mod:1,name:'Pembiasan Lensa Cekung',short:'LENSA −',icon:'refract',photon:false,
@@ -145,7 +146,7 @@ export const EXPS={
   calc:{ins:[{k:'f',l:'|f| — jarak fokus (m)',d:6},{k:'s',l:'s — jarak benda (m)',d:9},{k:'h',l:'h — tinggi benda (m)',d:1.5}],
    f:'1/(−f) = 1/s + 1/s′  ·  M = −s′/s',
    run:i=>{const c=lensCalc(i,true);
-    return[['f (maya)',fmt(-c.fAbs,2)+' m'],['s′ (maya)',fmt(c.sPrime,2)+' m (kiri lensa)'],['M',fmt(c.M,3)],
+    return[['f (maya)',fmt(-c.fAbs,2)+' m'],['s′ (maya)',fmt(c.sPrime,2)+' m ('+t('kiri lensa')+')'],['M',fmt(c.M,3)],
      ['Bayangan','SELALU: maya, tegak, diperkecil']]}},
   tutorial:'Lensa cekung (divergen, f < 0) menyebarkan berkas sinar seolah-olah berasal dari titik fokus maya F₁ di depan lensa. Bayangan yang dihasilkan SELALU maya, tegak, dan diperkecil di depan lensa — dimanfaatkan pada kacamata penderita rabun jauh (miopi).'},
 
@@ -161,7 +162,7 @@ export const EXPS={
    run:i=>{const c=singleSlitCalc(i);
     if(c.th1===null)return[['Sudut gelap ke-1 θ₁','Tidak terbentuk (λ ≥ a)'],['Pola layar','Difraksi melebar penuh (180°)']];
     return[['Sudut gelap ke-1 θ₁',fmt(c.th1,2)+'°'],['Jarak gelap ke-1 y₁',fmt(c.y1_mm,2)+' mm'],
-     ['Lebar terang pusat (2y₁)',fmt(c.width_mm,2)+' mm (maks p = '+c.pMax+')']]}},
+     ['Lebar terang pusat (2y₁)',t('{w} mm (maks p = {p})',{w:fmt(c.width_mm,2),p:c.pMax})]]}},
   tutorial:'Ketika berkas laser melewati celah tunggal sempit berukuran a, muka gelombang melentur dan membentuk pola pita terang pusat yang lebar diapit pita-pita gelap (a sin θ = p λ). Semakin sempit lebar celah a, semakin lebar pita terang pusat yang terbentuk di layar.'},
 
  KISI_DIFRAKSI:{mod:2,name:'Kisi Difraksi Monokromatik',short:'KISI',icon:'diffract',photon:false,
@@ -175,8 +176,8 @@ export const EXPS={
    run:i=>{const c=gratingCalc(i);
     const o1=c.orders[1];
     return[['Konstanta kisi d',fmt(c.d_um,2)+' μm ('+fmt(c.d_m*1e6,2)+'×10⁻⁶ m)'],
-     ['Orde 1 (θ₁ · y₁)',o1?fmt(o1.th,2)+'° · '+fmt(o1.y_cm,2)+' cm':'Tidak terbentuk'],
-     ['Orde maksimum m_max','m = '+c.mMax+' orde terang']]}},
+     ['Orde 1 (θ₁ · y₁)',o1?fmt(o1.th,2)+'° · '+fmt(o1.y_cm,2)+' cm':t('Tidak terbentuk')],
+     ['Orde maksimum m_max',t('m = {m} orde terang',{m:c.mMax})]]}},
   tutorial:'Kisi difraksi memiliki ratusan celah sejajar per milimeter (d = 1/N). Interferensi konstruktif antar ribuan celah menghasilkan titik-titik terang sangat tajam pada sudut d sin θₘ = m λ. Ubah kerapatan kisi N atau panjang gelombang λ untuk mengukur jarak antar orde.'},
 
  SPEKTROMETER_KISI:{mod:2,name:'Spektrometer & Dispersi Kisi',short:'SPEKTRO',icon:'diffract',photon:false,
@@ -188,9 +189,9 @@ export const EXPS={
   calc:{ins:[{k:'N',l:'N — kerapatan kisi (garis/mm)',d:300},{k:'L',l:'L — jarak ke layar (m)',d:1.0},{k:'mOrd',l:'m — orde spektrum',d:1}],
    f:'d · sin θ(λ) = m · λ  ·  Lebar pita Δy = y_merah − y_ungu',
    run:i=>{const c=spectroCalc(i);
-    return[['Sudut Ungu → Merah',c.fullVis?fmt(c.vLine.th,2)+'° → '+fmt(c.rLine.th,2)+'°':'Terpotong (> 90°)'],
-     ['Lebar spektrum Δy',c.fullVis?fmt(c.dy_cm,2)+' cm':'Sebagian di luar layar'],
-     ['Status tumpang tindih',c.overlap?'Tumpang tindih dengan orde '+(c.mOrd+1):'Terpisah bersih']]}},
+    return[['Sudut Ungu → Merah',c.fullVis?fmt(c.vLine.th,2)+'° → '+fmt(c.rLine.th,2)+'°':t('Terpotong (> 90°)')],
+     ['Lebar spektrum Δy',c.fullVis?fmt(c.dy_cm,2)+' cm':t('Sebagian di luar layar')],
+     ['Status tumpang tindih',c.overlap?t('Tumpang tindih dengan orde {m}',{m:c.mOrd+1}):t('Terpisah bersih')]]}},
   tutorial:'Berbeda dengan prisma yang membelokkan ungu lebih besar daripada merah, pada kisi difraksi sudut belok sebanding dengan panjang gelombang (sin θ = mλ/d) sehingga warna MERAH dibelokkan paling jauh dari terang pusat (orde 0) dan UNGU paling dekat.'},
 
  /* ==================== MODUL 04: INTERFERENSI CAHAYA ==================== */
@@ -218,7 +219,7 @@ export const EXPS={
    f:'ΔL = 2 n d cos r  ·  Terang: 2nd cos r = (m + ½)λ  ·  Gelap: 2nd cos r = mλ',
    run:i=>{const c=thinFilmCalc(i);
     return[['Beda lintasan optik 2nd cos r',fmt(c.opd_nm,1)+' nm ('+fmt(c.orderRatio,2)+' λ)'],
-     ['Intensitas pantul relatif',fmt(c.relInt*100,0)+'% (sudut bias r = '+fmt(c.r_deg,1)+'°)'],
+     ['Intensitas pantul relatif',t('{i}% (sudut bias r = {r}°)',{i:fmt(c.relInt*100,0),r:fmt(c.r_deg,1)})],
      ['Status interferensi',c.state]]}},
   tutorial:'Cahaya yang mengenai lapisan tipis (seperti gelembung sabun di udara) sebagian dipantulkan di permukaan atas (mengalami pembalikan fase π) dan sebagian masuk lalu dipantulkan di permukaan bawah. Selisih lintasan optik 2nd cos r menentukan apakah kedua gelombang saling menguatkan (warna cerah) atau meniadakan (gelap/anti-refleksi).'},
 
@@ -232,10 +233,11 @@ export const EXPS={
    f:'r_gelap,m = √(m · λ · R / n)  ·  r_terang,m = √((m − ½) · λ · R / n)',
    run:i=>{const c=newtonCalc(i);
     return[['Jari-jari gelap ke-1 (r₁)',fmt(c.rDark1_mm,2)+' mm'],['Jari-jari gelap ke-2 (r₂)',fmt(c.rDark2_mm,2)+' mm'],
-     ['Jari-jari terang ke-1 (r_t1)',fmt(c.rBright1_mm,2)+' mm (pusat = GELAP)']]}} ,
+     ['Jari-jari terang ke-1 (r_t1)',t('{r} mm (pusat = GELAP)',{r:fmt(c.rBright1_mm,2)})]]}} ,
   tutorial:'Ketika lensa plan-konveks diletakkan di atas kaca datar, terbentuk lapisan udara tipis berbentuk baji melingkar. Pemantulan di pelat bawah mengalami loncatan fase π sehingga titik sentuh pusat (d = 0) tampak GELAP, dikelilingi cincin-cincin gelap dan terang konsentris dengan rₘ = √(mλR/n).'}
 };
 export const EXPIDS=Object.keys(EXPS);
+tr(MODULES);tr(LASERS);tr(EXPS);
 
 export const LKPD={
  DATAR:{minRows:3,steps:[
@@ -331,6 +333,8 @@ export const CONCEPT={
  CELAH_GANDA:'Interferensi celah ganda Young memadukan dua gelombang cahaya koheren dari celah terpisah sejauh d. Pita terang-gelap berjarak seragam Δy = λL/d terbentuk pada layar berjarak L.',
  LAPISAN_TIPIS:'Interferensi lapisan tipis terjadi akibat superposisi pantulan permukaan atas dan bawah lapisan (beda lintasan optik 2nd cos r) disertai pembalikan fase π pada batas medium lebih rapat.',
  CINCIN_NEWTON:'Cincin Newton terbentuk oleh lapisan udara tipis di antara lensa plan-konveks beradius R dan pelat kaca datar. Pusatnya gelap akibat pembalikan fase π, dengan jari-jari cincin gelap rₘ = √(mλR/n).'};
+
+tr(LKPD);tr(CONCEPT);
 
 export const DEF={
  DATAR:{s:5,h:1.5,D:120,rays:'marginal'},
