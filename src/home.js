@@ -227,6 +227,8 @@ function buildBottomDock(){
    }else{
     setMod(idx);
     sfx.click();
+    // HP: kartu ada di bawah hero, jadi tampilkan hero yang baru berganti
+    if(innerWidth<=960)$('heroStage').scrollIntoView({behavior:'smooth'});
    }
   };
  });
