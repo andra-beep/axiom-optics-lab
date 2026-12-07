@@ -1,22 +1,28 @@
 /* AXIOM AI proxy — Cloudflare Worker.
-   Menyimpan kunci Gemini sebagai secret (GEMINI_API_KEY), jadi kunci tidak pernah ada di situs. */
+   Menyimpan kunci Gemini sebagai secret (GEMINI_API_KEY), jadi kunci tidak pernah ada di situs.
+   Jawaban dialirkan (streaming) ke browser sebagai teks biasa, potongan demi potongan. */
 
-// Model utama, lalu cadangan bila model utama sedang penuh (503/429/500).
-const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+// Hanya model yang tersedia di paket gratis Gemini. Pilihan pertama = bawaan.
+export const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-4-hydrogen'];
+// Level berpikir rendah supaya jawaban mulai muncul dalam beberapa detik (bawaan model: tinggi, ±10 detik).
+const THINKING = { 'gemini-3.8-flash': 'LOW', 'gemini-4-hydrogen': 'LOW' };
+const BACKUP = 'gemini-3.5-flash-lite'; // dipakai bila model pilihan sedang penuh (429/500/503)
 const ALLOWED_ORIGINS = [
   'https://andra-beep.github.io',
   'http://localhost:5173',
   'http://localhost:4173',
 ];
-const MAX_TURNS = 12, MAX_TEXT = 1500, MAX_CONTEXT = 1000;
+const MAX_TURNS = 12, MAX_USER = 4000, MAX_MODEL = 40000, MAX_CONTEXT = 1000, MAX_IMAGE = 4_000_000;
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
-const SYSTEM = `Kamu adalah AXIOM AI, asisten di laboratorium optik virtual AXIOM untuk siswa SMA di Indonesia.
-- Jawab dalam Bahasa Indonesia yang jelas, ramah, dan ringkas (sekitar 150 kata, kecuali siswa meminta penjelasan panjang).
-- Fokus pada fisika optik: pemantulan, cermin, pembiasan, lensa, prisma, difraksi, dan interferensi cahaya.
-- Bagian "Percobaan aktif" berisi percobaan dan nilai parameter yang sedang dibuka siswa; pakai bila relevan, misalnya untuk menghitung dengan angka tersebut.
-- Tulis rumus dengan teks dan simbol Unicode biasa (contoh: 1/f = 1/s + 1/s′, θ₁, λ), jangan LaTeX. Boleh memakai **tebal** dan daftar bernomor.
-- Fisika harus benar dan sesuai kurikulum SMA. Jika tidak yakin, katakan terus terang.
-- Jika pertanyaan di luar pelajaran, arahkan kembali dengan sopan ke topik optik.`;
+const SYSTEM = `Kamu adalah AXIOM AI, asisten belajar di AXIOM Optics Laboratory, laboratorium virtual fisika untuk siswa SMA dan guru di Indonesia.
+- Jawab dalam bahasa yang dipakai pengguna (biasanya Bahasa Indonesia), jelas dan terstruktur. Sesuaikan panjang jawaban dengan pertanyaannya.
+- Langsung ke jawaban, tanpa salam pembuka atau perkenalan diri di setiap jawaban.
+- Kamu boleh membantu topik apa pun: fisika, matematika, pelajaran lain, maupun pertanyaan umum.
+- Tulis rumus dan simbol matematika dengan LaTeX: $...$ di dalam kalimat dan $$...$$ untuk rumus di baris tersendiri. Pakai Markdown (judul, daftar, tabel, **tebal**) bila membantu.
+- Untuk soal hitungan, tunjukkan langkah-langkahnya sampai jawaban akhir beserta satuannya.
+- Pastikan fisika dan matematikanya benar. Jika tidak yakin, katakan terus terang.
+- Jika pengguna mengirim gambar (misalnya foto soal atau grafik), baca isinya dengan teliti lalu jelaskan atau kerjakan.`;
 
 function cors(origin) {
   return {
@@ -34,18 +40,62 @@ function json(body, status, origin) {
   });
 }
 
-// Validasi input dari browser (batas kepercayaan): bentuk, peran, dan panjang teks.
+// Validasi input dari browser (batas kepercayaan): bentuk, peran, model, panjang teks, dan gambar.
 export function parseBody(body) {
   if (!body || !Array.isArray(body.messages)) return null;
   const msgs = body.messages.slice(-MAX_TURNS);
-  if (!msgs.length) return null;
+  if (!msgs.length || msgs[0].role !== 'user' || msgs[msgs.length - 1].role !== 'user') return null;
   for (const m of msgs) {
-    if (!m || (m.role !== 'user' && m.role !== 'model')) return null;
-    if (typeof m.text !== 'string' || !m.text.trim() || m.text.length > MAX_TEXT) return null;
+    if (!m || (m.role !== 'user' && m.role !== 'model') || typeof m.text !== 'string') return null;
+    if (m.text.length > (m.role === 'user' ? MAX_USER : MAX_MODEL)) return null;
+    if (m.image !== undefined) {
+      const img = m.image;
+      if (m.role !== 'user' || !img || !IMAGE_TYPES.includes(img.mimeType)) return null;
+      if (typeof img.data !== 'string' || !img.data || img.data.length > MAX_IMAGE) return null;
+    }
+    if (!m.text.trim() && !m.image) return null;
   }
-  if (msgs[msgs.length - 1].role !== 'user') return null;
+  const model = body.model === undefined ? MODELS[0] : body.model;
+  if (!MODELS.includes(model)) return null;
   const context = typeof body.context === 'string' ? body.context.slice(0, MAX_CONTEXT) : '';
-  return { msgs, context };
+  return { msgs, model, context };
+}
+
+// Ubah aliran SSE Gemini menjadi aliran teks biasa (hanya isi jawaban).
+// Gemini kadang memutus jawaban di tengah jalan dengan error (mis. 503 sibuk); saat itu dikirim
+// penanda INTERRUPTED supaya browser tahu jawabannya belum lengkap.
+export const INTERRUPTED = '\u0000';
+export function sseToText() {
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  let buf = '';
+  const emit = (line, ctl) => {
+    line = line.trim();
+    if (!line.startsWith('data:')) return;
+    try {
+      const ev = JSON.parse(line.slice(5));
+      const fin = ev.candidates?.[0]?.finishReason;
+      if (ev.error || (fin && fin !== 'STOP')) console.log('gemini stream end', fin, JSON.stringify(ev.error || ev.promptFeedback || ''));
+      if (ev.error) { ctl.enqueue(enc.encode(INTERRUPTED)); return; }
+      const parts = ev.candidates?.[0]?.content?.parts || [];
+      const text = parts.filter(p => !p.thought).map(p => p.text || '').join('');
+      if (text) ctl.enqueue(enc.encode(text));
+    } catch { /* potongan rusak dilewati */ }
+  };
+  return new TransformStream({
+    transform(chunk, ctl) {
+      buf += dec.decode(chunk, { stream: true });
+      let i;
+      while ((i = buf.indexOf('\n')) >= 0) { emit(buf.slice(0, i), ctl); buf = buf.slice(i + 1); }
+    },
+    flush(ctl) { emit(buf, ctl); },
+  });
+}
+
+function toGemini(m) {
+  const parts = [];
+  if (m.image) parts.push({ inlineData: { mimeType: m.image.mimeType, data: m.image.data } });
+  if (m.text.trim()) parts.push({ text: m.text });
+  return { role: m.role, parts };
 }
 
 export default {
@@ -63,28 +113,44 @@ export default {
     try { parsed = parseBody(await request.json()); } catch { parsed = null; }
     if (!parsed) return json({ error: 'bad_request' }, 400, origin);
 
-    const system = parsed.context ? `${SYSTEM}\n\nPercobaan aktif: ${parsed.context}` : SYSTEM;
-    const payload = JSON.stringify({
+    const system = parsed.context
+      ? `${SYSTEM}\n\nPengguna sedang membuka percobaan di laboratorium: ${parsed.context}. Pakai data ini bila relevan.`
+      : SYSTEM;
+    const body = {
       systemInstruction: { parts: [{ text: system }] },
-      contents: parsed.msgs.map(m => ({ role: m.role, parts: [{ text: m.text }] })),
-      generationConfig: { maxOutputTokens: 1024 },
-    });
-    let res;
-    for (const model of MODELS) {
+      contents: parsed.msgs.map(toGemini),
+    };
+    const models = parsed.model === BACKUP ? [BACKUP] : [parsed.model, BACKUP];
+    let res, used;
+    for (used of models) {
       res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${env.GEMINI_API_KEY}`,
-        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload },
+        `https://generativelanguage.googleapis.com/v1beta/models/${used}:streamGenerateContent?alt=sse&key=${env.GEMINI_API_KEY}`,
+        {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...body,
+            generationConfig: {
+              maxOutputTokens: 8192,
+              ...(THINKING[used] && { thinkingConfig: { thinkingLevel: THINKING[used] } }),
+            },
+          }),
+        },
       );
       if (res.ok || ![429, 500, 503].includes(res.status)) break;
-      console.log('gemini busy', model, res.status);
+      console.log('gemini busy', used, res.status);
     }
     if (!res.ok) {
       console.log('gemini error', res.status, await res.text());
       return json({ error: 'upstream' }, 502, origin);
     }
-    const data = await res.json();
-    const text = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
-    if (!text) return json({ error: 'empty' }, 502, origin);
-    return json({ text }, 200, origin);
+    return new Response(res.body.pipeThrough(sseToText()), {
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'X-AI-Model': used,
+        'Access-Control-Expose-Headers': 'X-AI-Model',
+        ...cors(origin),
+      },
+    });
   },
 };

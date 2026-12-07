@@ -11,7 +11,8 @@ import {buildCarousel,applyCar,modEnter,enterActiveMod,enterLab,goHome,chooseMod
 import {resetRun,playPause,stepFrame,updateHUD,loop,closeConsole} from './engine.js';
 import {togglePop,toggleDrawerLab,renderExpList,renderLaserList,applyLaser,renderParams,renderOverlays,renderPresets,renderLKPD,setExp,showTutor,resetParams} from './uilab.js';
 import {startChallenge,checkChallenge} from './challenge.js';
-import {openPanel,closePanel,renderCalc,renderAIHead,renderDataTable,expGraph,expData,clrData,doCalc,expHist,clrHist,aiSend} from './panels.js';
+import {openPanel,closePanel,renderCalc,renderAIHead,renderDataTable,expGraph,expData,clrData,doCalc,expHist,clrHist} from './panels.js';
+import {mountChat} from './ai.js';
 import {toggleRec} from './recorder.js';
 import './shortcuts.js';
 
@@ -21,6 +22,10 @@ const savedL=store.get('laser',null);if(LASERS.some(x=>x.id===savedL))S.laser=sa
 applyLaser();
 renderExpList();renderLaserList();renderParams();renderOverlays();renderPresets();renderLKPD();
 renderCalc();renderAIHead();renderDataTable();
+mountChat($('homeChat'),{
+ placeholder:'Tanya apa saja…',
+ chips:['Jelaskan hukum Snellius','Bedanya difraksi dan interferensi?','Buatkan 5 soal latihan optik','Bantu kerjakan soal fisika'],
+ fallback:()=>'AXIOM AI sedang tidak bisa dihubungi. Periksa koneksi internet, lalu coba lagi.'});
 if(!sndOn)$('btnSnd').innerHTML=icon('volumeOff',17);
 updateHUD();requestAnimationFrame(loop);
 buildCarousel();setTimeout(applyCar,80);
@@ -32,5 +37,5 @@ Object.assign(window,{
  openPanel,closePanel,resetRun,playPause,stepFrame,
  showKeys,toggleRec,toggleSnd,showTutor,hideOvl,showOvl,
  startChallenge,checkChallenge,closeConsole,
- expGraph,expData,clrData,doCalc,expHist,clrHist,aiSend,
+ expGraph,expData,clrData,doCalc,expHist,clrHist,
  modEnter,moveMod,setExp,resetParams,toast});

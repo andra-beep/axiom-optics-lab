@@ -2,7 +2,8 @@
    AXIOM | panels.js — grafik, solver, AI, data & riwayat
    ============================================================ */
 import {$,fmt,clamp,DEG,store,sfx,toast} from './core.js';
-import {EXPS,EXPIDS,CONCEPT,AI_URL} from './config.js';
+import {EXPS,EXPIDS,CONCEPT} from './config.js';
+import {mountChat} from './ai.js';
 import {S,P} from './state.js';
 import {kaleidoN,curvedCalc,snellCalc,prismCalc,lensCalc,wavelengthToHex,singleSlitCalc,gratingCalc,spectroCalc,youngCalc,thinFilmCalc,newtonCalc} from './physics.js';
 
@@ -17,7 +18,7 @@ export function openPanel(tab){
  document.querySelectorAll('.pBody').forEach(b=>b.classList.remove('on'));
  $('pb-'+tab).classList.add('on');
  if(tab==='grafik')drawCharts();if(tab==='kalkulator')renderCalc();
- if(tab==='ai')$('aiIn').focus();if(tab==='riwayat'){renderDataTable();renderHist()}
+ if(tab==='ai')labChat.focus();if(tab==='riwayat'){renderDataTable();renderHist()}
  sfx.click()}
 export function closePanel(){$('panel').classList.remove('open')}
 
@@ -361,9 +362,6 @@ export function doCalc(){
 /* ================= AI ================= */
 export function renderAIHead(){
  $('aiCtx').innerHTML=`● MEMANTAU <b style="color:var(--acc)">${EXPS[S.exp].short}</b> — ${EXPS[S.exp].params.map(pp=>`${pp.k}=${fmt(P()[pp.k],pp.step<1?2:0)}${pp.u}`).join(' · ')}`}
-function aiBubble(content,me){const d=document.createElement('div');d.className='bub'+(me?' me':'');
- if(me)d.textContent=content;else d.innerHTML=content; // input pengguna tidak boleh dirender sebagai HTML
- $('aiMsgs').appendChild(d);$('aiMsgs').scrollTop=1e9;return d}
 function aiReply(q){
  const e=S.exp,lq=q.toLowerCase();let a;
  if(lq.includes('rumus')){
@@ -392,33 +390,12 @@ function aiReply(q){
   a=CONCEPT[e]}
  else a=`Sedang memantau <b>${EXPS[e].short}</b>. ${CONCEPT[e].split('.')[0]}. Coba tanya: "rumus", "celah ganda", "lapisan tipis", "cincin newton", atau "kisi difraksi".`;
  return a+'<br><small>— asisten lokal · berbasis konsep eksperimen</small>'}
-const aiHist=[]; // riwayat percakapan untuk AI online: {role:'user'|'model', text}
-const escHtml=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-// jawaban AI di-escape dulu; hanya **tebal** dan baris baru yang dijadikan HTML; pembatas LaTeX $..$ dibuang
-const mdLite=s=>escHtml(s).replace(/\$([^$\n]+)\$/g,'$1').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
 const aiContext=()=>EXPS[S.exp].name+' — '+EXPS[S.exp].params.map(pp=>`${pp.l} = ${fmt(P()[pp.k],pp.step<1?2:0)} ${pp.u}`).join(', ');
-export async function aiSend(){
- const q=$('aiIn').value.trim();if(!q)return;
- aiBubble(q,true);$('aiIn').value='';sfx.click();
- if(!AI_URL){setTimeout(()=>aiBubble(aiReply(q)),460);return}
- aiHist.push({role:'user',text:q.slice(0,1500)});
- const b=aiBubble('<small>AXIOM AI sedang berpikir…</small>');
- try{
-  const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({context:aiContext(),messages:aiHist.slice(-11)})}); // ganjil: riwayat selalu diawali pesan user
-  const d=await r.json().catch(()=>({}));
-  if(!r.ok||!d.text)throw r.status;
-  aiHist.push({role:'model',text:d.text});
-  b.innerHTML=mdLite(d.text)+'<br><small>— AXIOM AI · Gemini</small>';
- }catch(status){
-  aiHist.pop(); // pertanyaan yang gagal tidak ikut riwayat
-  b.innerHTML=status===429?'Terlalu banyak pertanyaan dalam semenit. Tunggu sebentar, lalu coba lagi.'
-   :aiReply(q).replace('— asisten lokal','— AI online tidak tersedia, memakai asisten lokal');
- }
- $('aiMsgs').scrollTop=1e9}
- $('aiChips').innerHTML=['Jelaskan konsepnya','Rumus kunci','Celah ganda Young','Lapisan tipis & Cincin Newton']
- .map(c=>`<button>${c}</button>`).join('');
- [...$('aiChips').children].forEach(b=>b.onclick=()=>{$('aiIn').value=b.textContent;aiSend()});
+const labChat=mountChat($('labChat'),{
+ placeholder:'Tanya apa saja…',
+ chips:['Jelaskan percobaan ini','Hitung dengan nilai sekarang','Buatkan 3 soal latihan','Rumus pentingnya apa saja?'],
+ context:aiContext,
+ fallback:q=>aiReply(q).replace('— asisten lokal','— AI online tidak tersedia, memakai asisten lokal')});
 
 /* ================= RIWAYAT PER EKSPERIMEN ================= */
 const HISTCOLS={

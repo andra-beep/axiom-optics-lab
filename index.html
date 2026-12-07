@@ -30,6 +30,10 @@
     </a>
 
     <nav class="hp-nav" aria-label="Navigasi Utama">
+      <button class="nav-link" onclick="showOvl('ovlAI')" aria-label="AXIOM AI">
+        <span data-icon="ai" data-icon-size="14"></span>
+        <span>AXIOM AI</span>
+      </button>
       <button class="nav-link" onclick="showOvl('ovlGuide')">
         <span data-icon="book" data-icon-size="14"></span>
         <span>Panduan</span>
@@ -320,12 +324,7 @@
   </div>
   <div id="pb-ai" class="pBody aic">
     <div id="aiCtx"></div>
-    <div style="flex:1;overflow-y:auto;min-height:0" id="aiMsgs"></div>
-    <div id="aiChips"></div>
-    <div class="aiIn">
-      <input id="aiIn" placeholder="Tanya konsep pemantulan, rumus, atau hasil…" onkeydown="if(event.key==='Enter')aiSend()">
-      <button onclick="aiSend()" data-icon="send" data-icon-size="15"></button>
-    </div>
+    <div id="labChat"></div>
   </div>
   <div id="pb-riwayat" class="pBody">
     <div class="sec-lbl">TABEL DATA PENGAMATAN — <span id="dtExp" style="color:var(--acc)">DATAR</span></div>
@@ -416,6 +415,17 @@
     <span class="mc-title"><span data-icon="book" data-icon-size="16"></span> Pembelajaran Terbimbing (LKPD)</span>
     <small>Panduan inkuiri bertahap — identifikasi variabel, data, analisis</small>
   </button>
+</div></div>
+
+<div class="ovl" id="ovlAI"><div class="ai-full">
+  <div class="ai-full-head">
+    <div class="ai-full-title">
+      <span data-icon="ai" data-icon-size="18"></span>
+      <div><strong>AXIOM AI</strong><small>Asisten belajar · tanya apa saja</small></div>
+    </div>
+    <button class="ai-x" onclick="hideOvl('ovlAI')" title="Tutup" data-icon="close" data-icon-size="14"></button>
+  </div>
+  <div id="homeChat"></div>
 </div></div>
 
 <div id="toast"></div>

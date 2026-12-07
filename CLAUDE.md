@@ -32,7 +32,8 @@ Vanilla JS (ES modules) + Vite + Canvas 2D. Tanpa framework, tanpa dependensi ru
 | `src/scene_diffraction.js` | Kanvas Modul 03 (celah tunggal, kisi, spektrometer) |
 | `src/scene_interference.js` | Kanvas Modul 04 (Young, lapisan tipis, cincin Newton) |
 | `src/engine.js` | Loop animasi, HUD "Hasil Pengukuran", analisis otomatis, catat data (`S.pts`) |
-| `src/panels.js` | Panel kanan: grafik, solver, AI (lokal, berbasis aturan), tabel data/riwayat, export CSV |
+| `src/panels.js` | Panel kanan: grafik, solver, AI percobaan (`labChat`, + cadangan lokal `aiReply`), tabel data/riwayat, export CSV |
+| `src/ai.js` | Komponen chat AI bersama (`mountChat`): streaming, pilih model, gambar, tombol hentikan, Markdown + rumus KaTeX (dibersihkan DOMPurify) |
 | `src/uilab.js` | UI lab: daftar percobaan/laser, slider, overlay, preset, LKPD |
 | `src/home.js` | Beranda (hero, kartu modul), routing hash `#/` ↔ `#/lab`, lapisan history tombol Back |
 | `src/icons.js` | `ICONS` + `icon(name,size)`; nama tak dikenal jatuh ke ikon `axiom` (globe) tanpa error |
@@ -40,7 +41,7 @@ Vanilla JS (ES modules) + Vite + Canvas 2D. Tanpa framework, tanpa dependensi ru
 
 Event `axiom:data-changed` memicu render ulang LKPD.
 
-**AXIOM AI**: panel AI memanggil Cloudflare Worker di `worker/` (proxy ke Google Gemini; kunci disimpan sebagai secret `GEMINI_API_KEY`, tidak pernah di kode situs). Alamatnya di `AI_URL` (`src/config.js`); jika kosong atau gagal, panel memakai asisten lokal berbasis aturan (`aiReply` di `panels.js`). Tes worker: `node --test worker/`. Deploy worker: `cd worker && npx wrangler deploy`.
+**AXIOM AI**: ada dua chat dari `mountChat` (`src/ai.js`): AI percobaan di panel kanan (mengirim konteks percobaan aktif) dan AI umum di overlay `#ovlAI` (tombol pertama di navigasi beranda). Keduanya memanggil Cloudflare Worker di `worker/` (proxy ke Google Gemini, paket gratis; kunci disimpan sebagai secret `GEMINI_API_KEY`, tidak pernah di kode situs). Worker mengalirkan teks biasa; header `X-AI-Model` = model yang dipakai (bisa pindah ke cadangan flash-lite saat model pilihan sibuk); karakter NUL (`INTERRUPTED` di `worker/index.js`) = jawaban diputus Gemini di tengah jalan (klien mengulang sekali, lalu menampilkan tombol Ulangi). Daftar model harus sama di `MODELS` (worker) dan `AI_MODELS` (`ai.js`). Alamat worker di `AI_URL` (`src/config.js`); jika kosong atau gagal, AI percobaan memakai asisten lokal berbasis aturan. Pencarian internet (Google Search grounding) tidak dipakai karena tidak ada di paket gratis. Tes worker: `node --test worker/`. Deploy worker: `cd worker && npx wrangler deploy`.
 
 ## Menambah / mengubah percobaan
 
