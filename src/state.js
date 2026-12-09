@@ -15,7 +15,7 @@ export const S={laser:'cyan',mod:0,exp:'DATAR',appMode:store.get('mode','free'),
  pts:store.get('pts',{}),ptsM:store.get('ptsM',{}),
  rows:store.get('rows_v2',{}),
  histBy:store.get('histBy',{}),
- lkpdStep:store.get('lkpd_step',{DATAR:0,BAUR:0,KALEIDO:0,CEKUNG:0,CEMBUNG:0,SNELLIUS:0,PRISMA:0,LENSA_CEMBUNG:0,LENSA_CEKUNG:0,LUP:0,MIKROSKOP:0,TEROPONG:0,OBSCURA:0,
+ lkpdStep:store.get('lkpd_step',{DATAR:0,CEKUNG:0,CEMBUNG:0,SNELLIUS:0,PRISMA:0,LENSA_CEMBUNG:0,LENSA_CEKUNG:0,LUP:0,MIKROSKOP:0,TEROPONG:0,OBSCURA:0,
   CELAH_TUNGGAL:0,KISI_DIFRAKSI:0,SPEKTROMETER_KISI:0,CELAH_GANDA:0,LAPISAN_TIPIS:0,CINCIN_NEWTON:0}),
  lkpdMin:false,
  welcomed:store.get('welcomed',false),tan:null};

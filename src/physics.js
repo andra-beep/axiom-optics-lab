@@ -4,10 +4,6 @@
 import {C,DEG,clamp} from './core.js';
 import {t} from './i18n.js';
 
-export function kaleidoN(th){const m=360/th;
- if(Math.abs(m-Math.round(m))<1e-9){const mi=Math.round(m);return mi%2===0?mi-1:mi}
- return Math.floor(m)}
-
 /* cermin lengkung: f bertanda (cekung +, cembung −); inf jika s = f */
 export function curvedCalc(p,convex){
  const f=(convex?-1:1)*p.R/2,den=p.s-f;

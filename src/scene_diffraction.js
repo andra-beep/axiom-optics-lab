@@ -5,6 +5,7 @@ import {t} from './i18n.js';
 import {fmt,clamp,DEG} from './core.js';
 import {S,P} from './state.js';
 import {singleSlitCalc,gratingCalc,spectroCalc,wavelengthToHex} from './physics.js';
+const uw=W=>W<600?W-78:W; // lebar terpakai: di HP menu kanan menutupi ±78 px
 
 function hexRgba(hex,a){
  const h=hex.replace('#','');
@@ -39,7 +40,7 @@ function drawLaserEmitter(ctx,x,cy,col,label){
   ctx.font='600 10px "JetBrains Mono",monospace';
   ctx.fillStyle='rgba(226,232,240,.85)';
   ctx.textAlign='center';
-  ctx.fillText(label,x-14,cy-22);
+  ctx.fillText(label,Math.max(x-14,ctx.measureText(label).width/2+4),cy-22); // jangan terpotong tepi kiri
  }
  ctx.restore();
 }
@@ -106,9 +107,9 @@ function drawSingleSlit(ctx,W,H,now){
  const col=wavelengthToHex(p.lam);
 
  const cy=H*0.50;
- const laserX=Math.max(54,W*0.09);
- const slitX=Math.max(155,W*0.29);
- const scrX=Math.min(W-(S.o.inten?130:75),W*0.74);
+ const laserX=Math.max(W<600?30:54,W*0.09);
+ const slitX=Math.max(W<600?95:155,W*0.29);
+ const scrX=Math.min(uw(W)-(S.o.inten?(W<600?100:130):75),W*0.74);
  const plateH=Math.min(H*0.34,175);
  const scrH=Math.min(H*0.36,185);
  const dist=scrX-slitX;
@@ -228,7 +229,7 @@ function drawSingleSlit(ctx,W,H,now){
 
  // Kurva intensitas I(y) di sisi kanan layar
  if(S.o.inten){
-  const profW=Math.min(92,W-scrX-18);
+  const profW=Math.min(92,uw(W)-scrX-12);
   if(profW>28){
    ctx.save();
    ctx.strokeStyle=col;
@@ -284,9 +285,9 @@ function drawDiffractionGrating(ctx,W,H,now){
  const col=wavelengthToHex(p.lam);
 
  const cy=H*0.50;
- const laserX=Math.max(54,W*0.09);
- const gratX=Math.max(155,W*0.29);
- const scrX=Math.min(W-(S.o.inten?130:85),W*0.74);
+ const laserX=Math.max(W<600?30:54,W*0.09);
+ const gratX=Math.max(W<600?95:155,W*0.29);
+ const scrX=Math.min(uw(W)-(S.o.inten?(W<600?100:130):85),W*0.74);
  const plateH=Math.min(H*0.34,175);
  const scrH=Math.min(H*0.36,185);
  const dist=scrX-gratX;
@@ -411,7 +412,7 @@ function drawDiffractionGrating(ctx,W,H,now){
 
  // Kurva puncak intensitas tajam kisi difraksi
  if(S.o.inten){
-  const profW=Math.min(92,W-scrX-18);
+  const profW=Math.min(92,uw(W)-scrX-12);
   if(profW>28){
    ctx.save();
    ctx.strokeStyle=col;
@@ -446,9 +447,9 @@ function drawGratingSpectrometer(ctx,W,H,now){
  const sp=spectroCalc(p);
 
  const cy=H*0.50;
- const srcX=Math.max(54,W*0.09);
- const gratX=Math.max(155,W*0.29);
- const scrX=Math.min(W-105,W*0.74);
+ const srcX=Math.max(W<600?30:54,W*0.09);
+ const gratX=Math.max(W<600?95:155,W*0.29);
+ const scrX=Math.min(uw(W)-(W<600?95:105),W*0.74);
  const plateH=Math.min(H*0.34,175);
  const scrH=Math.min(H*0.37,190);
  const dist=scrX-gratX;

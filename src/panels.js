@@ -6,7 +6,7 @@ import {EXPS,EXPIDS,CONCEPT} from './config.js';
 import {mountChat} from './ai.js';
 import {LANG,t,tr} from './i18n.js';
 import {S,P} from './state.js';
-import {kaleidoN,curvedCalc,snellCalc,prismCalc,lensCalc,wavelengthToHex,singleSlitCalc,gratingCalc,spectroCalc,youngCalc,thinFilmCalc,newtonCalc,lupCalc,LUP_STATE,microCalc,teleCalc,TELE_JENIS,obscuraCalc,OBS_KET} from './physics.js';
+import {curvedCalc,snellCalc,prismCalc,lensCalc,wavelengthToHex,singleSlitCalc,gratingCalc,spectroCalc,youngCalc,thinFilmCalc,newtonCalc,lupCalc,LUP_STATE,microCalc,teleCalc,TELE_JENIS,obscuraCalc,OBS_KET} from './physics.js';
 
 if(!S.rows){S.rows=store.get('rows_v2',{})}
 EXPIDS.forEach(k=>{if(!S.rows[k])S.rows[k]=[]});
@@ -72,28 +72,6 @@ export function drawCharts(){
   if(F2){const{c,W,H}=F2;c.clearRect(0,0,W,H);
    c.fillStyle='rgba(148,166,195,.6)';c.textAlign='center';c.font='10px JetBrains Mono';
    c.fillText('Tabel data lengkap tersedia di tab DATA',W/2,H/2)}}
- else if(e==='BAUR'){
-  $('gStats').innerHTML=
-   `<div class="stat"><small>KEKASARAN</small><b style="color:var(--acc2)">${p.rough}%</b></div>
-    <div class="stat"><small>SEBARAN</small><b style="color:var(--warn)">±${fmt(p.rough/100*60,0)}°</b></div>
-    <div class="stat"><small>JENIS</small><b style="color:${p.rough<10?'var(--ok)':'var(--bad)'}">${p.rough<10?'TERATUR':'BAUR'}</b></div>`;
-  scatterChart($('ch1'),'kekasaran %','sebaran °',100,0,70,x=>x*.6,S.pts.BAUR);
-  const F2=chartFrame($('ch2'));
-  if(F2){const{c,W,H}=F2;c.clearRect(0,0,W,H);
-   c.fillStyle='rgba(148,166,195,.6)';c.textAlign='center';c.font='10px JetBrains Mono';
-   c.fillText('Kurva sebaran tersaji pada grafik atas',W/2,H/2)}}
- else if(e==='KALEIDO'){
-  const n=kaleidoN(p.theta);
-  $('gStats').innerHTML=
-   `<div class="stat"><small>θ</small><b style="color:var(--ok)">${p.theta}°</b></div>
-    <div class="stat"><small>360/θ</small><b style="color:var(--acc2)">${fmt(360/p.theta,1)}</b></div>
-    <div class="stat"><small>n BAYANGAN</small><b style="color:var(--warn)">${n}</b></div>`;
-  scatterChart($('ch1'),'θ (°)','n',90,0,36,x=>{const m=360/x;
-   return Math.abs(m-Math.round(m))<1e-9?(Math.round(m)%2===0?Math.round(m)-1:Math.round(m)):Math.floor(m)},S.pts.KALEIDO);
-  const F2=chartFrame($('ch2'));
-  if(F2){const{c,W,H}=F2;c.clearRect(0,0,W,H);
-   c.fillStyle='rgba(148,166,195,.6)';c.textAlign='center';c.font='10px JetBrains Mono';
-   c.fillText('Kurva teori n(θ) tampil pada grafik atas',W/2,H/2)}}
  else if(e==='SNELLIUS'){
   const sc=snellCalc(p);
   $('gStats').innerHTML=
@@ -374,8 +352,6 @@ export function expGraph(){
  const e=S.exp,R=S.rows[e]||[];if(!R.length)return toast(t('Belum ada data'));
  let rows=null;
  if(e==='DATAR')rows=[t('no;s_m;sp_m;h_m;hp_m;sifat'),...R.map(r=>`${r.n};${fmt(r.s,1)};${fmt(r.sp,1)};${fmt(r.h,1)};${fmt(r.hp,1)};${r.sifat}`)];
- else if(e==='BAUR')rows=[t('no;kekasaran_pct;sebaran_derajat'),...R.map(r=>`${r.n};${r.rough};${fmt(r.sp,1)}`)];
- else if(e==='KALEIDO')rows=[t('no;theta_derajat;n_bayangan'),...R.map(r=>`${r.n};${r.th};${r.nB}`)];
  else if(e==='SNELLIUS')rows=[t('no;n1;n2;theta1;theta2;keterangan'),...R.map(r=>`${r.n};${r.n1};${r.n2};${r.th1};${r.th2};${r.ket}`)];
  else if(e==='PRISMA')rows=[t('no;beta;n;theta1;theta2;deviasi'),...R.map(r=>`${r.n};${r.beta};${r.nKaca};${r.th1};${r.th2};${r.dev}`)];
  else if(e==='LUP')rows=[t('no;f_cm;s_cm;Sn_cm;jarak_bayangan_cm;M;keadaan_mata'),...R.map(r=>`${r.n};${fmt(r.f,1)};${fmt(r.s,2)};${fmt(r.Sn,0)};${r.x==null?'inf':fmt(r.x,1)};${fmt(r.M,2)};${r.mata}`)];
@@ -394,10 +370,8 @@ export function expGraph(){
 /* ================= TABEL DATA PERCOBAAN ================= */
 const DATACOLS=tr({
  DATAR:[['s (m)',r=>fmt(r.s,1)],["s′ (m)",r=>fmt(r.sp,1)],['h (m)',r=>fmt(r.h,1)],["h′ (m)",r=>fmt(r.hp,1)],['Sifat Bayangan',r=>r.sifat]],
- BAUR:[['Kekasaran (%)',r=>r.rough],['Sebaran (°)',r=>'±'+fmt(r.sp,0)]],
  CEKUNG:[['s (m)',r=>fmt(r.s,1)],["s′ (m)",r=>fmt(r.sp,2)],['M',r=>fmt(r.M,3)],['Sifat Bayangan',r=>r.sifat]],
  CEMBUNG:[['s (m)',r=>fmt(r.s,1)],["s′ (m)",r=>fmt(r.sp,2)],['M',r=>fmt(r.M,3)],['Sifat Bayangan',r=>r.sifat]],
- KALEIDO:[['θ (°)',r=>r.th],['n bayangan',r=>r.nB]],
  SNELLIUS:[['n₁',r=>fmt(r.n1,2)],['n₂',r=>fmt(r.n2,2)],['θ₁ (°)',r=>r.th1],['θ₂',r=>r.th2],['Keterangan',r=>r.ket]],
  PRISMA:[['β (°)',r=>r.beta],['n',r=>fmt(r.nKaca,2)],['θ₁ (°)',r=>r.th1],['θ₂',r=>r.th2],['Deviasi δ',r=>r.dev]],
  LENSA_CEMBUNG:[['s (m)',r=>fmt(r.s,1)],["s′ (m)",r=>fmt(r.sp,2)],['M',r=>fmt(r.M,3)],['Sifat Bayangan',r=>r.sifat]],
@@ -445,8 +419,8 @@ export function doCalc(){
  const c=EXPS[S.exp].calc,inp={};
  c.ins.forEach(i=>inp[i.k]=+$('ci_'+i.k).value||0);
  // sudut datang & kekasaran boleh 0; besaran lain harus positif (hindari ∞/NaN di hasil)
- const bad=c.ins.find(i=>!isFinite(inp[i.k])||(['i','rough'].includes(i.k)?inp[i.k]<0:inp[i.k]<=0));
- if(bad){$('calcOuts').innerHTML=`<div class="resRow"><small>${t('Input tidak valid')}</small><b style="color:var(--bad)">${bad.l} ${t('harus')} ${['i','rough'].includes(bad.k)?'≥ 0':'> 0'}</b></div>`;return}
+ const bad=c.ins.find(i=>!isFinite(inp[i.k])||(['i'].includes(i.k)?inp[i.k]<0:inp[i.k]<=0));
+ if(bad){$('calcOuts').innerHTML=`<div class="resRow"><small>${t('Input tidak valid')}</small><b style="color:var(--bad)">${bad.l} ${t('harus')} ${['i'].includes(bad.k)?'≥ 0':'> 0'}</b></div>`;return}
  $('calcOuts').innerHTML=c.run(inp,{preset:(S.presetMap&&S.presetMap[S.exp])||'default'}).map(([l,v])=>
   `<div class="resRow"><small>${l}</small><b>${v}</b></div>`).join('')}
 
@@ -500,16 +474,12 @@ const labChat=mountChat($('labChat'),{
 const HISTCOLS=tr({
  DATAR:{params:[['s (m)',p=>fmt(p.s,1)],['h (m)',p=>fmt(p.h,1)],['D (cm)',p=>p.D]],
   result:p=>t('Benda h = {a} m di s = {b} m dari cermin datar → bayangan MAYA, TEGAK, SAMA BESAR (s′ = {c} m, h′ = {d} m).',{a:fmt(p.h,1),b:fmt(p.s,1),c:fmt(p.s,1),d:fmt(p.h,1)})},
- BAUR:{params:[['i (°)',p=>fmt(p.i,0)],['Kekasaran (%)',p=>fmt(p.rough,0)]],
-  result:p=>t('Kekasaran {a}% → sebaran pantul ±{b}° di sekitar θᵣ = {c}° ({d}).',{a:p.rough,b:fmt(p.rough/100*60,0),c:fmt(p.i,0),d:p.rough<10?t('specular'):t('difus')})},
  CEKUNG:{params:[['R (m)',p=>fmt(p.R,1)],['s (m)',p=>fmt(p.s,1)],['h (m)',p=>fmt(p.h,1)]],
   result:p=>{const c=curvedCalc(p,false);
    return c.inf?t('s = f = {a} m → sinar pantul sejajar (s′ = ∞).',{a:fmt(p.R/2,2)}):t('Cermin cekung f = {a} m, s = {b} m → s′ = {c} m ({d}, {e}, {f}, M = {g}).',{a:fmt(c.fAbs,2),b:fmt(p.s,1),c:fmt(c.sPrime,2),d:c.real?t('nyata'):t('maya'),e:c.tegak?t('tegak'):t('terbalik'),f:c.size,g:fmt(c.M,3)})}},
  CEMBUNG:{params:[['R (m)',p=>fmt(p.R,1)],['s (m)',p=>fmt(p.s,1)],['h (m)',p=>fmt(p.h,1)]],
   result:p=>{const c=curvedCalc(p,true);
    return t('Cermin cembung f = −{a} m, s = {b} m → s′ = {c} m (maya, tegak, diperkecil, M = {d}).',{a:fmt(c.fAbs,2),b:fmt(p.s,1),c:fmt(c.sPrime,2),d:fmt(c.M,3)})}},
- KALEIDO:{params:[['θ (°)',p=>p.theta],['Jarak (%)',p=>p.dist],['Ukuran',p=>p.hh]],
-  result:p=>t('Dua cermin bersudut θ = {a}° → n = {b} bayangan.',{a:p.theta,b:kaleidoN(p.theta)})},
  SNELLIUS:{params:[['n₁',p=>fmt(p.n1,2)],['n₂',p=>fmt(p.n2,2)],['θ₁ (°)',p=>fmt(p.i,0)]],
   result:p=>{const c=snellCalc(p);
    return c.tir?t('n₁ = {a} → n₂ = {b} pada θ₁ = {c}° (> θc = {d}°) → Pemantulan Internal Total (TIR).',{a:fmt(c.n1,2),b:fmt(c.n2,2),c:fmt(c.th1,0),d:fmt(c.thC,1)})

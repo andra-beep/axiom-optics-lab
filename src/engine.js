@@ -6,7 +6,7 @@ import {EXPS,LKPD} from './config.js';
 import {S,P,noisy} from './state.js';
 import {icon} from './icons.js';
 import {t,tr} from './i18n.js';
-import {kaleidoN,curvedCalc,physDatar,snellCalc,prismCalc,lensCalc,singleSlitCalc,gratingCalc,spectroCalc,youngCalc,thinFilmCalc,newtonCalc,lupCalc,LUP_STATE,microCalc,teleCalc,TELE_JENIS,obscuraCalc,OBS_KET} from './physics.js';
+import {curvedCalc,physDatar,snellCalc,prismCalc,lensCalc,singleSlitCalc,gratingCalc,spectroCalc,youngCalc,thinFilmCalc,newtonCalc,lupCalc,LUP_STATE,microCalc,teleCalc,TELE_JENIS,obscuraCalc,OBS_KET} from './physics.js';
 import {drawScene,trailPts,burst,positionConsole} from './scene.js';
 import {addHist,drawCharts,renderDataTable,renderHist,renderAIHead} from './panels.js';
 
@@ -34,14 +34,6 @@ export function analyzeExp(){
   txt=t('Konstruksi bayangan cermin datar: bayangan bersifat MAYA, TEGAK, SAMA BESAR — jarak bayangan s′ = s = {a} m, tinggi h′ = h = {b} m, terletak simetris di belakang cermin. Satu baris data masuk Tabel Data.',{a:fmt(p.s,1),b:fmt(p.h,1)});
   if(p.h*100>p.D)mis=t('Catatan: Tinggi benda ({h} m) melebihi panjang cermin ({d} cm) — perbesar Diameter cermin (D) di panel Parameter.',{h:fmt(p.h,1),d:p.D});
  }
- else if(e==='BAUR'){const sp=p.rough/100*60;
-  txt=p.rough<5?
-   t('Kekasaran ~0% → pemantulan TERATUR (specular): seluruh berkas pantul menyatu pada satu arah θᵢ = θᵣ = {a}°.',{a:fmt(p.i,0)}):
-   t('Kekasaran {a}% → berkas pantul menyebar ±{b}° (pemantulan {c}).',{a:p.rough,b:fmt(sp,0),c:p.rough>60?t('BAUR kuat'):t('semi-baur')});
-  if(p.rough>0&&p.rough<40)mis='Catatan: Bandingkan ekstrem kekasaran 0% vs 100% untuk melihat konsentrasi berkas pantul.';}
- else if(e==='KALEIDO'){const n=kaleidoN(p.theta);
-  txt=t('θ = {a}° → 360/θ = {b} → jumlah bayangan n = {c}. Bayangan terletak merata pada lingkaran berpusat di poros.',{a:p.theta,b:fmt(360/p.theta,1),c:n});
-  if(360/p.theta<=2.5)mis='Catatan: θ sangat kecil → n sangat besar. Cermin sejajar (θ→0) memberi bayangan tak terhingga.';}
  else if(e==='SNELLIUS'){
   const c=snellCalc(p);
   if(c.tir){
@@ -189,16 +181,6 @@ export function finishRun(){
  sfx.finish();
  if(S.exp==='DATAR'){
   row={n:nextN,s:p.s,sp:p.s,h:p.h,hp:p.h,sifat:t('maya, tegak, sama besar')};
- }
- else if(S.exp==='BAUR'){
-  if(S.pts.BAUR.length>80)S.pts.BAUR.shift();
-  S.pts.BAUR.push({x:p.rough,y:p.rough/100*60});
-  row={n:nextN,rough:p.rough,sp:p.rough/100*60};
- }
- else if(S.exp==='KALEIDO'){
-  if(S.pts.KALEIDO.length>80)S.pts.KALEIDO.shift();
-  S.pts.KALEIDO.push({x:p.theta,y:kaleidoN(p.theta)});
-  row={n:nextN,th:p.theta,nB:kaleidoN(p.theta)};
  }
  else if(S.exp==='SNELLIUS'){
   const c=snellCalc(p);
@@ -381,15 +363,6 @@ export function updateHUD(){
    <div class="tchip g"><small>h′ = h</small><b style="color:var(--acc2)">${fmt(p.h,1)} m</b></div>
    <div class="tchip g"><small>SIFAT</small><b style="color:var(--warn)">MAYA·TEGAK</b></div>
    <div class="tchip g"><small>DIAMETER</small><b style="color:var(--acc)">${p.D} cm</b></div>`}
- else if(e==='BAUR'){const sp=p.rough/100*60;
-  cells+=`<div class="tchip g"><small>θᵢ</small><b style="color:var(--ok)">${fmt(p.i,0)}°</b></div>
-   <div class="tchip g"><small>KEKASARAN</small><b style="color:var(--acc2)">${p.rough}%</b></div>
-   <div class="tchip g"><small>SEBARAN</small><b style="color:var(--warn)">±${fmt(sp,0)}°</b></div>
-   <div class="tchip g"><small>JENIS</small><b style="color:${p.rough<10?'var(--ok)':'var(--warn)'}">${p.rough<10?'TERATUR':p.rough>60?'BAUR':'SEMI'}</b></div>`}
- else if(e==='KALEIDO'){const n=kaleidoN(p.theta);
-  cells+=`<div class="tchip g"><small>SUDUT θ</small><b style="color:var(--ok)">${p.theta}°</b></div>
-   <div class="tchip g"><small>360/θ</small><b style="color:var(--acc2)">${fmt(360/p.theta,1)}</b></div>
-   <div class="tchip g"><small>BAYANGAN n</small><b style="color:var(--warn)">${n}</b></div>`}
  else if(e==='SNELLIUS'){const c=snellCalc(p);
   cells+=`<div class="tchip g"><small>n₁ → n₂</small><b style="color:var(--ok)">${fmt(c.n1,2)} → ${fmt(c.n2,2)}</b></div>
    <div class="tchip g"><small>θ₁ DATANG</small><b style="color:var(--acc2)">${fmt(c.th1,0)}°</b></div>

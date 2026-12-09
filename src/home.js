@@ -94,9 +94,9 @@ const OPTICAL_ART={
 const HERO_DATA={
  reflection:{
   title:'Pemantulan<br><span>Cahaya</span>',
-  desc:'Kenapa bayanganmu di cermin tampak terbalik? Cari tahu lewat 5 percobaan, dari cermin datar sampai cermin lengkung.',
+  desc:'Kenapa bayanganmu di cermin tampak terbalik? Cari tahu lewat 3 percobaan: cermin datar, cermin cekung, dan cermin cembung.',
   pills:[
-   {ico:'flask',txt:'5 percobaan'},
+   {ico:'flask',txt:'3 percobaan'},
    {ico:'clock',txt:'±30 menit'},
    {ico:'ray',txt:'Gambar sinar interaktif'},
    {ico:'table',txt:'Tabel data'}

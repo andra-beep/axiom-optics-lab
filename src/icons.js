@@ -49,8 +49,6 @@ export const ICONS = {
   send: '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
   cpu: '<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="2" x2="9" y2="5"/><line x1="15" y1="2" x2="15" y2="5"/><line x1="9" y1="19" x2="9" y2="22"/><line x1="15" y1="19" x2="15" y2="22"/><line x1="2" y1="9" x2="5" y2="9"/><line x1="2" y1="15" x2="5" y2="15"/><line x1="19" y1="9" x2="22" y2="9"/><line x1="19" y1="15" x2="22" y2="15"/>',
   mirrorFlat: '<line x1="14" y1="3" x2="14" y2="21"/><polyline points="5 6 14 12 5 18"/><line x1="14" y1="12" x2="7" y2="12" stroke-dasharray="2 2"/>',
-  diffuse: '<line x1="3" y1="19" x2="21" y2="19"/><polyline points="6 5 12 19 8 7"/><polyline points="12 19 13 6"/><polyline points="12 19 18 8"/>',
-  kaleido: '<path d="M4 20L12 4l8 16"/><circle cx="12" cy="14" r="2"/><line x1="12" y1="9" x2="12" y2="11"/>',
   mirrorConcave: '<path d="M16 4c-4 4.5-4 11.5 0 16"/><line x1="4" y1="12" x2="18" y2="12" stroke-dasharray="2 2"/><circle cx="10" cy="12" r="1.5" fill="currentColor" stroke="none"/>',
   mirrorConvex: '<path d="M13 4c4.5 4 4.5 11.5 0 16"/><line x1="4" y1="12" x2="20" y2="12" stroke-dasharray="2 2"/><circle cx="18" cy="12" r="1.5" fill="currentColor" stroke="none"/>',
   refract: '<polygon points="12 4 3 19 21 19"/><line x1="2" y1="13" x2="8.5" y2="13"/><line x1="15.5" y1="13" x2="22" y2="16"/>',

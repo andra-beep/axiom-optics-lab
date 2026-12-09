@@ -3,15 +3,15 @@
    ============================================================ */
 import {fmt} from './core.js';
 import {t,tr} from './i18n.js';
-import {kaleidoN,curvedCalc,snellCalc,prismCalc,lensCalc,singleSlitCalc,gratingCalc,spectroCalc,youngCalc,thinFilmCalc,newtonCalc,lupCalc,LUP_STATE,microCalc,teleCalc,TELE_JENIS,obscuraCalc,OBS_KET} from './physics.js';
+import {curvedCalc,snellCalc,prismCalc,lensCalc,singleSlitCalc,gratingCalc,spectroCalc,youngCalc,thinFilmCalc,newtonCalc,lupCalc,LUP_STATE,microCalc,teleCalc,TELE_JENIS,obscuraCalc,OBS_KET} from './physics.js';
 
 // Alamat Cloudflare Worker AXIOM AI (folder worker/). Kosong = pakai asisten lokal saja.
 export const AI_URL='https://axiom-ai.andraizazi.workers.dev';
 
 export const MODULES=[
  {tag:'MODUL 01',name:'Pemantulan Cahaya',icon:'mirrorFlat',orb:'reflection',pm:'#3ED6FF',p1:'#1a6fd4',p2:'#4fe0c8',live:true,
-  desc:'Lima eksperimen bertahap: cermin datar, baur vs teratur, dua cermin bersudut, cermin cekung, dan cermin cembung — lengkap dengan ray diagram dan tabel data.',
-  chips:['5 Eksperimen','Ray Diagram','Tabel Data']},
+  desc:'Tiga eksperimen bertahap: cermin datar, cermin cekung, dan cermin cembung — lengkap dengan ray diagram dan tabel data.',
+  chips:['3 Eksperimen','Ray Diagram','Tabel Data']},
  {tag:'MODUL 02',name:'Pembiasan Cahaya',icon:'refract',orb:'refraction',pm:'#9D7BFF',p1:'#5b3cc4',p2:'#b18cff',live:true,
   desc:'Empat eksperimen optik pembiasan: Hukum Snellius & TIR, dispersi prisma, lensa cembung, dan lensa cekung dengan konstruksi sinar presisi.',
   chips:['4 Eksperimen','Hukum Snellius','Lensa Optik']},
@@ -43,23 +43,6 @@ export const EXPS={
    f:'s′ = s  ·  h′ = h  ·  bayangan: maya, tegak, sama besar',
    run:i=>[['Jarak bayangan s′',fmt(i.s,1)+' m (= s)'],['Tinggi bayangan h′',fmt(i.h,1)+' m (= h)'],['Sifat bayangan','maya, tegak, sama besar']]},
   tutorial:'Konstruksi presisi ala PhET: semua sinar berasal dari puncak lilin (A). Marginal = 2 sinar ke tepi cermin. Principal = sinar tegak lurus + sinar ke kaki cermin. Many = 9 sinar rapat. Aktifkan Titik Kedua untuk melihat titik di ujung bawah benda membentuk bayangannya sendiri (oranye).'},
- BAUR:{mod:0,name:'Pemantulan Baur vs Teratur',short:'BAUR',icon:'diffuse',photon:false,
-  params:[{k:'i',l:'Sudut datang θᵢ',min:0,max:80,step:5,u:'°',d:35},
-          {k:'rough',l:'Kekasaran permukaan',min:0,max:100,step:5,u:'%',d:30}],
-  overlays:[['Partikel foton (amb)','amb'],['Jejak foton (trail)','trail']],
-  calc:{ins:[{k:'i',l:'θᵢ (°)',d:35},{k:'rough',l:'Kekasaran (%)',d:30}],
-   f:'θᵣ = θᵢ · sebaran Δθ ≈ 0,6 × kekasaran',
-   run:i=>[['Sudut pantul θᵣ',fmt(i.i,0)+'° (θᵢ = θᵣ)'],['Sebaran pantul','±'+fmt(i.rough/100*60,0)+'°'],['Jenis permukaan',i.rough<10?'TERATUR (specular)':i.rough>60?'BAUR (difus)':'semi-baur']]},
-  tutorial:'Permukaan licin memantulkan TERATUR (specular): seluruh berkas pantul menyatu searah, θᵢ = θᵣ. Permukaan kasar memantulkan BAUR (difus): tiap titik mikroskopis punya normal berbeda sehingga berkas menyebar.'},
- KALEIDO:{mod:0,name:'Dua Cermin Bersudut',short:'KALEIDO',icon:'kaleido',photon:false,
-  params:[{k:'theta',l:'Sudut antar cermin θ',min:10,max:90,step:5,u:'°',d:45},
-          {k:'dist',l:'Posisi benda dari poros',min:20,max:80,step:5,u:'%',d:45},
-          {k:'hh',l:'Ukuran benda',min:20,max:60,step:5,u:'u',d:35}],
-  overlays:[['Label bayangan','klabel']],
-  calc:{ins:[{k:'theta',l:'θ (°)',d:45}],
-   f:'n = 360/θ − 1 (benda pada garis bagi; 360/θ genap)',
-   run:i=>[['Jumlah bayangan n',t('{n} buah',{n:kaleidoN(i.theta)})],['360/θ',fmt(360/i.theta,1)],['Aplikasi','kaleidoskop']]},
-  tutorial:'Dua cermin membentuk sudut θ. Bayangan terakhir dari satu cermin menjadi benda bagi cermin lain sehingga jumlah bayangan berlipat sesuai n = 360/θ − 1.'},
  CEKUNG:{mod:0,name:'Pemantulan Cermin Cekung',short:'CEKUNG',icon:'mirrorConcave',photon:false,
   params:[{k:'R',l:'Radius kelengkungan R',min:2,max:20,step:.5,u:'m',d:8},
           {k:'s',l:'Jarak benda s',min:.5,max:30,step:.1,u:'m',d:12},
@@ -309,16 +292,6 @@ export const LKPD={
   {t:'2 · Pengumpulan Data (3 Variasi)',d:'Atur 3 nilai jarak benda s berbeda (mis. 2 m, 5 m, 8 m). Tekan Catat Data setiap kali mengubah s untuk merekam minimal 3 baris ke Tabel Data.'},
   {t:'3 · Analisis & Verifikasi',d:'Buka panel Grafik dan Data di sisi kanan. Bandingkan s dengan s′ serta h dengan h′, lalu simpulkan sifat bayangan cermin datar.'}
  ]},
- BAUR:{minRows:3,steps:[
-  {t:'1 · Orientasi Permukaan',d:'Buka panel Parameter, geser Kekasaran permukaan dari 0% (licin) ke 100% (kasar) pada sudut datang θᵢ tetap. Amati perubahan penyebaran sinar pantul.'},
-  {t:'2 · Pengumpulan Data (3 Variasi)',d:'Rekam pada kekasaran 0%, 50%, dan 100% untuk membandingkan sebaran sudut pantul pada Tabel Data.'},
-  {t:'3 · Analisis & Aplikasi',d:'Periksa grafik kekasaran vs sebaran sudut di panel Grafik. Mengapa kertas dapat dilihat dari segala arah tetapi tidak membentuk bayangan seperti cermin?'}
- ]},
- KALEIDO:{minRows:3,steps:[
-  {t:'1 · Eksplorasi Sudut Cermin',d:'Buka panel Parameter dan geser sudut antar cermin θ dari 90° menuju 30°. Amati pertambahan jumlah bayangan melingkar di sekitar poros.'},
-  {t:'2 · Pengumpulan Data (3 Sudut)',d:'Uji dan tekan Catat Data pada θ = 90°, θ = 60°, dan θ = 45° untuk mencatat hubungan θ dengan jumlah bayangan n.'},
-  {t:'3 · Verifikasi Persamaan',d:'Cocokkan data tabelmu di panel Data dengan rumus n = (360°/θ) − 1. Apa yang terjadi bila dua cermin dipasang sejajar (θ → 0°)?'}
- ]},
  CEKUNG:{minRows:4,steps:[
   {t:'1 · Eksplorasi 5 Zona Benda',d:'Pilih Mode Sinar Principal. Geser jarak benda s melewati titik fokus F (s < f, s = f, f < s < 2f, s > 2f) dan amati perubahan nyata/maya serta orientasi bayangan.'},
   {t:'2 · Pengumpulan Data (4 Zona)',d:'Rekam minimal 4 posisi benda s pada zona berbeda (termasuk s < f dan s > 2f) agar terpetakan di grafik 1/s vs 1/s′.'},
@@ -403,10 +376,8 @@ export const LKPD={
 
 export const CONCEPT={
  DATAR:'Hukum pemantulan: sinar datang, normal, dan sinar pantul satu bidang; θᵢ = θᵣ diukur dari normal. Pada cermin datar bayangan bersifat MAYA: tegak, sama besar, dengan s′ = s dan h′ = h.',
- BAUR:'Pemantulan teratur (specular) pada permukaan licin → arah pantul seragam, gambar terbentuk. Pemantulan baur (difus) pada permukaan kasar → sinar menyebar, tak ada gambar, tapi benda terlihat dari segala arah.',
  CEKUNG:'Cermin cekung: f = R/2. Lima zona benda: s<f → maya tegak diperbesar; s=f → pantulan sejajar; f<s<2f → nyata terbalik diperbesar; s=2f → nyata sama besar; s>2f → nyata terbalik diperkecil.',
  CEMBUNG:'Cermin cembung: f maya (−R/2). Bayangan SELALU maya, tegak, diperkecil untuk posisi apa pun → medan pandang luas (spion).',
- KALEIDO:'Dua cermin bersudut θ: bayangan terakhir pada satu cermin menjadi benda bagi cermin lain → n = 360/θ − 1 bayangan (bila 360/θ genap).',
  SNELLIUS:'Hukum Snellius: n₁ sin θ₁ = n₂ sin θ₂. Perbandingan indeks bias menentukan kelajuan cahaya v = c/n dan arah pembelokan sinar. Jika n₁ > n₂ dan θ₁ > θc = arcsin(n₂/n₁), terjadi pemantulan internal total (TIR).',
  PRISMA:'Prisma membiaskan cahaya dua kali sehingga menghasilkan sudut deviasi δ = θ₁ + θ₂ − β. Karena indeks bias bergantung panjang gelombang (dispersi), cahaya putih terurai menjadi spektrum warna.',
  LENSA_CEMBUNG:'Lensa cembung bersifat konvergen (f > 0). Sinar sejajar sumbu utama dibiaskan melalui titik fokus F₂. Bayangan nyata terbentuk di kanan lensa (s > f), sedangkan bayangan maya diperbesar terbentuk di kiri lensa (s < f).',
@@ -426,10 +397,8 @@ tr(LKPD);tr(CONCEPT);
 
 export const DEF={
  DATAR:{s:5,h:1.5,D:120,rays:'marginal'},
- BAUR:{i:35,rough:30},
  CEKUNG:{R:8,s:12,h:1,rays:'marginal'},
  CEMBUNG:{R:8,s:6,h:1,rays:'marginal'},
- KALEIDO:{theta:45,dist:45,hh:35},
  SNELLIUS:{n1:1.0,n2:1.5,i:45},
  PRISMA:{beta:60,n:1.52,i:45},
  LENSA_CEMBUNG:{f:6,s:10,h:1.5,rays:'marginal'},

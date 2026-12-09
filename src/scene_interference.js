@@ -5,6 +5,7 @@ import {t} from './i18n.js';
 import {fmt,clamp,DEG} from './core.js';
 import {S,P} from './state.js';
 import {youngCalc,thinFilmCalc,newtonCalc,wavelengthToHex} from './physics.js';
+const uw=W=>W<600?W-78:W; // lebar terpakai: di HP menu kanan menutupi ±78 px
 
 function hexRgba(hex,a){
  const h=hex.replace('#','');
@@ -39,7 +40,7 @@ function drawLaserBox(ctx,x,cy,col,label){
   ctx.font='600 10px "JetBrains Mono",monospace';
   ctx.fillStyle='rgba(226,232,240,.85)';
   ctx.textAlign='center';
-  ctx.fillText(label,x-14,cy-22);
+  ctx.fillText(label,Math.max(x-14,ctx.measureText(label).width/2+4),cy-22); // jangan terpotong tepi kiri
  }
  ctx.restore();
 }
@@ -91,9 +92,9 @@ function drawDoubleSlit(ctx,W,H,now){
  const col=wavelengthToHex(p.lam);
 
  const cy=H*0.50;
- const laserX=Math.max(54,W*0.09);
- const slitX=Math.max(155,W*0.29);
- const scrX=Math.min(W-(S.o.inten?135:82),W*0.74);
+ const laserX=Math.max(W<600?30:54,W*0.09);
+ const slitX=Math.max(W<600?95:155,W*0.29);
+ const scrX=Math.min(uw(W)-(S.o.inten?(W<600?100:135):82),W*0.74);
  const plateH=Math.min(H*0.34,175);
  const scrH=Math.min(H*0.36,185);
  const dist=scrX-slitX;
@@ -235,7 +236,7 @@ function drawDoubleSlit(ctx,W,H,now){
 
  // Kurva intensitas cos² di kanan layar
  if(S.o.inten){
-  const profW=Math.min(92,W-scrX-18);
+  const profW=Math.min(92,uw(W)-scrX-12);
   if(profW>28){
    ctx.save();
    ctx.strokeStyle=col;
@@ -419,8 +420,10 @@ function drawThinFilm(ctx,W,H,now){
   ctx.font='600 9.5px "JetBrains Mono",monospace';
   ctx.fillStyle='#F8FAFC';
   ctx.textAlign='left';
-  ctx.fillText('Sinar 1 (fase +π)',r1EndX+6,r1EndY+4);
-  ctx.fillText(tc.netFlip?'Sinar 2':'Sinar 2 (fase +π)',r2EndX+6,r2EndY+8);
+  // kedua ujung sinar berdekatan → label ditumpuk rapi agar tak saling tindih
+  const lx=Math.max(r1EndX,r2EndX)+6,ly=Math.min(r1EndY,r2EndY)+4;
+  ctx.fillText('Sinar 1 (fase +π)',lx,ly);
+  ctx.fillText(tc.netFlip?'Sinar 2':'Sinar 2 (fase +π)',lx,ly+13);
 
   ctx.fillStyle='#FFE066';
   ctx.textAlign='center';
@@ -429,7 +432,7 @@ function drawThinFilm(ctx,W,H,now){
  }
 
  // Indikator hasil superposisi (kecerahan pantulan) di pojok kanan atas area simulasi
- const badgeX=Math.min(W-115,filmRight-45);
+ const badgeX=Math.min(uw(W)-115,filmRight-45);
  const badgeY=topY-92;
  if(badgeY>68){
   ctx.save();
