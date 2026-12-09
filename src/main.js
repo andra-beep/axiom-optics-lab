@@ -14,7 +14,7 @@ import {togglePop,toggleDrawerLab,renderExpList,renderLaserList,applyLaser,rende
 import {startChallenge,checkChallenge} from './challenge.js';
 import {openPanel,closePanel,renderCalc,renderAIHead,renderDataTable,expGraph,expData,clrData,doCalc,expHist,clrHist} from './panels.js';
 import {mountChat} from './ai.js';
-import {toggleRec} from './recorder.js';
+import {toggleRec,snapShot} from './recorder.js';
 import './shortcuts.js';
 
 /* ---------- INIT ---------- */
@@ -42,4 +42,4 @@ Object.assign(window,{
  showKeys,toggleRec,toggleSnd,showTutor,hideOvl,showOvl,
  startChallenge,checkChallenge,closeConsole,
  expGraph,expData,clrData,doCalc,expHist,clrHist,
- modEnter,moveMod,setExp,resetParams,toast,toggleLang});
+ modEnter,moveMod,setExp,resetParams,toast,toggleLang,snapShot});

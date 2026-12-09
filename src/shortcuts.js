@@ -9,7 +9,7 @@ import {t} from './i18n.js';
 import {resetRun,stepFrame,playPause} from './engine.js';
 import {setExp,applyLaser,renderLaserList} from './uilab.js';
 import {openPanel,closePanel} from './panels.js';
-import {toggleRec} from './recorder.js';
+import {toggleRec,snapShot} from './recorder.js';
 import {moveMod,jumpMod,enterActiveMod,goHome} from './home.js';
 
 const on=id=>$(id)?.classList.contains('on');
@@ -47,7 +47,7 @@ const HOME_EXP={arrowleft:()=>moveMod(-1),arrowright:()=>moveMod(1),enter:enterA
 const LAB={' ':playPause,r:()=>resetRun(),'.':stepFrame,
  arrowleft:()=>stepExp(-1),arrowright:()=>stepExp(1),arrowup:()=>stepLaser(-1),arrowdown:()=>stepLaser(1),
  p:()=>window.toggleLeftDrawer(),g:()=>panelKey('grafik'),k:()=>panelKey('kalkulator'),
- i:()=>panelKey('ai'),d:()=>panelKey('riwayat'),v:toggleRec,h:goHome,backspace:goHome};
+ i:()=>panelKey('ai'),d:()=>panelKey('riwayat'),v:toggleRec,c:snapShot,h:goHome,backspace:goHome};
 
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){closeTop();return}
