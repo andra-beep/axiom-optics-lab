@@ -56,7 +56,7 @@ kbd{font-family:var(--fm);font-size:10px;background:rgba(255,255,255,.08);border
 .nav-link:hover svg{color:var(--hm-pm);opacity:1}
 
 .hp-main{position:relative;z-index:8;width:100%;max-width:1240px;flex:1 1 auto;min-height:0;
-  padding:0 0 0 clamp(20px,3.5vw,42px);display:grid;grid-template-columns:45fr 55fr;
+  padding:0 0 0 clamp(20px,3.5vw,42px);display:grid;grid-template-columns:minmax(0,45fr) minmax(0,55fr); /* kolom tetap: judul panjang tak menggeser kartu */
   align-items:center;gap:clamp(20px,3vw,44px)}
 
 /* latar penuh: ilustrasi modul aktif (seperti foto latar), berganti mengikuti modul */
@@ -67,7 +67,7 @@ kbd{font-family:var(--fm);font-size:10px;background:rgba(255,255,255,.08);border
 .hp-bg.ignite svg{animation:bgIn .9s cubic-bezier(.22,1,.36,1)}
 @keyframes bgIn{from{opacity:0;transform:scale(1.12)}to{opacity:1;transform:scale(1)}}
 
-.hero-copy{max-width:540px}
+.hero-copy{max-width:620px}
 .stagger-item{transition:transform .48s cubic-bezier(.22,1,.36,1),opacity .36s ease,filter .36s ease;
   transition-delay:calc(var(--st,0) * 55ms)}
 .hero-copy.out .stagger-item{opacity:0;filter:blur(6px);
@@ -78,7 +78,7 @@ kbd{font-family:var(--fm);font-size:10px;background:rgba(255,255,255,.08);border
 .hero-tag{position:relative;padding-top:13px;margin-bottom:12px;font-size:15px;font-weight:500;color:#E6EEF9}
 .hero-tag::before{content:'';position:absolute;top:0;left:0;width:32px;height:3.5px;border-radius:2px;
   background:var(--hm-pm);transition:background .5s}
-.hero-copy h1{font-family:var(--fd);font-size:clamp(40px,4.7vw,64px);font-weight:800;line-height:1.02;letter-spacing:-.5px;
+.hero-copy h1{font-family:var(--fd);font-size:clamp(44px,5.3vw,74px);font-weight:800;line-height:1.02;letter-spacing:-.5px;
   text-transform:uppercase;color:#F4F8FF}
 .hero-copy h1 span{display:inline-block;color:var(--hm-pm);
   text-shadow:0 0 38px color-mix(in srgb,var(--hm-pm) 28%,transparent);transition:color .5s ease}
@@ -447,7 +447,7 @@ table.ht td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.05);font-f
 }
 @media (max-width:560px){
   .brand-text small{display:none}
-  .hero-copy h1{font-size:36px}
+  .hero-copy h1{font-size:42px}
   .hero-actions{gap:10px}
   .hero-cta,.hero-sec{width:100%;justify-content:center}
   .mod-card{width:138px}
@@ -460,7 +460,7 @@ table.ht td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.05);font-f
 }
 @media (min-width:961px) and (max-height:720px){
   .hp-top{padding-top:24px}
-  .hero-copy h1{font-size:clamp(32px,4vw,46px)}
+  .hero-copy h1{font-size:clamp(40px,5.2vw,66px)}
   .hero-copy p{margin-top:12px;font-size:13.5px}
   .hero-cta,.hero-sec{min-height:42px;padding:10px 22px}
   .hp-rail-sec{padding-top:40px}

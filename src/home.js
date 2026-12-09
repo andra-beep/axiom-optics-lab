@@ -262,7 +262,27 @@ function renderShowcase(instant,dir=1){
  $('hpNum').textContent=String(curIdx+1).padStart(2,'0');
  $('hpTotal').textContent=String(N).padStart(2,'0');
  $('hpProg').style.width=`${(curIdx+1)/N*100}%`;
+ scheduleAuto();
 }
+
+// Putar otomatis: pindah ke modul berikutnya tiap 3 detik; hitungan diulang setiap kali modul berganti (juga saat dipilih manual).
+const AUTO_MS=3000;
+let autoT=null,railHover=false;
+function scheduleAuto(){
+ clearTimeout(autoT);
+ autoT=setTimeout(()=>{
+  const busy=!$('home').classList.contains('on')||document.hidden||railHover||document.querySelector('.ovl.show')
+   ||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(busy)return scheduleAuto();
+  const next=(curIdx+1)%N;
+  expandFrom(document.querySelector(`#modGrid .mod-card[data-mod-idx="${next}"]`),next);
+  setMod(next);
+ },AUTO_MS);
+}
+// jeda selama kursor di atas kartu/kontrol, supaya kartu tidak berpindah saat hendak diklik
+const railSec=document.querySelector('.hp-rail-sec');
+railSec?.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')railHover=true});
+railSec?.addEventListener('pointerleave',()=>{railHover=false});
 
 // Kartu modul "membuka": warna modul membesar dari kartu/tombol asal sampai memenuhi layar, lalu memudar ke latar.
 function expandFrom(src,idx){
