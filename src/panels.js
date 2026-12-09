@@ -6,7 +6,7 @@ import {EXPS,EXPIDS,CONCEPT} from './config.js';
 import {mountChat} from './ai.js';
 import {LANG,t,tr} from './i18n.js';
 import {S,P} from './state.js';
-import {kaleidoN,curvedCalc,snellCalc,prismCalc,lensCalc,wavelengthToHex,singleSlitCalc,gratingCalc,spectroCalc,youngCalc,thinFilmCalc,newtonCalc} from './physics.js';
+import {kaleidoN,curvedCalc,snellCalc,prismCalc,lensCalc,wavelengthToHex,singleSlitCalc,gratingCalc,spectroCalc,youngCalc,thinFilmCalc,newtonCalc,lupCalc,LUP_STATE,microCalc,teleCalc,TELE_JENIS,obscuraCalc,OBS_KET} from './physics.js';
 
 if(!S.rows){S.rows=store.get('rows_v2',{})}
 EXPIDS.forEach(k=>{if(!S.rows[k])S.rows[k]=[]});
@@ -155,6 +155,88 @@ export function drawCharts(){
     c.beginPath();c.arc(X(p.s),Yc(cc.M),4.4,0,7);c.fill();c.shadowBlur=0}
    c.fillStyle='rgba(148,166,195,.9)';c.textAlign='left';c.font='9px JetBrains Mono';
    c.fillText(t('M vs s (asimtot di s = f)')+' — '+S.ptsM[e].length+' data',L+6,T+4)}}
+ else if(e==='LUP'){
+  const c=lupCalc(p);
+  $('gStats').innerHTML=
+   `<div class="stat"><small>M = Sn/s</small><b style="color:var(--warn)">${c.Ma===null?'—':fmt(c.Ma,2)+'×'}</b></div>
+    <div class="stat"><small>M TANPA AKOMODASI</small><b style="color:var(--ok)">${fmt(c.Mtanpa,2)}×</b></div>
+    <div class="stat"><small>M AKOMODASI MAKS</small><b style="color:var(--acc2)">${fmt(c.Mmaks,2)}×</b></div>`;
+  scatterChart($('ch1'),'1/s (cm⁻¹)','M',1,0,c.Sn,x=>c.Sn*x,S.pts.LUP);
+  const F2=chartFrame($('ch2'));
+  if(F2){const{c:g,W,H,L,R,T,B}=F2;g.clearRect(0,0,W,H);axes(g,W,H,L,R,T,B);
+   const fmin=2,fmax=15,Mmax=c.Sn/fmin+1;
+   const X=f=>L+(f-fmin)/(fmax-fmin)*(W-L-R),Y=m=>(H-B)-clamp(m/Mmax,0,1)*(H-T-B);
+   g.textAlign='center';for(let f=fmin;f<=fmax;f+=3.25)g.fillText(fmt(f,1),X(f),H-7);
+   g.textAlign='right';for(let i=0;i<=4;i++)g.fillText(fmt(Mmax*i/4,0),L-5,Y(Mmax*i/4)+3);
+   [[1,'#9D7BFF'],[0,'rgba(65,232,165,.8)']].forEach(([k,col])=>{
+    g.strokeStyle=col;g.lineWidth=1.6;g.beginPath();
+    for(let f=fmin;f<=fmax;f+=.1){const m=c.Sn/f+k;f===fmin?g.moveTo(X(f),Y(m)):g.lineTo(X(f),Y(m))}
+    g.stroke()});
+   if(c.Ma!==null){g.fillStyle=accCol();g.shadowColor=accCol();g.shadowBlur=6;
+    g.beginPath();g.arc(X(c.f),Y(c.Ma),4.4,0,7);g.fill();g.shadowBlur=0}
+   g.textAlign='left';g.font='9px JetBrains Mono';
+   g.fillStyle='#9D7BFF';g.fillText('Sn/f + 1 '+t('(akomodasi maks.)'),L+6,T+4);
+   g.fillStyle='rgba(65,232,165,.9)';g.fillText('Sn/f '+t('(tanpa akomodasi)'),L+6,T+16);
+   g.fillStyle='rgba(148,166,195,.9)';g.textAlign='right';g.fillText(t('M vs f'),W-R-4,T+4)}}
+ else if(e==='MIKROSKOP'){
+  const c=microCalc(p);
+  $('gStats').innerHTML=
+   `<div class="stat"><small>Mob</small><b style="color:var(--warn)">${c.ok?fmt(c.Mob,2)+'×':'—'}</b></div>
+    <div class="stat"><small>Mok</small><b style="color:var(--acc2)">${fmt(c.ok?c.Mok:c.Sn/c.fok,2)}×</b></div>
+    <div class="stat"><small>M TOTAL</small><b style="color:var(--ok)">${c.ok?fmt(c.M,1)+'×':'—'}</b></div>`;
+  scatterChart($('ch1'),'sob (cm)','Mob',3,0,10,x=>x>c.fob?c.fob/(x-c.fob):null,S.pts.MIKROSKOP);
+  const F2=chartFrame($('ch2'));
+  if(F2){const{c:g,W,H,L,R,T,B}=F2;g.clearRect(0,0,W,H);axes(g,W,H,L,R,T,B);
+   const fmin=2,fmax=8,Mmax=c.Sn/fmin+1;
+   const X=f=>L+(f-fmin)/(fmax-fmin)*(W-L-R),Y=m=>(H-B)-clamp(m/Mmax,0,1)*(H-T-B);
+   g.textAlign='center';for(let f=fmin;f<=fmax;f+=1.5)g.fillText(fmt(f,1),X(f),H-7);
+   g.textAlign='right';for(let i=0;i<=4;i++)g.fillText(fmt(Mmax*i/4,0),L-5,Y(Mmax*i/4)+3);
+   [[1,'#9D7BFF'],[0,'rgba(65,232,165,.8)']].forEach(([k,col])=>{
+    g.strokeStyle=col;g.lineWidth=1.6;g.beginPath();
+    for(let f=fmin;f<=fmax+1e-9;f+=.05){const m=c.Sn/f+k;f===fmin?g.moveTo(X(f),Y(m)):g.lineTo(X(f),Y(m))}
+    g.stroke()});
+   if(c.ok){g.fillStyle=accCol();g.shadowColor=accCol();g.shadowBlur=6;
+    g.beginPath();g.arc(X(c.fok),Y(c.Mok),4.4,0,7);g.fill();g.shadowBlur=0}
+   g.textAlign='left';g.font='9px JetBrains Mono';
+   g.fillStyle='#9D7BFF';g.fillText('Sn/fok + 1 '+t('(akomodasi maks.)'),L+6,T+4);
+   g.fillStyle='rgba(65,232,165,.9)';g.fillText('Sn/fok '+t('(tanpa akomodasi)'),L+6,T+16);
+   g.fillStyle='rgba(148,166,195,.9)';g.textAlign='right';g.fillText('Mok vs fok',W-R-4,T+4)}}
+ else if(e==='OBSCURA'){
+  const c=obscuraCalc(p);
+  $('gStats').innerHTML=
+   `<div class="stat"><small>h′</small><b style="color:var(--acc2)">${fmt(Math.abs(c.hp),2)} cm</b></div>
+    <div class="stat"><small>B</small><b style="color:var(--warn)">${fmt(c.B,2)} mm</b></div>
+    <div class="stat"><small>D opt</small><b style="color:var(--ok)">${fmt(c.Dopt,2)} mm</b></div>`;
+  scatterChart($("ch1"),"s′/s","h′/h",2,0,2,x=>x,S.pts.OBSCURA);
+  const F2=chartFrame($('ch2'));
+  if(F2){const{c:g,W,H,L,R,T,B}=F2;g.clearRect(0,0,W,H);axes(g,W,H,L,R,T,B);
+   const Bat=D=>obscuraCalc({...p,D}).B,Dmax=3,Bmax=Math.max(Bat(.2),Bat(Dmax))*1.1;
+   const X=D=>L+D/Dmax*(W-L-R),Y=b=>(H-B)-clamp(b/Bmax,0,1)*(H-T-B);
+   g.textAlign='center';for(let D=0;D<=Dmax;D+=.5)g.fillText(fmt(D,1),X(D),H-7);
+   g.textAlign='right';for(let i=0;i<=4;i++)g.fillText(fmt(Bmax*i/4,1),L-5,Y(Bmax*i/4)+3);
+   g.strokeStyle='#9D7BFF';g.lineWidth=1.6;g.beginPath();
+   for(let D=.1;D<=Dmax+1e-9;D+=.02){D<.11?g.moveTo(X(D),Y(Bat(D))):g.lineTo(X(D),Y(Bat(D)))}g.stroke();
+   g.strokeStyle='rgba(65,232,165,.6)';g.setLineDash([4,4]);g.beginPath();g.moveTo(X(c.Dopt),T);g.lineTo(X(c.Dopt),H-B);g.stroke();g.setLineDash([]);
+   g.fillStyle=accCol();g.shadowColor=accCol();g.shadowBlur=6;g.beginPath();g.arc(X(c.D),Y(c.B),4.4,0,7);g.fill();g.shadowBlur=0;
+   g.font='9px JetBrains Mono';g.textAlign='left';g.fillStyle='#9D7BFF';g.fillText(t('buram B (mm) vs D (mm)'),L+6,T+4);
+   g.fillStyle='rgba(65,232,165,.9)';g.fillText('D opt = '+fmt(c.Dopt,2)+' mm',L+6,T+16)}}
+ else if(e==='TEROPONG'){
+  const c=teleCalc(p);
+  $('gStats').innerHTML=
+   `<div class="stat"><small>M</small><b style="color:var(--warn)">${c.ok?fmt(c.M,1)+'×':'—'}</b></div>
+    <div class="stat"><small>fob/fok</small><b style="color:var(--acc2)">${fmt(c.fob/c.fok,1)}</b></div>
+    <div class="stat"><small>d</small><b style="color:var(--ok)">${c.ok?fmt(c.d,1)+' cm':'—'}</b></div>`;
+  scatterChart($('ch1'),'fob/fok','M',50,0,60,x=>x,S.pts.TEROPONG);
+  const F2=chartFrame($('ch2'));
+  if(F2){const{c:g,W,H,L,R,T,B}=F2;g.clearRect(0,0,W,H);axes(g,W,H,L,R,T,B);
+   const ks=['bintang','bumi','panggung'],ds=ks.map(j=>teleCalc({...p,jenis:j})),dmax=Math.max(...ds.map(o=>o.ok?o.d:0),1)*1.15;
+   const bw=(W-L-R)/3,Y=v=>(H-B)-v/dmax*(H-T-B);
+   g.textAlign='right';for(let i=0;i<=4;i++)g.fillText(fmt(dmax*i/4,0),L-5,Y(dmax*i/4)+3);
+   ds.forEach((o,i)=>{const x=L+bw*i+bw*.2,on=ks[i]===c.jenis;
+    g.fillStyle=on?accCol():'rgba(148,166,195,.35)';if(o.ok)g.fillRect(x,Y(o.d),bw*.6,(H-B)-Y(o.d));
+    g.fillStyle='rgba(148,166,195,.9)';g.textAlign='center';g.fillText(t(['Bintang','Bumi','Panggung'][i]),x+bw*.3,H-7);
+    if(o.ok){g.fillStyle='rgba(237,242,252,.85)';g.fillText(fmt(o.d,1),x+bw*.3,Y(o.d)-4)}});
+   g.textAlign='right';g.fillStyle='rgba(148,166,195,.9)';g.fillText(t('panjang d (cm)'),W-R-4,T+4)}}
  else if(e==='CELAH_TUNGGAL'){
   const sc=singleSlitCalc(p);
   $('gStats').innerHTML=
@@ -296,6 +378,10 @@ export function expGraph(){
  else if(e==='KALEIDO')rows=[t('no;theta_derajat;n_bayangan'),...R.map(r=>`${r.n};${r.th};${r.nB}`)];
  else if(e==='SNELLIUS')rows=[t('no;n1;n2;theta1;theta2;keterangan'),...R.map(r=>`${r.n};${r.n1};${r.n2};${r.th1};${r.th2};${r.ket}`)];
  else if(e==='PRISMA')rows=[t('no;beta;n;theta1;theta2;deviasi'),...R.map(r=>`${r.n};${r.beta};${r.nKaca};${r.th1};${r.th2};${r.dev}`)];
+ else if(e==='LUP')rows=[t('no;f_cm;s_cm;Sn_cm;jarak_bayangan_cm;M;keadaan_mata'),...R.map(r=>`${r.n};${fmt(r.f,1)};${fmt(r.s,2)};${fmt(r.Sn,0)};${r.x==null?'inf':fmt(r.x,1)};${fmt(r.M,2)};${r.mata}`)];
+ else if(e==='OBSCURA')rows=[t('no;h_cm;s_cm;s_aksen_cm;h_aksen_cm;M;D_mm;buram_mm;ketajaman'),...R.map(r=>`${r.n};${fmt(r.h,0)};${fmt(r.s,0)};${fmt(r.sp,0)};${fmt(r.hp,2)};${fmt(r.M,3)};${fmt(r.D,1)};${fmt(r.B,2)};${r.ket}`)];
+ else if(e==='TEROPONG')rows=[t('no;jenis;fob_cm;fok_cm;sok_cm;d_cm;M;mode;bayangan'),...R.map(r=>`${r.n};${r.jenis};${fmt(r.fob,0)};${fmt(r.fok,1)};${fmt(r.sok,2)};${fmt(r.d,2)};${fmt(r.M,1)};${r.mode};${r.bay}`)];
+ else if(e==='MIKROSKOP')rows=[t('no;fob_cm;fok_cm;sob_cm;spob_cm;d_cm;Mob;Mok;M;mode'),...R.map(r=>`${r.n};${fmt(r.fob,1)};${fmt(r.fok,1)};${fmt(r.sob,1)};${fmt(r.spob,2)};${fmt(r.d,2)};${fmt(r.Mob,2)};${fmt(r.Mok,2)};${fmt(r.M,1)};${r.mode}`)];
  else if(e==='CELAH_TUNGGAL')rows=[t('no;a_mm;lam_nm;L_m;y1_mm;lebar_pusat_mm'),...R.map(r=>`${r.n};${r.a};${r.lam};${r.L};${r.y1};${r.lebar}`)];
  else if(e==='KISI_DIFRAKSI')rows=[t('no;N_grs_mm;d_um;lam_nm;theta1;y1'),...R.map(r=>`${r.n};${r.N};${r.d_um};${r.lam};${r.th1};${r.y1}`)];
  else if(e==='SPEKTROMETER_KISI')rows=[t('no;N_grs_mm;orde_m;theta_ungu;theta_merah;lebar_pita'),...R.map(r=>`${r.n};${r.N};${r.m};${r.thV};${r.thR};${r.dy}`)];
@@ -316,6 +402,10 @@ const DATACOLS=tr({
  PRISMA:[['β (°)',r=>r.beta],['n',r=>fmt(r.nKaca,2)],['θ₁ (°)',r=>r.th1],['θ₂',r=>r.th2],['Deviasi δ',r=>r.dev]],
  LENSA_CEMBUNG:[['s (m)',r=>fmt(r.s,1)],["s′ (m)",r=>fmt(r.sp,2)],['M',r=>fmt(r.M,3)],['Sifat Bayangan',r=>r.sifat]],
  LENSA_CEKUNG:[['s (m)',r=>fmt(r.s,1)],["s′ (m)",r=>fmt(r.sp,2)],['M',r=>fmt(r.M,3)],['Sifat Bayangan',r=>r.sifat]],
+ LUP:[['f (cm)',r=>fmt(r.f,1)],['s (cm)',r=>fmt(r.s,2)],['Bayangan (cm)',r=>r.x==null?'∞':fmt(r.x,1)],['M',r=>fmt(r.M,2)+'×'],['Mata',r=>r.mata]],
+ OBSCURA:[['s (cm)',r=>fmt(r.s,0)],["s′ (cm)",r=>fmt(r.sp,0)],["h′ (cm)",r=>fmt(r.hp,2)],['D (mm)',r=>fmt(r.D,1)],['B (mm)',r=>fmt(r.B,2)],['Ketajaman',r=>r.ket]],
+ TEROPONG:[['Jenis',r=>r.jenis],['fob (cm)',r=>fmt(r.fob,0)],['fok (cm)',r=>fmt(r.fok,1)],['d (cm)',r=>fmt(r.d,2)],['M',r=>fmt(r.M,1)+'×'],['Bayangan',r=>r.bay]],
+ MIKROSKOP:[['sob (cm)',r=>fmt(r.sob,1)],['d (cm)',r=>fmt(r.d,2)],['Mob',r=>fmt(r.Mob,2)+'×'],['Mok',r=>fmt(r.Mok,2)+'×'],['M',r=>fmt(r.M,1)+'×'],['Mode',r=>r.mode]],
  CELAH_TUNGGAL:[['a (mm)',r=>fmt(r.a,2)],['λ (nm)',r=>r.lam],['L (m)',r=>fmt(r.L,1)],['y₁ (mm)',r=>r.y1],['2y₁ (mm)',r=>r.lebar]],
  KISI_DIFRAKSI:[['N (grs/mm)',r=>r.N],['d (μm)',r=>r.d_um],['λ (nm)',r=>r.lam],['θ₁',r=>r.th1],['y₁',r=>r.y1]],
  SPEKTROMETER_KISI:[['N (grs/mm)',r=>r.N],['Orde m',r=>r.m],['θ Ungu',r=>r.thV],['θ Merah',r=>r.thR],['Lebar Δy',r=>r.dy]],
@@ -383,7 +473,15 @@ function aiReply(q){
   a=t('Hukum Snellius: <b>n₁ sin θ₁ = n₂ sin θ₂</b>. Jika cahaya menuju medium lebih rapat (n₂ > n₁), sinar mendekati normal. Jika menuju medium kurang rapat (n₁ > n₂) dan sudut datang melebihi sudut kritis <b>θc = arcsin(n₂/n₁)</b>, terjadi <b>Pemantulan Internal Total (TIR)</b>.')}
  else if(lq.includes('prisma')||lq.includes('prism')||lq.includes('dispersi')||lq.includes('deviasi')){
   a=t('Pada prisma bersudut pembias β, sinar membelok sebesar sudut deviasi <b>δ = θ₁ + θ₂ − β</b>. Karena indeks bias kaca berbeda untuk tiap panjang gelombang, cahaya putih terurai menjadi spektrum warna.')}
- else if(lq.includes('lensa')||lq.includes('lens')||lq.includes('lup')||lq.includes('miopi')){
+ else if(lq.includes('obscura')||lq.includes('lubang jarum')||lq.includes('pinhole')){
+  a=t('<b>Kamera obscura</b> membentuk bayangan nyata dan terbalik karena cahaya merambat lurus melewati lubang kecil. Tinggi bayangan <b>h′ = h·s′/s</b>. Lubang besar → terang tetapi buram; lubang terlalu kecil → buram karena difraksi. Diameter paling tajam kira-kira <b>D = √(2,44λ·s′·s/(s+s′))</b>, sekitar 0,3–0,5 mm untuk kotak 10–20 cm.')}
+ else if(lq.includes('teropong')||lq.includes('telescope')||lq.includes('galileo')||lq.includes('binocular')){
+  a=t('<b>Teropong</b> mengamati benda sangat jauh. Objektif membentuk bayangan di titik fokusnya, okuler bekerja seperti lup. Perbesaran anguler tanpa akomodasi <b>M = fob/fok</b>. Teropong bintang: d = fob + fok (bayangan terbalik). Teropong bumi: ditambah lensa pembalik, d = fob + 4fp + fok (tegak). Teropong panggung: okuler cekung, d = fob − fok (tegak).')}
+ else if(lq.includes('mikroskop')||lq.includes('microscope')||lq.includes('objektif')||lq.includes('okuler')||lq.includes('objective')||lq.includes('eyepiece')){
+  a=t('<b>Mikroskop</b>: objektif membentuk bayangan nyata, terbalik, diperbesar (<b>Mob = s′ob/sob</b>), lalu okuler bekerja seperti lup. Tanpa akomodasi: <b>M = Mob × Sn/fok</b>, panjang tabung d = s′ob + fok. Akomodasi maksimum: <b>M = Mob × (Sn/fok + 1)</b>, d = s′ob + sok.')}
+ else if(lq.includes('lup')||lq.includes('magnifier')||lq.includes('akomodasi')||lq.includes('accommodat')){
+  a=t('<b>Lup</b> adalah lensa cembung dengan benda di antara lensa dan fokus (s ≤ f). Perbesaran anguler <b>M = Sn/s</b>; untuk mata <b>berakomodasi maksimum</b> M = Sn/f + 1, dan untuk mata <b>tidak berakomodasi</b> (benda di F) M = Sn/f. Sn = titik dekat mata (25 cm untuk mata normal).')}
+ else if(lq.includes('lensa')||lq.includes('lens')||lq.includes('miopi')){
   a=t('<b>Lensa cembung (f > 0)</b> bersifat konvergen: menghasilkan bayangan nyata terbalik di kanan lensa (s > f) atau maya diperbesar di kiri lensa (s < f). <b>Lensa cekung (f < 0)</b> bersifat divergen: selalu menghasilkan bayangan maya, tegak, diperkecil.')}
  else if(lq.includes('zona')||lq.includes('zone')||lq.includes('lima')||lq.includes('posisi')){
   a=t('Pembagian zona cermin cekung / lensa cembung:<br>1. s < f → <b>maya, tegak, diperbesar</b><br>2. s = f → bayangan di <b>tak hingga</b><br>3. f < s < 2f → nyata, terbalik, diperbesar<br>4. s = 2f → nyata, terbalik, <b>sama besar</b><br>5. s > 2f → nyata, terbalik, diperkecil')}
@@ -426,6 +524,21 @@ const HISTCOLS=tr({
  LENSA_CEKUNG:{params:[['|f| (m)',p=>fmt(p.f,1)],['s (m)',p=>fmt(p.s,1)],['h (m)',p=>fmt(p.h,1)]],
   result:p=>{const c=lensCalc(p,true);
    return t('Lensa cekung f = −{a} m, s = {b} m → s′ = {c} m (maya, tegak, diperkecil, M = {d}).',{a:fmt(c.fAbs,1),b:fmt(p.s,1),c:fmt(c.sPrime,2),d:fmt(c.M,3)})}},
+ LUP:{params:[['f (cm)',p=>fmt(p.f,1)],['s (cm)',p=>fmt(lupCalc(p).s,2)],['Sn (cm)',p=>fmt(p.Sn,0)]],
+  result:p=>{const c=lupCalc(p);
+   return c.Ma===null?t('Lup f = {a} cm, s = {b} cm (> f) → bayangan nyata, bukan fungsi lup.',{a:fmt(c.f,1),b:fmt(c.s,2)})
+    :t('Lup f = {a} cm, s = {b} cm, Sn = {c} cm → M = {d}× ({e}).',{a:fmt(c.f,1),b:fmt(c.s,2),c:fmt(c.Sn,0),d:fmt(c.Ma,2),e:t(LUP_STATE[c.state])})}},
+ OBSCURA:{params:[['s (cm)',p=>fmt(p.s,0)],["s′ (cm)",p=>fmt(p.sp,0)],['D (mm)',p=>fmt(p.D,1)]],
+  result:p=>{const c=obscuraCalc(p);
+   return t('Kamera obscura s = {s} cm, s′ = {sp} cm, D = {D} mm → h′ = {h} cm, buram {B} mm ({k}).',{s:fmt(c.s,0),sp:fmt(c.sp,0),D:fmt(c.D,1),h:fmt(Math.abs(c.hp),2),B:fmt(c.B,2),k:t(OBS_KET[c.ket])})}},
+ TEROPONG:{params:[['fob (cm)',p=>fmt(p.fob,0)],['fok (cm)',p=>fmt(p.fok,1)],['α (°)',p=>fmt(p.alpha,1)]],
+  result:p=>{const c=teleCalc(p);
+   return c.ok?t('{j} fob = {a} cm, fok = {b} cm ({e}) → M = {d}×, d = {f} cm.',{j:t(TELE_JENIS[c.jenis]),a:fmt(c.fob,0),b:fmt(c.fok,1),d:fmt(c.M,1),e:t(c.maks?'akomodasi maksimum':'tanpa akomodasi'),f:fmt(c.d,2)})
+    :t('Teropong panggung tidak dapat dibentuk (sok ≥ fob).')}},
+ MIKROSKOP:{params:[['fob (cm)',p=>fmt(p.fob,1)],['fok (cm)',p=>fmt(p.fok,1)],['sob (cm)',p=>fmt(p.sob,1)]],
+  result:p=>{const c=microCalc(p);
+   return c.ok?t('Mikroskop fob = {a} cm, fok = {b} cm, sob = {c} cm ({e}) → M = {d}×, d = {f} cm.',{a:fmt(c.fob,1),b:fmt(c.fok,1),c:fmt(c.sob,1),d:fmt(c.M,1),e:t(c.maks?'akomodasi maksimum':'tanpa akomodasi'),f:fmt(c.d,2)})
+    :t('Mikroskop sob = {a} cm ≤ fob = {b} cm → objektif tidak membentuk bayangan nyata.',{a:fmt(c.sob,1),b:fmt(c.fob,1)})}},
  CELAH_TUNGGAL:{params:[['a (mm)',p=>fmt(p.a,2)],['λ (nm)',p=>p.lam],['L (m)',p=>fmt(p.L,1)]],
   result:p=>{const c=singleSlitCalc(p);
    return c.y1_mm!==null?t('Celah a = {a} mm, λ = {b} nm, L = {c} m → gelap ke-1 di y₁ = {d} mm (lebar terang pusat {e} mm).',{a:fmt(c.a_mm,2),b:c.lam_nm,c:fmt(c.L,1),d:fmt(c.y1_mm,2),e:fmt(c.width_mm,2)}):'Pita gelap ke-1 tidak terbentuk (λ ≥ a).'}},

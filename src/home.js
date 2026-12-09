@@ -59,6 +59,23 @@ const OPTICAL_ART={
   <circle cx="184" cy="110" r="4.5" fill="#6EE7B7"/>
   <circle cx="184" cy="76" r="2.8" fill="#34D399"/><circle cx="184" cy="144" r="2.8" fill="#34D399"/>
  </svg>`,
+ instruments:`<svg viewBox="0 0 220 220" fill="none">
+  <line x1="22" y1="120" x2="200" y2="120" stroke="rgba(255,255,255,.22)" stroke-width="1" stroke-dasharray="4 4"/>
+  <path d="M150 46 Q170 120 150 194 Q130 120 150 46Z" fill="rgba(255,181,71,.16)" stroke="#FFE3B0" stroke-width="2.6" stroke-linejoin="round"/>
+  <line x1="112" y1="120" x2="112" y2="96" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/>
+  <line x1="58" y1="120" x2="58" y2="58" stroke="#FFB547" stroke-width="2.4" stroke-dasharray="5 4" stroke-linecap="round"/>
+  <g stroke="#FFD27A" stroke-width="2" stroke-linecap="round">
+   <line x1="112" y1="96" x2="150" y2="96"/><line x1="150" y1="96" x2="200" y2="140"/>
+   <line x1="112" y1="96" x2="200" y2="148"/>
+  </g>
+  <g stroke="#FFD27A" stroke-width="1.4" stroke-opacity=".6" stroke-dasharray="4 4">
+   <line x1="150" y1="96" x2="58" y2="58"/><line x1="112" y1="96" x2="58" y2="58"/>
+  </g>
+  <path d="M176 120 Q186 111 196 120 Q186 129 176 120Z" stroke="#FFFFFF" stroke-width="1.6"/>
+  <circle cx="183" cy="120" r="3" fill="#FFB547"/>
+  <circle cx="122" cy="120" r="3" fill="#FFE08A"/>
+  <text x="122" y="136" text-anchor="middle" fill="#FFE08A" font-family="JetBrains Mono" font-size="9.5" font-weight="600">F</text>
+ </svg>`,
  interference:`<svg viewBox="0 0 220 220" fill="none">
   <g stroke="#FDE68A" stroke-width="3" stroke-linecap="round">
    <line x1="68" y1="42" x2="68" y2="82"/><line x1="68" y1="96" x2="68" y2="124"/><line x1="68" y1="138" x2="68" y2="178"/>
@@ -101,6 +118,19 @@ const HERO_DATA={
   fTop:{sym:'n',eq:'n₁ sin θ₁ = n₂ sin θ₂',sub:'Hukum pembiasan Snellius'},
   fBot:{sym:'θc',eq:'sin θc = n₂ / n₁',sub:'Syarat sudut kritis TIR'}
  },
+ instruments:{
+  title:'Alat<br><span>Optik</span>',
+  desc:'Bagaimana lup, mikroskop, dan teropong membuat benda tampak lebih besar, dan bagaimana lubang jarum membentuk bayangan? Selidiki perbesaran anguler, akomodasi mata, dan ketajaman kamera obscura.',
+  pills:[
+   {ico:'flask',txt:'4 percobaan'},
+   {ico:'magnifier',txt:'Lup sampai kamera obscura'},
+   {ico:'ray',txt:'Akomodasi mata'},
+   {ico:'chart',txt:'Grafik perbesaran'}
+  ],
+  cta:'Mulai Bereksperimen',
+  fTop:{sym:'M',eq:'M = Sn / f + 1',sub:'Lup, akomodasi maksimum'},
+  fBot:{sym:'Sn',eq:'Sn = 25 cm',sub:'Titik dekat mata normal'}
+ },
  diffraction:{
   title:'Kisi<br><span>Difraksi</span>',
   desc:'Bagaimana celah mikroskopis memecah berkas laser menjadi pola terang-gelap? Eksplorasi difraksi celah tunggal, kisi monokromatik, dan spektrometer.',
@@ -130,7 +160,7 @@ const HERO_DATA={
 };
 tr(HERO_DATA);
 
-const MOD_ICONS={reflection:'mirrorFlat',refraction:'refract',diffraction:'diffract',interference:'interfere'};
+const MOD_ICONS={reflection:'mirrorFlat',refraction:'refract',instruments:'magnifier',diffraction:'diffract',interference:'interfere'};
 const N=MODULES.length;
 let curIdx=0,switchT=null;
 
@@ -225,6 +255,7 @@ function buildBottomDock(){
     if(MODULES[idx].live)modEnter(idx);
     else toast(t('Modul {m} sedang dalam tahap pengembangan',{m:MODULES[idx].name}));
    }else{
+    expandFrom(card,idx);
     setMod(idx);
     sfx.click();
     // HP: kartu ada di bawah hero, jadi tampilkan hero yang baru berganti
@@ -310,6 +341,10 @@ function renderShowcase(instant,dir=1){
   },185);
  }
 
+ $('hpNum').textContent=String(curIdx+1).padStart(2,'0');
+ $('hpTotal').textContent=String(N).padStart(2,'0');
+ $('hpProg').style.width=`${(curIdx+1)/N*100}%`;
+
  document.querySelectorAll('#modGrid .mod-card').forEach((card,i)=>{
   const active=i===curIdx;
   card.classList.toggle('on',active);
@@ -320,6 +355,22 @@ function renderShowcase(instant,dir=1){
  });
 }
 
+// Kartu modul "membuka": warna modul membesar dari kartu/tombol asal sampai memenuhi layar, lalu memudar ke latar.
+function expandFrom(src,idx){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const W=innerWidth,H=innerHeight,m=MODULES[idx];
+ let r=src?.getBoundingClientRect();
+ // asal di luar layar (mis. kartu di bawah pada HP, atau tombol keyboard) → mulai dari tengah
+ if(!r||r.bottom<0||r.top>H||!r.width)r={left:W/2-40,right:W/2+40,top:H/2-40,bottom:H/2+40};
+ const el=document.createElement('div');
+ el.className='mod-expand';
+ el.style.setProperty('--x-pm',m.pm);el.style.setProperty('--x-p1',m.p1);
+ $('home').appendChild(el);
+ const from=`inset(${r.top}px ${W-r.right}px ${H-r.bottom}px ${r.left}px round 16px)`,to='inset(0px 0px 0px 0px round 0px)';
+ el.animate([{clipPath:from,opacity:1},{clipPath:to,opacity:1,offset:.55},{clipPath:to,opacity:0}],
+  {duration:1150,easing:'cubic-bezier(.65,0,.35,1)'}).onfinish=()=>el.remove();
+}
+
 export function setMod(idx){
  const next=((idx%N)+N)%N;
  const dir=next>=curIdx?1:-1;
@@ -327,8 +378,9 @@ export function setMod(idx){
  renderShowcase(false,dir);
 }
 export function applyCar(){renderShowcase(true,1)}
-export function moveMod(d){
+export function moveMod(d,src){
  const next=((curIdx+d)%N+N)%N;
+ expandFrom(src||document.querySelector(`#modGrid .mod-card[data-mod-idx="${next}"]`),next);
  curIdx=next;
  renderShowcase(false,d>=0?1:-1);
  sfx.click();

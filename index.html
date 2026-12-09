@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>AXIOM OPTICS LABORATORY</title>
-<meta name="description" content="Laboratorium optik virtual untuk SMA: pemantulan, pembiasan, difraksi, dan interferensi cahaya dengan simulasi interaktif, tabel data, dan panduan LKPD.">
+<meta name="description" content="Laboratorium optik virtual untuk SMA: pemantulan, pembiasan, alat optik, difraksi, dan interferensi cahaya dengan simulasi interaktif, tabel data, dan panduan LKPD.">
 <meta property="og:title" content="AXIOM OPTICS LABORATORY">
-<meta property="og:description" content="Laboratorium optik virtual untuk SMA: pemantulan, pembiasan, difraksi, dan interferensi cahaya dengan simulasi interaktif, tabel data, dan panduan LKPD.">
+<meta property="og:description" content="Laboratorium optik virtual untuk SMA: pemantulan, pembiasan, alat optik, difraksi, dan interferensi cahaya dengan simulasi interaktif, tabel data, dan panduan LKPD.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#060A15">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2342DAFF' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cellipse cx='12' cy='12' rx='3.5' ry='9'/%3E%3Cline x1='3' y1='12' x2='21' y2='12'/%3E%3C/svg%3E">
@@ -73,6 +73,13 @@
         <button class="hero-sec" onclick="showOvl('ovlGuide')">
           <span>Lihat Panduan</span>
         </button>
+      </div>
+
+      <div class="hero-pager">
+        <button class="hp-arrow" onclick="moveMod(-1,this)" aria-label="Modul sebelumnya" data-icon="arrowLeft" data-icon-size="16"></button>
+        <button class="hp-arrow" onclick="moveMod(1,this)" aria-label="Modul berikutnya" data-icon="arrowRight" data-icon-size="16"></button>
+        <div class="hp-prog"><i id="hpProg"></i></div>
+        <span class="hp-count"><b id="hpNum">01</b> / <span id="hpTotal">04</span></span>
       </div>
     </section>
 

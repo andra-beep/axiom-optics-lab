@@ -27,10 +27,10 @@ Vanilla JS (ES modules) + Vite + Canvas 2D. Tanpa framework, tanpa dependensi ru
 | `src/main.js` | Entry; mendaftarkan fungsi ke `window` (untuk `onclick` di HTML) |
 | `src/state.js` | State global `S`, `P()` = parameter percobaan aktif, simpanan via `store` (localStorage) |
 | `src/config.js` | `MODULES`, `LASERS`, `EXPS` (definisi percobaan, slider, preset, overlay), `LKPD`, `CONCEPT` (teks AI), `DEF` (nilai awal) |
-| `src/physics.js` | Rumus fisika murni (`curvedCalc`, `snellCalc`, `prismCalc`, `lensCalc`, `singleSlitCalc`, `gratingCalc`, `spectroCalc`, `youngCalc`, `thinFilmCalc`, `newtonCalc`, `wavelengthToHex`) |
-| `src/scene.js` | Kanvas Modul 01–02 (cermin, Snellius, prisma, lensa) + router `drawScene` |
-| `src/scene_diffraction.js` | Kanvas Modul 03 (celah tunggal, kisi, spektrometer) |
-| `src/scene_interference.js` | Kanvas Modul 04 (Young, lapisan tipis, cincin Newton) |
+| `src/physics.js` | Rumus fisika murni (`curvedCalc`, `snellCalc`, `prismCalc`, `lensCalc`, `lupCalc`, `microCalc`, `teleCalc`, `obscuraCalc`, `singleSlitCalc`, `gratingCalc`, `spectroCalc`, `youngCalc`, `thinFilmCalc`, `newtonCalc`, `wavelengthToHex`) |
+| `src/scene.js` | Kanvas Modul 01–03 (cermin, Snellius, prisma, lensa, lup, mikroskop, teropong, kamera obscura — lup memakai `drawLens` dengan opsi satuan cm; mikroskop `drawMicroscope` dan teropong `drawTelescope` memakai `opticKit` bersama dan skala tegak terpisah) + router `drawScene` |
+| `src/scene_diffraction.js` | Kanvas Modul 04 (celah tunggal, kisi, spektrometer) |
+| `src/scene_interference.js` | Kanvas Modul 05 (Young, lapisan tipis, cincin Newton) |
 | `src/engine.js` | Loop animasi, HUD "Hasil Pengukuran", analisis otomatis, catat data (`S.pts`) |
 | `src/panels.js` | Panel kanan: grafik, solver, AI percobaan (`labChat`, + cadangan lokal `aiReply`), tabel data/riwayat, export CSV |
 | `src/ai.js` | Komponen chat AI bersama (`mountChat`): streaming, pilih model, gambar, tombol hentikan, Markdown + rumus KaTeX (dibersihkan DOMPurify) |

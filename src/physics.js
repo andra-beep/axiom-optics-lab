@@ -68,6 +68,68 @@ export function lensCalc(p,concave){
  return{f,fAbs,inf:false,sPrime:sp,M,hp,
   real:sp>0,tegak:hp>0,size}}
 
+/* Lup (kaca pembesar), satuan cm. Mata normal menempel di belakang lensa, titik dekat Sn, titik jauh ∞.
+   Perbesaran anguler M = θ′/θ₀, θ₀ = h/Sn (benda di titik dekat tanpa lup), θ′ = h/s (mata di lensa)
+   → M = Sn/s untuk s ≤ f; khusus akomodasi maksimum (s′ = −Sn): M = Sn/f + 1; tanpa akomodasi (s = f): M = Sn/f. */
+export function lupS(p){
+ const f=+(p.f??5),Sn=+(p.Sn??25);
+ return p.ako==='maks'?Sn*f/(Sn+f):p.ako==='tanpa'?f:+(p.s??4.2)}
+export function lupCalc(p){
+ const f=+(p.f??5),Sn=+(p.Sn??25),s=lupS(p);
+ const c=lensCalc({f,s,h:+(p.h??1)},false);
+ const real=!c.inf&&c.sPrime>0;
+ const x=c.inf?Infinity:-c.sPrime; // jarak bayangan maya dari mata
+ let state='sebagian';
+ if(real)state='nyata';
+ else if(c.inf)state='tanpa';
+ else if(Math.abs(x-Sn)<=.05)state='maks';
+ else if(x<Sn)state='dekat';
+ return{...c,f,Sn,s,x,state,Ma:real?null:Sn/s,Mmaks:Sn/f+1,Mtanpa:Sn/f}}
+export const LUP_STATE={
+ tanpa:'Mata tidak berakomodasi (rileks)',
+ maks:'Mata berakomodasi maksimum',
+ sebagian:'Mata berakomodasi sebagian',
+ dekat:'Bayangan lebih dekat dari titik dekat — kabur',
+ nyata:'Benda di luar F — bayangan nyata, bukan fungsi lup'};
+
+/* Mikroskop (cm). Objektif: bayangan nyata, terbalik, diperbesar; okuler dipakai sebagai lup.
+   Mob = s′ob/sob · tanpa akomodasi: sok = fok, Mok = Sn/fok, d = s′ob + fok
+   · akomodasi maksimum: s′ok = −Sn, sok = Sn·fok/(Sn+fok), Mok = Sn/fok + 1, d = s′ob + sok · M = Mob × Mok */
+export function microCalc(p){
+ const fob=+(p.fob??1),fok=+(p.fok??5),sob=+(p.sob??1.2),Sn=+(p.Sn??25),h=+(p.h??.2),maks=p.ako==='maks';
+ if(sob<=fob+1e-9)return{ok:false,fob,fok,sob,Sn,h,maks};
+ const spob=sob*fob/(sob-fob),Mob=spob/sob;
+ const sok=maks?Sn*fok/(Sn+fok):fok,Mok=maks?Sn/fok+1:Sn/fok;
+ const h1=-Mob*h; // bayangan objektif terbalik
+ return{ok:true,fob,fok,sob,Sn,h,maks,spob,Mob,sok,Mok,d:spob+sok,M:Mob*Mok,h1,
+  h2:maks?h1*Sn/sok:null}} // bayangan akhir di titik dekat, searah bayangan objektif
+
+/* Teropong (cm), benda di tak hingga dengan sudut pandang α. Objektif membentuk bayangan di fokusnya.
+   Perbesaran anguler M = fob/sok (|sok| = jarak bayangan objektif ke okuler):
+   tanpa akomodasi sok = fok → M = fob/fok · akomodasi maks. (bayangan akhir di Sn):
+   okuler cembung sok = Sn·fok/(Sn+fok), okuler cekung (panggung) |sok| = Sn·fok/(Sn−fok).
+   Panjang: bintang d = fob + sok · bumi d = fob + 4fp + sok · panggung d = fob − |sok|. */
+export const TELE_JENIS={bintang:'Teropong bintang',bumi:'Teropong bumi',panggung:'Teropong panggung (Galileo)'};
+export function teleCalc(p){
+ const fob=+(p.fob??50),fok=+(p.fok??5),fp=+(p.fp??2),Sn=+(p.Sn??25),al=+(p.alpha??1);
+ const jenis=TELE_JENIS[p.jenis]?p.jenis:'bintang',maks=p.ako==='maks',gal=jenis==='panggung';
+ const sok=maks?(gal?Sn*fok/(Sn-fok):Sn*fok/(Sn+fok)):fok;
+ const ok=!gal||(fok<Sn&&sok<fob);
+ const d=gal?fob-sok:fob+(jenis==='bumi'?4*fp:0)+sok,M=fob/sok;
+ return{ok,fob,fok,fp,Sn,al,jenis,maks,gal,sok,d,M,tegak:jenis!=='bintang',
+  beta:Math.atan(M*Math.tan(al*DEG))/DEG}}
+
+/* Kamera obscura (lubang jarum). h, s, s′ dalam cm; D dalam mm; cahaya λ = 550 nm.
+   Bayangan nyata terbalik: M = s′/s, h′ = −h·M.
+   Diameter bercak buram di layar ≈ buram geometri D·(s+s′)/s + buram difraksi 2,44·λ·s′/D;
+   minimum di D_opt = √(2,44·λ·s′·s/(s+s′)). (Penjumlahan dua buram = pendekatan.) */
+export function obscuraCalc(p){
+ const h=+(p.h??15),s=+(p.s??60),sp=+(p.sp??15),D=+(p.D??1),lam=550e-6; // lam dalam mm
+ const M=sp/s,hp=-h*M,Bg=D*(s+sp)/s,Bd=2.44*lam*sp*10/D,B=Bg+Bd;
+ const Dopt=Math.sqrt(2.44*lam*sp*10*s/(s+sp)),rel=B/(Math.abs(hp)*10);
+ return{h,s,sp,D,M,hp,Bg,Bd,B,Dopt,rel,ket:rel<.03?'tajam':rel<.1?'agak buram':'buram'}}
+export const OBS_KET={tajam:'Tajam','agak buram':'Agak buram',buram:'Buram'};
+
 /* konversi panjang gelombang (380-750 nm) menjadi warna hex RGB */
 export function wavelengthToHex(nm){
  const w=clamp(+(nm||532),380,750);

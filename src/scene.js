@@ -4,7 +4,7 @@
 import {$,fmt,clamp,DEG} from './core.js';
 import {S,P,l1,l2} from './state.js';
 import {t as tx} from './i18n.js'; // t = waktu animasi di fungsi gambar
-import {kaleidoN,curvedCalc,mediumName,snellCalc,prismCalc,lensCalc} from './physics.js';
+import {kaleidoN,curvedCalc,mediumName,snellCalc,prismCalc,lensCalc,lupCalc,microCalc,teleCalc,TELE_JENIS,obscuraCalc,OBS_KET} from './physics.js';
 import {curFrame} from './engine.js';
 import {drawDiffractionScene} from './scene_diffraction.js';
 import {drawInterferenceScene} from './scene_interference.js';
@@ -28,7 +28,7 @@ function arrow(x1,y1,x2,y2,col,w,dash){
  vc.beginPath();vc.moveTo(x2,y2);
  vc.lineTo(x2-9*Math.cos(a-.42),y2-9*Math.sin(a-.42));
  vc.lineTo(x2-9*Math.cos(a+.42),y2-9*Math.sin(a+.42));vc.closePath();vc.fill()}
-function drawScaleBar(x,y,scalePxPerM){
+function drawScaleBar(x,y,scalePxPerM,unit='m'){
  const cands=[.1,.2,.5,1,2,5,10,20];
  let m=cands[cands.length-1];
  for(const c of cands){if(c*scalePxPerM>=70){m=c;break}}
@@ -37,7 +37,7 @@ function drawScaleBar(x,y,scalePxPerM){
  vc.beginPath();vc.moveTo(x,y);vc.lineTo(x+len,y);vc.stroke();
  vc.beginPath();vc.moveTo(x,y-5);vc.lineTo(x,y+5);vc.moveTo(x+len,y-5);vc.lineTo(x+len,y+5);vc.stroke();
  vc.fillStyle='rgba(237,242,252,.6)';vc.font='9px JetBrains Mono';vc.textAlign='center';
- vc.fillText(fmt(m,m<1?1:0)+' m',x+len/2,y-9)}
+ vc.fillText(fmt(m,m<1?1:0)+' '+unit,x+len/2,y-9)}
 function drawBackdrop(W,H,t,c1,c2){
  const bg=vc.createLinearGradient(0,0,0,H);
  bg.addColorStop(0,'#0A0E20');bg.addColorStop(.6,'#0D1226');bg.addColorStop(1,'#111A38');
@@ -67,6 +67,10 @@ export function drawScene(now){
  else if(e==='SNELLIUS')drawSnellius(W,H,t,c1,c2,p);
  else if(e==='PRISMA')drawPrism(W,H,t,c1,c2,p);
  else if(e==='LENSA_CEMBUNG'||e==='LENSA_CEKUNG')drawLens(W,H,t,c1,c2,p);
+ else if(e==='MIKROSKOP')drawMicroscope(W,H,t,c1,c2,p);
+ else if(e==='TEROPONG')drawTelescope(W,H,t,c1,c2,p);
+ else if(e==='OBSCURA')drawObscura(W,H,t,c1,c2,p);
+ else if(e==='LUP'){const c=lupCalc(p);drawLens(W,H,t,c1,c2,{...p,s:c.s},c)}
  else if(drawDiffractionScene(vc,W,H,now)){}
  else if(drawInterferenceScene(vc,W,H,now)){}
  else drawCurved(W,H,t,c1,c2,p,f);
@@ -786,31 +790,31 @@ function drawPrism(W,H,t,c1,c2,p){
 /* ============================================================
    MODUL 02 — E3 & E4: LENSA CEMBUNG & LENSA CEKUNG (PRESISI PhET)
    ============================================================ */
-function drawLens(W,H,t,c1,c2,p){
- const concave=S.exp==='LENSA_CEKUNG';
+function drawLens(W,H,t,c1,c2,p,lup){ // lup (opsional) = hasil lupCalc: satuan cm, mata & titik dekat PP
+ const concave=S.exp==='LENSA_CEKUNG',unit=lup?'cm':'m';
  const cc=lensCalc(p,concave);
  const mode=p.rays||'marginal';
  const ORANGE='#FF7A1A';
  const cy=Math.round(H*.5);
- const xL=150,xR=W-140;
- const cxS=Math.round((xL+xR)/2);
+ const narrow=lup&&W<600,xL=narrow?30:150,xR=narrow?W-30:W-140; // HP: lup butuh lebar penuh
+ const cxS=Math.round(lup?xL+(xR-xL)*.7:(xL+xR)/2); // lup: benda, bayangan & PP semua di kiri
  const sImg=cc.inf?0:cc.sPrime,hImg=cc.inf?0:cc.hp;
 
  /* Iterasi skala agar benda, F1, F2, 2F1, 2F2, dan bayangan muat di layar */
  let scale=36,Vx=cxS,bx=0,Fpx=0,xb=0,halfH=140;
  for(let it=0;it<90;it++){
-  Fpx=Math.max(55,p.f*scale);
+  Fpx=lup?p.f*scale:Math.max(55,p.f*scale);
   Vx=cxS;
   bx=Vx-p.s*scale;
   xb=cc.inf?Vx:Vx+sImg*scale;
   halfH=Math.min(Math.max(115,Fpx*.85),260,cy-75,H-115-cy);
   const up=Math.max(p.h,hImg>0?hImg:0)*scale,dn=(hImg<0?-hImg:0)*scale;
   if(up<=cy-75&&dn<=H-115-cy&&bx>=xL&&(Vx-2*Fpx)>=xL-10&&
-   (Vx+2*Fpx)<=xR+10&&(cc.inf||(xb>=xL-10&&xb<=xR+10)))break;
+   (Vx+2*Fpx)<=xR+10&&(cc.inf||(xb>=xL-10&&xb<=xR+10))&&(!lup||Vx-lup.Sn*scale>=xL-10))break;
   scale*=.94;
  }
  scale=Math.max(scale,6);
- Fpx=Math.max(55,p.f*scale);
+ Fpx=lup?p.f*scale:Math.max(55,p.f*scale);
  Vx=cxS;
  bx=Vx-p.s*scale;
  xb=cc.inf?Vx:Vx+sImg*scale;
@@ -831,7 +835,7 @@ function drawLens(W,H,t,c1,c2,p){
  vc.beginPath();vc.moveTo(Vx,18);vc.lineTo(Vx,H-26);vc.stroke();
 
  /* Zona I-III untuk lensa cembung */
- if(S.o.zone!==false&&!concave){
+ if(S.o.zone!==false&&!concave&&!lup){
   const axL=Math.max(85,Math.min(bx,F2L)-45);
   const zc=x=>clamp(x,axL+24,Vx-24);
   vc.fillStyle=c1;vc.font='600 13px Outfit';vc.textAlign='center';vc.textBaseline='middle';
@@ -854,6 +858,11 @@ function drawLens(W,H,t,c1,c2,p){
    vc.beginPath();vc.moveTo(fx,cy-5);vc.lineTo(fx,cy+5);vc.stroke();
    vc.font='9px JetBrains Mono';vc.textAlign='center';
    vc.fillText(lbl,fx,cy-11)});
+  if(lup){const xPP=Vx-lup.Sn*scale,on=lup.state==='maks';
+   vc.strokeStyle=on?'#41E8A5':'rgba(237,242,252,.6)';vc.fillStyle=vc.strokeStyle;vc.lineWidth=1.5;vc.setLineDash([4,4]);
+   vc.beginPath();vc.moveTo(xPP,cy-34);vc.lineTo(xPP,cy+34);vc.stroke();vc.setLineDash([]);
+   vc.font='10px JetBrains Mono';vc.textAlign='center';
+   vc.fillText('PP',xPP,cy+48);vc.fillText('Sn = '+fmt(lup.Sn,0)+' cm',xPP,cy+61)}
   vc.restore();
  }
 
@@ -911,6 +920,23 @@ function drawLens(W,H,t,c1,c2,p){
   vc.restore()};
 
  if(S.o.img!==false&&!cc.inf&&imgVis)drawCandle(xb,yb,cc.sPrime<0);
+ if(lup){ /* mata menempel di belakang lup */
+  const ex=Vx+38;
+  vc.save();vc.translate(ex,cy);
+  vc.strokeStyle='rgba(237,242,252,.9)';vc.lineWidth=1.8;vc.fillStyle='rgba(10,14,32,.85)';
+  vc.beginPath();vc.moveTo(-15,0);vc.quadraticCurveTo(0,-14,15,0);vc.quadraticCurveTo(0,14,-15,0);vc.fill();vc.stroke();
+  vc.fillStyle=c1;vc.beginPath();vc.arc(-5,0,5.5,0,7);vc.fill();
+  vc.fillStyle='#0A0E20';vc.beginPath();vc.arc(-6,0,2.4,0,7);vc.fill();
+  vc.restore();
+  if(S.o.labels!==false){vc.fillStyle='rgba(237,242,252,.75)';vc.font='10px JetBrains Mono';vc.textAlign='center';vc.fillText('Mata',ex,cy+30)}
+  /* sudut pandang θ′: garis dari mata lewat puncak benda (= sinar utama lewat pusat lensa) */
+  if(S.o.arcs!==false&&lup.state!=='nyata'){
+   const ox=ex-6,ux=bx-ox,uy=byTop-cy,k=3000/(Math.hypot(ux,uy)||1);
+   vc.save();vc.strokeStyle='#FFC46B';vc.globalAlpha=.75;vc.lineWidth=1.4;vc.setLineDash([2,4]);
+   vc.beginPath();vc.moveTo(ox,cy);vc.lineTo(ox+ux*k,cy+uy*k);vc.stroke();vc.setLineDash([]);
+   vc.beginPath();vc.arc(ox,cy,30,-Math.PI,Math.atan2(uy,ux));vc.stroke();
+   vc.globalAlpha=1;vc.fillStyle='#FFC46B';vc.font='11px JetBrains Mono';vc.textAlign='right';
+   vc.fillText('θ′',ox-34,cy-6);vc.restore()}}
  drawCandle(bx,byTop,false);
 
  /* Mesin sinar bias tipis lensa (merambat ke kanan +x) */
@@ -980,11 +1006,11 @@ function drawLens(W,H,t,c1,c2,p){
 
  if(mode!=='none'){
   const plain=mode==='many';
-  if(S.o.titik2!==false)raySet(C2.x,C2.y,buildHits(C2.y),ORANGE,plain,cy);
+  if(S.o.titik2!==false&&!lup)raySet(C2.x,C2.y,buildHits(C2.y),ORANGE,plain,cy);
   raySet(A.x,A.y,buildHits(A.y),c1,plain,yb)}
 
  /* Titik kedua oranye tepat di ujung bawah benda & cincin bayangannya */
- if(S.o.titik2!==false){
+ if(S.o.titik2!==false&&!lup){
   vc.save();vc.fillStyle=ORANGE;vc.shadowColor=ORANGE;vc.shadowBlur=8;
   vc.beginPath();vc.arc(C2.x,C2.y,4.5,0,7);vc.fill();vc.restore();
   if(S.o.img!==false&&!cc.inf&&imgVis){
@@ -993,7 +1019,8 @@ function drawLens(W,H,t,c1,c2,p){
 
  if(cc.inf){
   vc.fillStyle='rgba(237,242,252,.85)';vc.font='11px JetBrains Mono';vc.textAlign='center';
-  vc.fillText('s = f → sinar bias SEJAJAR → bayangan di tak hingga (s′ = ∞)',cxS,cy-halfH-14)
+  if(lup)vc.fillText('s = f → sinar sejajar masuk mata → bayangan di tak hingga, mata rileks',W/2,cy-halfH-14);
+  else vc.fillText('s = f → sinar bias SEJAJAR → bayangan di tak hingga (s′ = ∞)',cxS,cy-halfH-14)
  }else if(!imgVis){
   vc.fillStyle='rgba(255,196,107,.85)';vc.font='9px JetBrains Mono';vc.textAlign='center';
   vc.fillText('* bayangan di luar bingkai (nilai aktual pada Hasil Pengukuran)',cxS,H-34)}
@@ -1001,17 +1028,237 @@ function drawLens(W,H,t,c1,c2,p){
  vc.font='10px JetBrains Mono';vc.textAlign='center';
  if(S.o.labels!==false){
   vc.fillStyle='rgba(237,242,252,.75)';
-  vc.fillText('Object',bx,cy+18);
-  vc.fillText(concave?'Concave Lens':'Convex Lens',Vx,Math.min(cy+halfH+22,H-16));
+  vc.fillText('Object',bx,lup?byTop-14:cy+18); // lup: benda dekat F₁, label di atas agar tak bertumpuk
+  vc.fillText(lup?'Lup':concave?'Concave Lens':'Convex Lens',Vx,Math.min(cy+halfH+22,H-16));
   if(!cc.inf&&imgVis){
    const real=cc.sPrime>0;
    vc.fillStyle=real?'#41E8A5':'#9D7BFF';
    const ly=real?Math.min(yb+16,H-10):cy+18;
    vc.fillText(real?'Real Image':'Virtual Image',xb,ly);
-   vc.fillText("s'="+fmt(Math.abs(cc.sPrime),2)+'m · '+tx(real?'nyata':'maya')+' '+
+   vc.fillText("s'="+fmt(Math.abs(cc.sPrime),2)+unit+' · '+tx(real?'nyata':'maya')+' '+
     tx(cc.tegak?'tegak':'terbalik')+' '+cc.size,xb,ly+14)}}
 
- drawScaleBar(186,H-30,scale)}
+ drawScaleBar(186,H-30,scale,unit)}
+
+/* ============================================================
+   MODUL 03 — MIKROSKOP: objektif → bayangan nyata I₁ → okuler (lup) → mata
+   Koordinat fisika dalam cm, objektif di x = 0; sinar ditelusuri dengan model lensa tipis.
+   ============================================================ */
+/* alat gambar bersama mikroskop & teropong: label, lensa (cembung/cekung), mata */
+function opticKit(W,cy,c1){
+ const lbl=(s,x,y,col,al)=>{vc.fillStyle=col||'rgba(237,242,252,.75)';vc.font='10px JetBrains Mono';vc.textAlign=al||'center';vc.fillText(tx(s),x,y,W-24)};
+ const lens=(x,half,name,cekung)=>{
+  vc.save();vc.fillStyle='rgba(62,214,255,.14)';vc.strokeStyle='rgba(200,225,255,.85)';vc.lineWidth=2.2;
+  vc.shadowColor='rgba(157,123,255,.45)';vc.shadowBlur=12;const b=Math.min(14,half*.22);
+  vc.beginPath();
+  if(cekung){vc.moveTo(x-b,cy-half);vc.lineTo(x+b,cy-half);vc.quadraticCurveTo(x+2,cy,x+b,cy+half);vc.lineTo(x-b,cy+half);vc.quadraticCurveTo(x-2,cy,x-b,cy-half)}
+  else{vc.moveTo(x,cy-half);vc.quadraticCurveTo(x+b,cy,x,cy+half);vc.quadraticCurveTo(x-b,cy,x,cy-half)}
+  vc.closePath();vc.fill();vc.stroke();vc.restore();
+  if(S.o.labels!==false)lbl(name,x,cy+half+16)};
+ const eye=ex=>{
+  vc.save();vc.translate(ex,cy);vc.strokeStyle='rgba(237,242,252,.9)';vc.lineWidth=1.8;vc.fillStyle='rgba(10,14,32,.85)';
+  vc.beginPath();vc.moveTo(-15,0);vc.quadraticCurveTo(0,-14,15,0);vc.quadraticCurveTo(0,14,-15,0);vc.fill();vc.stroke();
+  vc.fillStyle=c1;vc.beginPath();vc.arc(-5,0,5.5,0,7);vc.fill();vc.fillStyle='#0A0E20';vc.beginPath();vc.arc(-6,0,2.4,0,7);vc.fill();
+  vc.restore();
+  if(S.o.labels!==false)lbl('Mata',ex,cy+30)};
+ return{lbl,lens,eye}}
+
+function drawMicroscope(W,H,t,c1,c2,p){
+ const c=microCalc(p),cy=Math.round(H*.46),narrow=W<600;
+ const xL=narrow?24:150,xR=narrow?W-24:W-140,VIO='#9D7BFF',ORG='#FFB547';
+ const {lbl,lens,eye}=opticKit(W,cy,c1);
+ /* rentang yang harus muat: benda, fokus, bayangan, okuler + mata, titik dekat */
+ const xsCm=c.ok?[-c.sob,-c.fob,c.spob,c.d,c.d+c.fok,...(c.maks?[c.d-c.Sn]:[])]:[-c.sob,-c.fob,c.fob];
+ const lo=Math.min(...xsCm),hi=Math.max(...xsCm)+(c.ok?1.5:0);
+ /* tiga sinar dari puncak benda (tinggi di objektif): sejajar sumbu, lewat pusat, lewat Fob depan */
+ const hits=c.ok?[c.h,0,c.h1]:[];
+ const y2=hits.map(y1=>y1+(c.h1-y1)*c.d/c.spob); // tinggi sinar di bidang okuler
+ const vmax=Math.max(c.ok?c.h:c.h*2.5,c.ok?Math.abs(c.h1):0,c.ok&&c.maks?Math.abs(c.h2):0,...y2.map(Math.abs));
+ /* skala tegak terpisah (seperti diagram buku) agar benda kecil tetap terlihat; titik potong sinar tetap tepat */
+ const sc=(xR-xL)/(hi-lo),scY=Math.min(Math.min(cy-70,H-cy-150)/vmax,sc*4); // dibatasi ≤ 4× skala mendatar (layar HP tegak)
+ const off=xL;
+ const X=v=>off+(v-lo)*sc,Y=v=>cy-v*scY;
+ /* sumbu utama */
+ vc.setLineDash([6,6]);vc.strokeStyle='rgba(140,160,220,.5)';vc.lineWidth=1.5;
+ vc.beginPath();vc.moveTo(20,cy);vc.lineTo(W-20,cy);vc.stroke();vc.setLineDash([]);
+ const fDot=(xcm,name)=>{const x=X(xcm);vc.fillStyle='#F7D046';vc.beginPath();vc.arc(x,cy,3.6,0,7);vc.fill();
+  if(S.o.fclabel!==false)lbl(name,x,cy-9,'#F7D046')};
+ const ob=X(0);
+ /* benda: panah tegak */
+ arrow(X(-c.sob),cy,X(-c.sob),Y(c.h),'rgba(237,242,252,.95)',2.6);
+ if(S.o.labels!==false)lbl('Benda',X(-c.sob),Y(c.h)-10);
+ if(!c.ok){
+  lens(ob,Math.max(34,c.h*scY+14),'Objektif');fDot(-c.fob,'Fob');fDot(c.fob,'Fob');
+  lbl('sob ≤ fob → objektif tidak membentuk bayangan nyata; letakkan benda sedikit di luar Fob',W/2,cy-110,'rgba(255,196,107,.9)');
+  return}
+ const ok=X(c.d),A={x:-c.sob,y:c.h};
+ const halfOb=Math.max(Math.abs(c.h),Math.abs(c.h1))*scY+14,halfOk=Math.max(...y2.map(Math.abs))*scY+14;
+ fDot(-c.fob,'Fob');fDot(c.fob,'Fob');fDot(c.d-c.fok,'Fok');fDot(c.d+c.fok,'Fok');
+ lens(ob,Math.max(halfOb,34),'Objektif');lens(ok,Math.max(halfOk,40),'Okuler');
+ /* panjang tabung d */
+ const dy=cy+Math.max(halfOk,halfOb,40)+34;
+ vc.strokeStyle='rgba(237,242,252,.45)';vc.lineWidth=1;vc.beginPath();
+ vc.moveTo(ob,dy-5);vc.lineTo(ob,dy+5);vc.moveTo(ok,dy-5);vc.lineTo(ok,dy+5);vc.moveTo(ob,dy);vc.lineTo(ok,dy);vc.stroke();
+ lbl('d = '+fmt(c.d,2)+' cm',(ob+ok)/2,dy-6,'rgba(237,242,252,.75)');
+ /* bayangan */
+ if(S.o.img!==false){
+  arrow(X(c.spob),cy,X(c.spob),Y(c.h1),ORG,2.4);
+  if(S.o.labels!==false)lbl(tx('Bayangan objektif')+' (I₁)',X(c.spob),Y(c.h1)+14,ORG);
+  if(c.maks){arrow(X(c.d-c.Sn),cy,X(c.d-c.Sn),Y(c.h2),VIO,2.2,[5,4]);
+   if(S.o.labels!==false)lbl(tx('Bayangan akhir (maya)')+' (I₂)',X(c.d-c.Sn),Y(c.h2)+14,VIO)}}
+ /* titik dekat PP diukur dari mata di okuler */
+ if(c.maks&&S.o.fclabel!==false){const xp=X(c.d-c.Sn);
+  vc.strokeStyle='#41E8A5';vc.setLineDash([4,4]);vc.beginPath();vc.moveTo(xp,cy-30);vc.lineTo(xp,cy+30);vc.stroke();vc.setLineDash([]);
+  lbl('PP · Sn = '+fmt(c.Sn,0)+' cm',xp,cy-36,'#41E8A5')}
+ /* penelusuran sinar */
+ vc.save();vc.lineWidth=2;vc.strokeStyle=c1;vc.shadowColor=c1;vc.shadowBlur=7;
+ hits.forEach((y1,i)=>{
+  const yo=y2[i];
+  vc.beginPath();vc.moveTo(X(A.x),Y(A.y));vc.lineTo(ob,Y(y1));vc.lineTo(ok,Y(yo));
+  // setelah okuler: maya → menyebar seolah dari I₂; tanpa akomodasi → sejajar garis I₁–pusat okuler
+  const ux=c.maks?c.Sn:c.fok,uy=c.maks?yo-c.h2:-c.h1;
+  const k=(W-ok+40)/(ux*sc);vc.lineTo(ok+ux*sc*k,Y(yo+uy*k));vc.stroke();
+  if(c.maks&&S.o.dash!==false){vc.save();vc.shadowBlur=0;vc.globalAlpha=.55;vc.setLineDash([5,5]);vc.lineWidth=1.4;
+   vc.beginPath();vc.moveTo(ok,Y(yo));vc.lineTo(X(c.d-c.Sn),Y(c.h2));vc.stroke();vc.restore()}});
+ vc.restore();
+ /* mata di belakang okuler */
+ eye(ok+34);
+ if(!c.maks)lbl(tx('Sinar keluar okuler sejajar → bayangan akhir di tak hingga, mata rileks'),W/2,Math.max(24,cy-Math.max(halfOk,halfOb,40)-40),'rgba(237,242,252,.8)');
+ drawScaleBar(narrow?30:186,H-30,sc,'cm')}
+
+/* ============================================================
+   MODUL 03 — TEROPONG: berkas sejajar dari benda jauh → objektif → (pembalik) → okuler → mata
+   Sinar ditelusuri dengan lensa tipis: kemiringan' = kemiringan − y/f (satuan cm, skala tegak diperbesar).
+   ============================================================ */
+function drawTelescope(W,H,t,c1,c2,p){
+ const c=teleCalc(p),cy=Math.round(H*.46),narrow=W<600,ORG='#FFB547',VIO='#9D7BFF';
+ const xL=narrow?24:150,xR=narrow?W-56:W-140; // HP: sisakan tempat untuk mata
+ const {lbl,lens,eye}=opticKit(W,cy,c1);
+ const ta=Math.tan(c.al*DEG),yI=-c.fob*ta; // bayangan objektif di fokusnya (terbalik)
+ if(!c.ok){lbl('Okuler cekung terlalu jauh dari objektif (sok ≥ fob) — teropong panggung tidak dapat dibentuk',W/2,cy,'rgba(255,196,107,.9)');return}
+ const xOk=c.gal?c.fob-c.sok:c.d,xP=c.fob+2*c.fp;
+ const L=[{x:0,f:c.fob,n:'Objektif'}];
+ if(c.jenis==='bumi')L.push({x:xP,f:c.fp,n:'Lensa pembalik'});
+ L.push({x:xOk,f:c.gal?-c.fok:c.fok,n:'Okuler',cek:c.gal});
+ const pre=Math.max(6,c.d*.22),xI2=xOk-c.Sn;
+ const lo=Math.min(-pre,c.maks?xI2:0),hi=Math.max(xOk+c.fok,c.fob)+Math.max(3,c.d*.08);
+ const sc=(xR-xL)/(hi-lo),X=v=>xL+(v-lo)*sc,xEnd=(W+40-xL)/sc+lo;
+ /* tiga sinar sejajar (tepi atas, pusat, tepi bawah objektif) */
+ const A=Math.max(.6,1.6*Math.abs(yI));
+ const rays=[A,0,-A].map(y0=>{let y=y0,m=-ta;const pts=[[-pre,y0+ta*pre],[0,y0]];
+  for(let i=0;i<L.length;i++){if(i){y+=m*(L[i].x-L[i-1].x);pts.push([L[i].x,y])}m-=y/L[i].f}
+  pts.push([xEnd,y+m*(xEnd-xOk)]);return{pts,y,m}});
+ const yAt=(r,x)=>r.y+r.m*(x-xOk),yI2=c.maks?yAt(rays[1],xI2):null;
+ const vmax=Math.max(...rays.flatMap(r=>r.pts.filter(q=>q[0]<=hi).map(q=>Math.abs(q[1]))),Math.abs(yI),c.maks?Math.abs(yI2):0);
+ const scY=Math.min(Math.min(cy-80,H-cy-150)/vmax,sc*(narrow?12:6)),Y=v=>cy-v*scY; // dibatasi agar sinar keluar tidak terlalu curam; HP tegak boleh lebih
+ /* sumbu utama */
+ vc.setLineDash([6,6]);vc.strokeStyle='rgba(140,160,220,.5)';vc.lineWidth=1.5;
+ vc.beginPath();vc.moveTo(20,cy);vc.lineTo(W-20,cy);vc.stroke();vc.setLineDash([]);
+ /* titik fokus; yang berimpit diberi satu label */
+ const dots=[[c.fob,'Fob'],[xOk-c.fok,'Fok'],[xOk+c.fok,'Fok']];
+ if(c.jenis==='bumi')dots.push([xP-c.fp,'Fp'],[xP+c.fp,'Fp']);
+ const seen=[];dots.forEach(([v,n])=>{const x=X(v),hit=seen.find(q=>Math.abs(q.x-x)<2);
+  vc.fillStyle='#F7D046';vc.beginPath();vc.arc(x,cy,3.6,0,7);vc.fill();
+  if(hit)hit.n+=' = '+n;else seen.push({x,n})});
+ if(S.o.fclabel!==false)seen.sort((a,b)=>a.x-b.x).forEach((q,i,arr)=>{q.dn=i>0&&!arr[i-1].dn&&q.x-arr[i-1].x<28; // label berdekatan → di bawah sumbu
+  lbl(q.n,q.x,q.dn?cy+16:cy-9,'#F7D046')});
+ /* lensa */
+ const half=xl=>Math.max(30,Math.max(...rays.map(r=>Math.abs((r.pts.find(q=>q[0]===xl)||[0,0])[1])))*scY+14);
+ L.forEach(l=>lens(X(l.x),half(l.x),l.n,l.cek));
+ /* panjang teropong d */
+ const dy=cy+Math.max(...L.map(l=>half(l.x)),40)+34,x0=X(0),x1=X(xOk);
+ vc.strokeStyle='rgba(237,242,252,.45)';vc.lineWidth=1;vc.beginPath();
+ vc.moveTo(x0,dy-5);vc.lineTo(x0,dy+5);vc.moveTo(x1,dy-5);vc.lineTo(x1,dy+5);vc.moveTo(x0,dy);vc.lineTo(x1,dy);vc.stroke();
+ lbl('d = '+fmt(c.d,2)+' cm',(x0+x1)/2,dy-6,'rgba(237,242,252,.75)');
+ /* bayangan */
+ if(S.o.img!==false){
+  arrow(X(c.fob),cy,X(c.fob),Y(yI),ORG,2.4,c.gal?[5,4]:undefined);
+  if(S.o.labels!==false)lbl(tx(c.gal?'Bayangan objektif (tidak terbentuk)':'Bayangan objektif')+' (I₁)',X(c.fob)+(c.gal?6:-6),Y(yI)+14,ORG,c.gal?'left':'right');
+  if(c.jenis==='bumi'){arrow(X(c.fob+4*c.fp),cy,X(c.fob+4*c.fp),Y(-yI),ORG,2.4);
+   if(S.o.labels!==false)lbl(tx('Bayangan pembalik (tegak)')+' (I′)',X(c.fob+4*c.fp),Y(-yI)-10,ORG)}
+  if(c.maks){arrow(X(xI2),cy,X(xI2),Y(yI2),VIO,2.2,[5,4]);
+   if(S.o.labels!==false)lbl(tx('Bayangan akhir (maya)')+' (I₂)',X(xI2),Y(yI2)+(yI2<0?14:-10),VIO)}}
+ /* titik dekat */
+ if(c.maks&&S.o.fclabel!==false){const xp=X(xI2);
+  vc.strokeStyle='#41E8A5';vc.setLineDash([4,4]);vc.beginPath();vc.moveTo(xp,cy-30);vc.lineTo(xp,cy+30);vc.stroke();vc.setLineDash([]);
+  lbl('PP · Sn = '+fmt(c.Sn,0)+' cm',xp,cy-36,'#41E8A5')}
+ /* sinar */
+ vc.save();vc.lineWidth=2;vc.strokeStyle=c1;vc.shadowColor=c1;vc.shadowBlur=7;
+ rays.forEach(r=>{vc.beginPath();r.pts.forEach(([x,y],i)=>i?vc.lineTo(X(x),Y(y)):vc.moveTo(X(x),Y(y)));vc.stroke();
+  if(c.maks&&S.o.dash!==false){vc.save();vc.shadowBlur=0;vc.globalAlpha=.5;vc.setLineDash([5,5]);vc.lineWidth=1.4;
+   vc.beginPath();vc.moveTo(X(xOk),Y(r.y));vc.lineTo(X(xI2),Y(yI2));vc.stroke();vc.restore()}
+  if(c.gal&&S.o.dash!==false){vc.save();vc.shadowBlur=0;vc.globalAlpha=.4;vc.setLineDash([4,5]);vc.lineWidth=1.2;
+   vc.beginPath();vc.moveTo(X(xOk),Y(r.pts[2][1]));vc.lineTo(X(c.fob),Y(yI));vc.stroke();vc.restore()}});
+ vc.restore();
+ eye(X(xOk)+34);
+ const top=Math.max(24,cy-Math.max(...L.map(l=>half(l.x)),40)-40);
+ lbl(tx('Benda sangat jauh · sudut pandang α = {a}° · {j} · bayangan {o}',{a:fmt(c.al,1),j:tx(TELE_JENIS[c.jenis]),o:tx(c.tegak?'tegak':'terbalik')}),W/2,top,'rgba(237,242,252,.8)');
+ if(!c.maks)lbl('Sinar keluar okuler sejajar → bayangan akhir di tak hingga, mata rileks',W/2,top+16,'rgba(237,242,252,.6)');
+ lbl('Skala tegak diperbesar agar sudut kecil terlihat',narrow?W/2:xL,H-52,'rgba(237,242,252,.45)',narrow?'center':'left');
+ drawScaleBar(narrow?30:186,H-30,sc,'cm')}
+
+/* ============================================================
+   MODUL 03 — KAMERA OBSCURA: lilin → lubang jarum → layar (bayangan nyata terbalik)
+   Skala sama mendatar & tegak (geometri asli); lubang jarum digambar minimal 2 px.
+   ============================================================ */
+function drawObscura(W,H,t,c1,c2,p){
+ const c=obscuraCalc(p),cy=Math.round(H*.5),narrow=W<600,ORG='#FFB547';
+ const {lbl}=opticKit(W,cy,c1);
+ const xL=narrow?30:150,xR=narrow?W-30:W-150;
+ const sc=Math.min((xR-xL)/(c.s+c.sp),(narrow?H*.3:H*.5)/c.h);
+ const off=xL+((xR-xL)-(c.s+c.sp)*sc)/2,X=v=>off+(v+c.s)*sc,Y=v=>cy-v*sc;
+ /* lilin: badan krem + nyala; flip = terbalik (bayangan) */
+ const candle=(x,yb,hgt,wd,flip,al)=>{const d=flip?1:-1,body=hgt*.72;vc.save();vc.globalAlpha=al??1;
+  vc.fillStyle='#F3EAD3';vc.fillRect(x-wd/2,flip?yb:yb-body,wd,body);
+  const fy=yb+d*(body+(hgt-body)/2);vc.fillStyle=ORG;vc.shadowColor=ORG;vc.shadowBlur=14;
+  vc.beginPath();vc.ellipse(x,fy,wd*.42,(hgt-body)/2,0,0,7);vc.fill();
+  vc.fillStyle='#FFF3B0';vc.beginPath();vc.ellipse(x,fy+d*-(hgt-body)*.08,wd*.18,(hgt-body)/4,0,0,7);vc.fill();vc.restore()};
+ /* sumbu */
+ vc.setLineDash([6,6]);vc.strokeStyle='rgba(140,160,220,.35)';vc.lineWidth=1;
+ vc.beginPath();vc.moveTo(20,cy);vc.lineTo(W-20,cy);vc.stroke();vc.setLineDash([]);
+ /* benda */
+ const xo=X(-c.s),hp=Math.abs(c.hp);
+ candle(xo,Y(-c.h/2),c.h*sc,Math.max(8,c.h*.2*sc),false);
+ if(S.o.labels!==false)lbl(tx('Benda')+' h = '+fmt(c.h,0)+' cm',narrow?xo-6:xo,Y(-c.h/2)+16,undefined,narrow?'left':'center');
+ /* kotak gelap */
+ const x0=X(0),x1=X(c.sp),bh=Math.max(hp*sc*1.6,70),ph=Math.max(c.D/20*sc,2);
+ vc.fillStyle='rgba(6,8,20,.92)';vc.fillRect(x0,cy-bh/2,x1-x0,bh);
+ vc.strokeStyle='rgba(200,215,240,.8)';vc.lineWidth=3;vc.beginPath();
+ vc.moveTo(x0,cy-bh/2);vc.lineTo(x0,cy-ph);vc.moveTo(x0,cy+ph);vc.lineTo(x0,cy+bh/2); // dinding depan + lubang
+ vc.moveTo(x0,cy-bh/2);vc.lineTo(x1,cy-bh/2);vc.moveTo(x0,cy+bh/2);vc.lineTo(x1,cy+bh/2);vc.stroke();
+ vc.strokeStyle='rgba(237,242,252,.9)';vc.lineWidth=3.5;vc.beginPath();vc.moveTo(x1,cy-bh/2);vc.lineTo(x1,cy+bh/2);vc.stroke(); // layar
+ /* sinar dari ujung nyala & dasar lilin, lewat tepi lubang */
+ if(S.o.rays!==false){
+  [[c.h/2,ORG],[-c.h/2,'rgba(237,242,252,.8)']].forEach(([y,col])=>{
+   const ya=Y(y),k=(x1-xo)/(x0-xo),yb1=ya+(cy-ph-ya)*k,yb2=ya+(cy+ph-ya)*k;
+   vc.save();vc.globalAlpha=.16;vc.fillStyle=col;vc.beginPath();vc.moveTo(xo,ya);vc.lineTo(x1,yb1);vc.lineTo(x1,yb2);vc.closePath();vc.fill();
+   vc.globalAlpha=.9;vc.strokeStyle=col;vc.lineWidth=1.4;vc.shadowColor=col;vc.shadowBlur=6;
+   vc.beginPath();vc.moveTo(xo,ya);vc.lineTo(x1,ya+(cy-ya)*k);vc.stroke();vc.restore()})}
+ /* bayangan di layar (terbalik) */
+ vc.save();vc.strokeStyle=ORG;vc.lineWidth=4;vc.shadowColor=ORG;vc.shadowBlur=10;
+ vc.beginPath();vc.moveTo(x1-3,Y(c.h/2*c.M));vc.lineTo(x1-3,Y(-c.h/2*c.M));vc.stroke();vc.restore();
+ if(S.o.labels!==false){
+  lbl(tx('Lubang jarum')+' D = '+fmt(c.D,1)+' mm',x0,cy-bh/2-10);
+  lbl(tx('Layar')+' · h′ = '+fmt(hp,2)+' cm',narrow?x1+4:x1,cy+bh/2+16,undefined,narrow?'right':'center');
+  const dy=cy+bh/2+36;vc.strokeStyle='rgba(237,242,252,.4)';vc.lineWidth=1;vc.beginPath();
+  vc.moveTo(xo,dy);vc.lineTo(x0,dy);vc.moveTo(x0,dy);vc.lineTo(x1,dy);vc.moveTo(xo,dy-4);vc.lineTo(xo,dy+4);
+  vc.moveTo(x0,dy-4);vc.lineTo(x0,dy+4);vc.moveTo(x1,dy-4);vc.lineTo(x1,dy+4);vc.stroke();
+  lbl('s = '+fmt(c.s,0)+' cm',(xo+x0)/2,dy-6);lbl('s′ = '+fmt(c.sp,0)+' cm',(x0+x1)/2,dy+14)}
+ /* tampilan layar diperbesar: buram & kecerahan sesuai D */
+ if(S.o.inset!==false){
+  const Sz=narrow?150:180,ix=narrow?(W-Sz)/2:W-150-Sz,iy=narrow?72:60; // HP: di bawah judul percobaan
+  const ws=Math.max(hp*1.5+c.B/10*2,.3),z=Sz/ws; // cm layar yang tampak → px
+  vc.save();vc.fillStyle='rgba(4,6,14,.96)';vc.strokeStyle='rgba(200,215,240,.55)';vc.lineWidth=1.2;
+  vc.fillRect(ix,iy,Sz,Sz);vc.strokeRect(ix,iy,Sz,Sz);
+  vc.beginPath();vc.rect(ix,iy,Sz,Sz);vc.clip();
+  // shortcut: ctx.filter tidak didukung Safari/iOS lama → bayangan tampil tajam di sana
+  vc.filter='blur('+(c.B/10*z/2.5).toFixed(2)+'px)';
+  candle(ix+Sz/2,iy+Sz/2-hp*z/2,hp*z,Math.max(3,hp*.2*z),true,clamp(.3+.7*(c.D/1.2)**2,.3,1)); // kecerahan ∝ D²
+  vc.restore();
+  lbl('Tampilan layar (diperbesar)',ix+Sz/2,iy+Sz+14,'rgba(237,242,252,.7)');
+  lbl(tx('buram B = {b} mm · {k}',{b:fmt(c.B,2),k:tx(OBS_KET[c.ket])}),ix+Sz/2,iy+Sz+28,c.ket==='tajam'?'#41E8A5':c.ket==='buram'?'#FF6B8A':'#FFC46B')}
+ if(!narrow)lbl('Cahaya merambat lurus → bayangan nyata dan terbalik tanpa lensa',W/2,24,'rgba(237,242,252,.8)');
+ drawScaleBar(narrow?30:186,H-30,sc,'cm')}
 
 /* ============================================================
    CONSOLE ANALISIS (Terparkir di Tumpukan Pojok Kiri Bawah)

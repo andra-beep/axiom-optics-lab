@@ -4,6 +4,7 @@
 import {$,fmt,sfx,store,toast,showOvl} from './core.js';
 import {EXPS,EXPIDS,MODULES,LASERS,DEF,LKPD} from './config.js';
 import {S} from './state.js';
+import {lupS} from './physics.js';
 import {icon} from './icons.js';
 import {t,tr} from './i18n.js';
 import {resetRun,updateHUD} from './engine.js';
@@ -68,6 +69,13 @@ export function applyLaser(){const e=LASERS.find(x=>x.id===S.laser);
  document.documentElement.style.setProperty('--acc',e.c1);
  document.documentElement.style.setProperty('--acc2',e.c2)}
 
+// Lup: pada mode akomodasi maks./tanpa akomodasi, s dihitung dari f & Sn dan slider s dikunci
+function syncLup(){
+ const p=S.p.LUP;if(S.exp!=='LUP')return;
+ if(p.ako!=='bebas')p.s=lupS(p);
+ const sl=$('ps_s');if(!sl)return;
+ sl.disabled=p.ako!=='bebas';sl.value=p.s;$('pv_s').textContent=fmt(p.s,2)}
+
 export function renderParams(){
  const ps=EXPS[S.exp].params;
  $('paramList').innerHTML=ps.map(p=>{
@@ -78,8 +86,25 @@ export function renderParams(){
   const dec=p.step<0.05?2:(p.step<1?1:0);
   $('ps_'+p.k).oninput=e=>{
    S.p[S.exp][p.k]=+e.target.value;$('pv_'+p.k).textContent=fmt(e.target.value,dec);
-   resetRun(true);updateHUD()}});
- const rayExps=['DATAR','CEKUNG','CEMBUNG','LENSA_CEMBUNG','LENSA_CEKUNG'];
+   syncLup();resetRun(true);updateHUD()}});
+ /* grup tombol pilihan alat optik: [kunci parameter, judul, opsi] */
+ const GROUPS={LUP:[['ako','Mode Pengamatan',[['bebas','Bebas (atur jarak benda s)'],['maks','Akomodasi maksimum (s′ = −Sn)'],['tanpa','Tanpa akomodasi (s = f)']]]],
+  MIKROSKOP:[['ako','Mode Pengamatan',[['tanpa','Tanpa akomodasi (sok = fok)'],['maks','Akomodasi maksimum (s′ok = −Sn)']]]],
+  TEROPONG:[['jenis','Jenis Teropong',[['bintang','Teropong bintang (2 lensa cembung)'],['bumi','Teropong bumi (+ lensa pembalik)'],['panggung','Teropong panggung (okuler cekung)']]],
+   ['ako','Mode Pengamatan',[['tanpa','Tanpa akomodasi (sok = fok)'],['maks','Akomodasi maksimum (bayangan di Sn)']]]]}[S.exp]||[];
+ GROUPS.forEach(([key,title,opts])=>{
+  const p=S.p[S.exp],d=document.createElement('div');d.className='prow';
+  d.innerHTML=`<label style="margin-bottom:4px">${title}</label>
+   <div style="display:flex;flex-direction:column;gap:6px">
+   ${opts.map(([v,l])=>`<button class="mbtn" style="width:100%;${p[key]===v?'color:var(--acc);border-color:color-mix(in srgb,var(--acc) 40%,transparent)':''}" data-a="${v}">${l}</button>`).join('')}
+   </div>`;
+  d.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+   p[key]=b.dataset.a;
+   if(S.exp==='LUP'&&p.ako==='bebas')p.s=Math.round(p.s*10)/10; // kembali ke grid step 0,1
+   renderParams();resetRun(true);updateHUD();sfx.click()});
+  $('paramList').appendChild(d)});
+ syncLup();
+ const rayExps=['DATAR','CEKUNG','CEMBUNG','LENSA_CEMBUNG','LENSA_CEKUNG','LUP'];
  if(rayExps.includes(S.exp)){
   const d=document.createElement('div');d.className='prow';
   const modes=S.exp==='DATAR'

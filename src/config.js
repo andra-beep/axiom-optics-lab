@@ -3,7 +3,7 @@
    ============================================================ */
 import {fmt} from './core.js';
 import {t,tr} from './i18n.js';
-import {kaleidoN,curvedCalc,snellCalc,prismCalc,lensCalc,singleSlitCalc,gratingCalc,spectroCalc,youngCalc,thinFilmCalc,newtonCalc} from './physics.js';
+import {kaleidoN,curvedCalc,snellCalc,prismCalc,lensCalc,singleSlitCalc,gratingCalc,spectroCalc,youngCalc,thinFilmCalc,newtonCalc,lupCalc,LUP_STATE,microCalc,teleCalc,TELE_JENIS,obscuraCalc,OBS_KET} from './physics.js';
 
 // Alamat Cloudflare Worker AXIOM AI (folder worker/). Kosong = pakai asisten lokal saja.
 export const AI_URL='https://axiom-ai.andraizazi.workers.dev';
@@ -15,10 +15,13 @@ export const MODULES=[
  {tag:'MODUL 02',name:'Pembiasan Cahaya',icon:'refract',orb:'refraction',pm:'#9D7BFF',p1:'#5b3cc4',p2:'#b18cff',live:true,
   desc:'Empat eksperimen optik pembiasan: Hukum Snellius & TIR, dispersi prisma, lensa cembung, dan lensa cekung dengan konstruksi sinar presisi.',
   chips:['4 Eksperimen','Hukum Snellius','Lensa Optik']},
- {tag:'MODUL 03',name:'Kisi Difraksi',icon:'diffract',orb:'diffraction',pm:'#41E8A5',p1:'#0f8f5e',p2:'#7de38a',live:true,
+ {tag:'MODUL 03',name:'Alat Optik',icon:'magnifier',orb:'instruments',pm:'#FFB547',p1:'#c4700f',p2:'#ffd27a',live:true,
+  desc:'Penerapan optika pada alat optik: lup, mikroskop, teropong (bintang, bumi, panggung) dengan mode akomodasi mata, dan kamera obscura (lubang jarum).',
+  chips:['4 Eksperimen','Lup · Mikroskop · Teropong · Obscura','Akomodasi Mata']},
+ {tag:'MODUL 04',name:'Kisi Difraksi',icon:'diffract',orb:'diffraction',pm:'#41E8A5',p1:'#0f8f5e',p2:'#7de38a',live:true,
   desc:'Tiga eksperimen optik fisis: difraksi celah tunggal Fraunhofer, kisi difraksi monokromatik d·sinθ = mλ, dan spektrometer dispersi cahaya putih.',
   chips:['3 Eksperimen','d·sinθ = mλ','Profil Intensitas']},
- {tag:'MODUL 04',name:'Interferensi Cahaya',icon:'interfere',orb:'interference',pm:'#5EA0FF',p1:'#2b5fd9',p2:'#9ec3ff',live:true,
+ {tag:'MODUL 05',name:'Interferensi Cahaya',icon:'interfere',orb:'interference',pm:'#5EA0FF',p1:'#2b5fd9',p2:'#9ec3ff',live:true,
   desc:'Tiga eksperimen superposisi gelombang koheren: celah ganda Young Δy = λL/d, interferensi lapisan tipis, dan cincin Newton.',
   chips:['3 Eksperimen','Celah Ganda Young','Lapisan Tipis']}];
 
@@ -150,8 +153,69 @@ export const EXPS={
      ['Bayangan','SELALU: maya, tegak, diperkecil']]}},
   tutorial:'Lensa cekung (divergen, f < 0) menyebarkan berkas sinar seolah-olah berasal dari titik fokus maya F₁ di depan lensa. Bayangan yang dihasilkan SELALU maya, tegak, dan diperkecil di depan lensa — dimanfaatkan pada kacamata penderita rabun jauh (miopi).'},
 
- /* ==================== MODUL 03: KISI DIFRAKSI ==================== */
- CELAH_TUNGGAL:{mod:2,name:'Difraksi Celah Tunggal',short:'CELAH 1',icon:'diffract',photon:false,
+ /* ==================== MODUL 03: ALAT OPTIK (satuan cm) ==================== */
+ LUP:{mod:2,name:'Lup (Kaca Pembesar)',short:'LUP',icon:'magnifier',photon:false,
+  params:[{k:'f',l:'Jarak fokus lup f',min:2,max:15,step:.5,u:'cm',d:5},
+          {k:'s',l:'Jarak benda s',min:1,max:15,step:.1,u:'cm',d:4.2},
+          {k:'Sn',l:'Titik dekat mata Sn',min:15,max:40,step:1,u:'cm',d:25},
+          {k:'h',l:'Tinggi benda h',min:.5,max:3,step:.1,u:'cm',d:1}],
+  rays:'principal',
+  overlays:[['Perpanjangan maya (dashed)','dash'],['Bayangan maya','img'],['Label teks','labels'],
+   ['Label titik F & titik dekat PP','fclabel'],['Sudut pandang mata θ′','arcs']],
+  calc:{ins:[{k:'f',l:'f — jarak fokus lup (cm)',d:5},{k:'Sn',l:'Sn — titik dekat mata (cm)',d:25},{k:'s',l:'s — jarak benda (cm)',d:4.2}],
+   f:'Akomodasi maks.: M = Sn/f + 1  ·  Tanpa akomodasi: M = Sn/f  ·  Umum (s ≤ f): M = Sn/s',
+   run:i=>{const c=lupCalc({f:i.f,Sn:i.Sn,s:i.s,ako:'bebas',h:1});
+    return[['M akomodasi maksimum',fmt(c.Mmaks,2)+'× (s = '+fmt(c.Sn*c.f/(c.Sn+c.f),2)+' cm)'],
+     ['M tanpa akomodasi',fmt(c.Mtanpa,2)+'× (s = f = '+fmt(c.f,2)+' cm)'],
+     ['M pada s ini',c.Ma===null?'— (s > f)':fmt(c.Ma,2)+'×'],
+     ['Keadaan mata',t(LUP_STATE[c.state])]]}},
+  tutorial:'Lup adalah lensa cembung yang dipakai dengan benda di antara lensa dan titik fokus (s ≤ f), sehingga terbentuk bayangan maya, tegak, diperbesar. Pilih Mode Pengamatan: Akomodasi maksimum (bayangan tepat di titik dekat Sn) atau Tanpa akomodasi (benda di F, mata rileks). Perbesaran anguler M membandingkan sudut pandang bayangan dengan sudut pandang benda yang diletakkan di titik dekat tanpa lup.'},
+
+ MIKROSKOP:{mod:2,name:'Mikroskop',short:'MIKROSKOP',icon:'microscope',photon:false,
+  params:[{k:'fob',l:'Fokus objektif fob',min:.5,max:2,step:.1,u:'cm',d:1},
+          {k:'fok',l:'Fokus okuler fok',min:2,max:8,step:.5,u:'cm',d:5},
+          {k:'sob',l:'Jarak benda ke objektif sob',min:.6,max:3,step:.1,u:'cm',d:1.2},
+          {k:'Sn',l:'Titik dekat mata Sn',min:15,max:40,step:1,u:'cm',d:25},
+          {k:'h',l:'Tinggi benda h',min:.1,max:.5,step:.1,u:'cm',d:.2}],
+  overlays:[['Bayangan objektif & bayangan akhir','img'],['Perpanjangan maya (dashed)','dash'],['Label teks','labels'],['Label titik fokus & titik dekat PP','fclabel']],
+  calc:{ins:[{k:'fob',l:'fob — fokus objektif (cm)',d:1},{k:'fok',l:'fok — fokus okuler (cm)',d:5},{k:'sob',l:'sob — jarak benda (cm)',d:1.2},{k:'Sn',l:'Sn — titik dekat mata (cm)',d:25}],
+   f:'Mob = s′ob/sob  ·  Tanpa akomodasi: M = Mob·Sn/fok, d = s′ob + fok  ·  Akomodasi maks.: M = Mob·(Sn/fok + 1), d = s′ob + sok',
+   run:i=>{const a=microCalc({...i,ako:'tanpa'}),b=microCalc({...i,ako:'maks'});
+    if(!a.ok)return[['Objektif','sob ≤ fob → tidak terbentuk bayangan nyata']];
+    return[['s′ob · Mob',fmt(a.spob,2)+' cm · '+fmt(a.Mob,2)+'×'],
+     ['Tanpa akomodasi',t('M = {m}× · d = {d} cm',{m:fmt(a.M,1),d:fmt(a.d,2)})],
+     ['Akomodasi maksimum',t('M = {m}× · d = {d} cm',{m:fmt(b.M,1),d:fmt(b.d,2)})]]}},
+  tutorial:'Mikroskop memakai dua lensa cembung. Objektif (fokus pendek) membentuk bayangan NYATA, terbalik, diperbesar di dalam tabung. Bayangan ini menjadi benda bagi okuler, yang bekerja seperti lup sehingga bayangan akhir MAYA, terbalik terhadap benda, dan sangat diperbesar. Perbesaran total M = Mob × Mok, dengan panjang tabung d = s′ob + sok.'},
+
+ TEROPONG:{mod:2,name:'Teropong',short:'TEROPONG',icon:'telescope',photon:false,
+  params:[{k:'fob',l:'Fokus objektif fob',min:20,max:100,step:5,u:'cm',d:50},
+          {k:'fok',l:'Fokus okuler fok',min:2,max:10,step:.5,u:'cm',d:5},
+          {k:'fp',l:'Fokus lensa pembalik fp (teropong bumi)',min:1,max:5,step:.5,u:'cm',d:2},
+          {k:'Sn',l:'Titik dekat mata Sn',min:15,max:40,step:1,u:'cm',d:25},
+          {k:'alpha',l:'Sudut pandang benda α',min:.5,max:3,step:.5,u:'°',d:1}],
+  overlays:[['Bayangan antara & bayangan akhir','img'],['Perpanjangan maya (dashed)','dash'],['Label teks','labels'],['Label titik fokus & titik dekat PP','fclabel']],
+  calc:{ins:[{k:'fob',l:'fob — fokus objektif (cm)',d:50},{k:'fok',l:'fok — fokus okuler (cm)',d:5},{k:'fp',l:'fp — fokus lensa pembalik (cm)',d:2},{k:'Sn',l:'Sn — titik dekat mata (cm)',d:25}],
+   f:'Tanpa akomodasi: M = fob/fok  ·  Akomodasi maks.: M = fob/sok  ·  d bintang = fob + sok · d bumi = fob + 4fp + sok · d panggung = fob − |sok|',
+   run:i=>['bintang','bumi','panggung'].map(j=>{const a=teleCalc({...i,jenis:j,ako:'tanpa'}),b=teleCalc({...i,jenis:j,ako:'maks'});
+    return[t(TELE_JENIS[j]),a.ok?t('tanpa akomodasi: M = {m}×, d = {d} cm',{m:fmt(a.M,1),d:fmt(a.d,1)})+(b.ok?' · '+t('akomodasi maks.: M = {m}×, d = {d} cm',{m:fmt(b.M,1),d:fmt(b.d,1)}):''):t('tidak dapat dibentuk (fok ≥ fob)')]})},
+  tutorial:'Teropong mengamati benda sangat jauh (di tak hingga) yang tampak dengan sudut pandang kecil α. Objektif (fokus panjang) membentuk bayangan di titik fokusnya; okuler memperbesar bayangan itu seperti lup. Perbesaran anguler M = fob/fok (tanpa akomodasi). Teropong bintang: bayangan terbalik. Teropong bumi: lensa pembalik membuat bayangan tegak, tabung lebih panjang 4fp. Teropong panggung (Galileo): okuler cekung, bayangan tegak, tabung pendek d = fob − fok.'},
+
+ OBSCURA:{mod:2,name:'Kamera Obscura',short:'OBSCURA',icon:'camera',photon:false,
+  params:[{k:'h',l:'Tinggi benda (lilin) h',min:5,max:30,step:1,u:'cm',d:15},
+          {k:'s',l:'Jarak benda ke lubang s',min:20,max:200,step:5,u:'cm',d:60},
+          {k:'sp',l:'Panjang kotak (lubang ke layar) s′',min:5,max:40,step:1,u:'cm',d:15},
+          {k:'D',l:'Diameter lubang jarum D',min:.2,max:3,step:.1,u:'mm',d:1}],
+  overlays:[['Sinar dari ujung benda','rays'],['Tampilan layar (diperbesar)','inset'],['Label teks','labels']],
+  calc:{ins:[{k:'h',l:'h — tinggi benda (cm)',d:15},{k:'s',l:'s — jarak benda (cm)',d:60},{k:'sp',l:'s′ — panjang kotak (cm)',d:15},{k:'D',l:'D — diameter lubang (mm)',d:1}],
+   f:'M = s′/s  ·  h′ = h·s′/s (terbalik)  ·  buram B ≈ D(s+s′)/s + 2,44λs′/D  ·  D_opt = √(2,44λ·s′·s/(s+s′)), λ = 550 nm',
+   run:i=>{const c=obscuraCalc(i);return[
+    ['M · h′',t('{m}× · {h} cm (terbalik)',{m:fmt(c.M,3),h:fmt(Math.abs(c.hp),2)})],
+    [t('Buram B'),t('{b} mm (geometri {g} + difraksi {d})',{b:fmt(c.B,2),g:fmt(c.Bg,2),d:fmt(c.Bd,2)})],
+    [t('D optimum'),fmt(c.Dopt,2)+' mm']]}},
+  tutorial:'Kamera obscura adalah kotak gelap berlubang kecil. Cahaya dari setiap titik benda masuk lewat lubang dan merambat lurus ke layar, sehingga terbentuk bayangan nyata dan terbalik tanpa lensa. Ukuran bayangan h′ = h·s′/s. Lubang besar membuat bayangan terang tetapi buram; lubang terlalu kecil juga buram karena difraksi. Ada diameter lubang optimum yang paling tajam.'},
+
+ /* ==================== MODUL 04: KISI DIFRAKSI ==================== */
+ CELAH_TUNGGAL:{mod:3,name:'Difraksi Celah Tunggal',short:'CELAH 1',icon:'diffract',photon:false,
   params:[{k:'a',l:'Lebar celah a',min:.02,max:.30,step:.01,u:'mm',d:.08},
           {k:'lam',l:'Panjang gelombang λ',min:400,max:700,step:5,u:'nm',d:532},
           {k:'L',l:'Jarak celah ke layar L',min:.5,max:3.0,step:.1,u:'m',d:1.5}],
@@ -165,7 +229,7 @@ export const EXPS={
      ['Lebar terang pusat (2y₁)',t('{w} mm (maks p = {p})',{w:fmt(c.width_mm,2),p:c.pMax})]]}},
   tutorial:'Ketika berkas laser melewati celah tunggal sempit berukuran a, muka gelombang melentur dan membentuk pola pita terang pusat yang lebar diapit pita-pita gelap (a sin θ = p λ). Semakin sempit lebar celah a, semakin lebar pita terang pusat yang terbentuk di layar.'},
 
- KISI_DIFRAKSI:{mod:2,name:'Kisi Difraksi Monokromatik',short:'KISI',icon:'diffract',photon:false,
+ KISI_DIFRAKSI:{mod:3,name:'Kisi Difraksi Monokromatik',short:'KISI',icon:'diffract',photon:false,
   params:[{k:'N',l:'Kerapatan kisi N',min:100,max:1000,step:50,u:'grs/mm',d:300},
           {k:'lam',l:'Panjang gelombang λ',min:400,max:700,step:5,u:'nm',d:532},
           {k:'L',l:'Jarak kisi ke layar L',min:.5,max:3.0,step:.1,u:'m',d:1.2}],
@@ -180,7 +244,7 @@ export const EXPS={
      ['Orde maksimum m_max',t('m = {m} orde terang',{m:c.mMax})]]}},
   tutorial:'Kisi difraksi memiliki ratusan celah sejajar per milimeter (d = 1/N). Interferensi konstruktif antar ribuan celah menghasilkan titik-titik terang sangat tajam pada sudut d sin θₘ = m λ. Ubah kerapatan kisi N atau panjang gelombang λ untuk mengukur jarak antar orde.'},
 
- SPEKTROMETER_KISI:{mod:2,name:'Spektrometer & Dispersi Kisi',short:'SPEKTRO',icon:'diffract',photon:false,
+ SPEKTROMETER_KISI:{mod:3,name:'Spektrometer & Dispersi Kisi',short:'SPEKTRO',icon:'diffract',photon:false,
   params:[{k:'N',l:'Kerapatan kisi N',min:100,max:800,step:50,u:'grs/mm',d:300},
           {k:'L',l:'Jarak kisi ke layar L',min:.5,max:2.5,step:.1,u:'m',d:1.0},
           {k:'mOrd',l:'Orde spektrum m',min:1,max:3,step:1,u:'',d:1}],
@@ -194,8 +258,8 @@ export const EXPS={
      ['Status tumpang tindih',c.overlap?t('Tumpang tindih dengan orde {m}',{m:c.mOrd+1}):t('Terpisah bersih')]]}},
   tutorial:'Berbeda dengan prisma yang membelokkan ungu lebih besar daripada merah, pada kisi difraksi sudut belok sebanding dengan panjang gelombang (sin θ = mλ/d) sehingga warna MERAH dibelokkan paling jauh dari terang pusat (orde 0) dan UNGU paling dekat.'},
 
- /* ==================== MODUL 04: INTERFERENSI CAHAYA ==================== */
- CELAH_GANDA:{mod:3,name:'Interferensi Celah Ganda Young',short:'YOUNG',icon:'interfere',photon:false,
+ /* ==================== MODUL 05: INTERFERENSI CAHAYA ==================== */
+ CELAH_GANDA:{mod:4,name:'Interferensi Celah Ganda Young',short:'YOUNG',icon:'interfere',photon:false,
   params:[{k:'d',l:'Jarak antar celah d',min:.05,max:.50,step:.01,u:'mm',d:.20},
           {k:'lam',l:'Panjang gelombang λ',min:400,max:700,step:5,u:'nm',d:532},
           {k:'L',l:'Jarak celah ke layar L',min:.5,max:3.0,step:.1,u:'m',d:1.5}],
@@ -208,7 +272,7 @@ export const EXPS={
      ['Gelap ke-1 (y_g1)',fmt(c.dy_mm*0.5,2)+' mm']]}},
   tutorial:'Eksperimen celah ganda Thomas Young membuktikan sifat gelombang cahaya. Dua berkas koheren dari celah S₁ dan S₂ yang terpisah sejauh d saling berinterferensi di layar membentuk pita terang-gelap berjarak seragam Δy = λL/d.'},
 
- LAPISAN_TIPIS:{mod:3,name:'Interferensi Lapisan Tipis',short:'THIN FILM',icon:'interfere',photon:false,
+ LAPISAN_TIPIS:{mod:4,name:'Interferensi Lapisan Tipis',short:'THIN FILM',icon:'interfere',photon:false,
   params:[{k:'nf',l:'Indeks bias lapisan n',min:1.20,max:2.20,step:.02,u:'',d:1.33},
           {k:'d',l:'Ketebalan lapisan d',min:50,max:800,step:10,u:'nm',d:300},
           {k:'lam',l:'Panjang gelombang λ',min:400,max:700,step:5,u:'nm',d:532},
@@ -223,7 +287,7 @@ export const EXPS={
      ['Status interferensi',c.state]]}},
   tutorial:'Cahaya yang mengenai lapisan tipis (seperti gelembung sabun di udara) sebagian dipantulkan di permukaan atas (mengalami pembalikan fase π) dan sebagian masuk lalu dipantulkan di permukaan bawah. Selisih lintasan optik 2nd cos r menentukan apakah kedua gelombang saling menguatkan (warna cerah) atau meniadakan (gelap/anti-refleksi).'},
 
- CINCIN_NEWTON:{mod:3,name:'Interferensi Cincin Newton',short:'NEWTON',icon:'interfere',photon:false,
+ CINCIN_NEWTON:{mod:4,name:'Interferensi Cincin Newton',short:'NEWTON',icon:'interfere',photon:false,
   params:[{k:'R',l:'Radius lensa plan-konveks R',min:.5,max:4.0,step:.1,u:'m',d:1.5},
           {k:'lam',l:'Panjang gelombang λ',min:400,max:700,step:5,u:'nm',d:532},
           {k:'n',l:'Indeks bias medium celah n',min:1.00,max:1.50,step:.01,u:'',d:1.00}],
@@ -280,6 +344,26 @@ export const LKPD={
   {t:'2 · Pengumpulan Data (4 Posisi)',d:'Catat minimal 4 posisi benda pada jarak berbeda (termasuk s < f untuk mode Lup) agar terpetakan di grafik 1/s vs 1/s′.'},
   {t:'3 · Verifikasi Persamaan Lensa',d:'Buka panel Grafik & Data untuk memverifikasi 1/s + 1/s′ = 1/f dan perbesaran M = −s′/s.'}
  ]},
+ LUP:{minRows:3,steps:[
+  {t:'1 · Dua Cara Memakai Lup',d:'Di panel Parameter, pilih Mode Pengamatan Akomodasi maksimum lalu Tanpa akomodasi. Amati letak bayangan maya terhadap titik dekat PP dan perubahan perbesaran M.'},
+  {t:'2 · Pengumpulan Data (3 Lup)',d:'Pada mode Tanpa akomodasi, catat data untuk 3 jarak fokus f berbeda (mis. 2,5 cm, 5 cm, 10 cm). Ulangi pada mode Akomodasi maksimum.'},
+  {t:'3 · Analisis Perbesaran',d:'Buka panel Grafik & Data. Bandingkan M dengan Sn/f dan Sn/f + 1. Mengapa lup dengan f kecil menghasilkan perbesaran lebih besar, dan mode mana yang lebih nyaman untuk mata?'}
+ ]},
+ MIKROSKOP:{minRows:3,steps:[
+  {t:'1 · Dua Tahap Pembesaran',d:'Amati bayangan objektif (nyata, terbalik) di dalam tabung, lalu bayangan akhir yang dibentuk okuler. Ganti Mode Pengamatan dan perhatikan perubahan panjang tabung d.'},
+  {t:'2 · Pengumpulan Data (3 Variasi)',d:'Catat data untuk 3 jarak benda sob berbeda (mis. 1,1 cm, 1,2 cm, 1,5 cm) dengan fob = 1 cm. Amati perubahan Mob dan perbesaran total M.'},
+  {t:'3 · Analisis Perbesaran Total',d:'Buka panel Grafik & Data. Periksa bahwa M = Mob × Mok. Mengapa benda harus diletakkan sedikit di luar fokus objektif, dan apa pengaruh fokus okuler terhadap M?'}
+ ]},
+ OBSCURA:{minRows:3,steps:[
+  {t:'1 · Bayangan Terbalik',d:'Amati sinar dari ujung atas dan bawah lilin yang bersilangan di lubang jarum. Mengapa bayangan di layar terbalik?'},
+  {t:'2 · Pengumpulan Data (3 Variasi)',d:'Ubah jarak benda s (mis. 40, 60, 120 cm) dengan s′ tetap, lalu catat data. Bandingkan tinggi bayangan h′ dengan h·s′/s.'},
+  {t:'3 · Ketajaman & Ukuran Lubang',d:'Geser diameter lubang D dari besar ke kecil sambil melihat Tampilan layar dan grafik B–D. Tentukan D yang paling tajam dan jelaskan peran difraksi.'}
+ ]},
+ TEROPONG:{minRows:3,steps:[
+  {t:'1 · Tiga Jenis Teropong',d:'Pilih Jenis Teropong bintang, bumi, lalu panggung. Amati arah bayangan akhir (tegak/terbalik), letak lensa pembalik, dan perubahan panjang teropong d.'},
+  {t:'2 · Pengumpulan Data (3 Variasi)',d:'Pada mode Tanpa akomodasi, catat data untuk 3 pasangan fob dan fok berbeda (mis. fob = 50 cm dengan fok = 2,5 cm, 5 cm, 10 cm).'},
+  {t:'3 · Analisis Perbesaran & Panjang',d:'Buka panel Grafik & Data. Periksa M = fob/fok dan bandingkan panjang ketiga jenis teropong. Mengapa teropong bintang tidak memerlukan bayangan tegak?'}
+ ]},
  LENSA_CEKUNG:{minRows:3,steps:[
   {t:'1 · Sifat Sinar Divergen',d:'Pilih Mode Sinar Principal dan geser jarak benda s dari dekat hingga jauh. Amati arah sinar bias yang menyebar dan perpanjangan putus-putusnya di depan lensa.'},
   {t:'2 · Pengumpulan Data (3 Variasi)',d:'Catat minimal 3 variasi jarak benda s berbeda ke dalam Tabel Data.'},
@@ -327,6 +411,10 @@ export const CONCEPT={
  PRISMA:'Prisma membiaskan cahaya dua kali sehingga menghasilkan sudut deviasi δ = θ₁ + θ₂ − β. Karena indeks bias bergantung panjang gelombang (dispersi), cahaya putih terurai menjadi spektrum warna.',
  LENSA_CEMBUNG:'Lensa cembung bersifat konvergen (f > 0). Sinar sejajar sumbu utama dibiaskan melalui titik fokus F₂. Bayangan nyata terbentuk di kanan lensa (s > f), sedangkan bayangan maya diperbesar terbentuk di kiri lensa (s < f).',
  LENSA_CEKUNG:'Lensa cekung bersifat divergen (f < 0). Sinar sejajar sumbu utama dibiaskan menyebar seolah berasal dari fokus depan F₁. Bayangan selalu maya, tegak, dan diperkecil di depan lensa.',
+ LUP:'Lup adalah lensa cembung dengan benda di antara lensa dan fokus (s ≤ f) sehingga bayangan maya, tegak, diperbesar. Perbesaran anguler M = Sn/s dengan Sn titik dekat mata (25 cm untuk mata normal). Akomodasi maksimum (bayangan di titik dekat): M = Sn/f + 1. Tanpa akomodasi (benda di F, bayangan di tak hingga, mata rileks): M = Sn/f.',
+ MIKROSKOP:'Mikroskop: objektif (fob kecil) dengan benda sedikit di luar fokus (fob < sob < 2fob) membentuk bayangan nyata, terbalik, diperbesar, Mob = s′ob/sob. Okuler berfungsi sebagai lup. Tanpa akomodasi: Mok = Sn/fok, d = s′ob + fok. Akomodasi maksimum: Mok = Sn/fok + 1, d = s′ob + sok. Perbesaran total M = Mob × Mok; bayangan akhir maya dan terbalik terhadap benda.',
+ TEROPONG:'Teropong mengamati benda di tak hingga. Objektif membentuk bayangan di titik fokusnya, okuler berfungsi sebagai lup. Perbesaran anguler tanpa akomodasi M = fob/fok, akomodasi maksimum M = fob/sok. Teropong bintang: d = fob + fok, bayangan terbalik. Teropong bumi: lensa pembalik (fp) membalik bayangan sehingga tegak, d = fob + 4fp + fok. Teropong panggung (Galileo): okuler cekung, bayangan tegak, d = fob − fok.',
+ OBSCURA:'Kamera obscura (kamera lubang jarum) membentuk bayangan nyata dan terbalik karena cahaya merambat lurus melalui lubang kecil. Perbesaran M = s′/s, tinggi bayangan h′ = h·s′/s. Lubang berdiameter D menghasilkan bercak buram geometri D(s+s′)/s; lubang yang terlalu kecil menimbulkan buram difraksi ≈ 2,44λs′/D. Diameter optimum D_opt = √(2,44λ·s′·s/(s+s′)). Lubang lebih besar membuat bayangan lebih terang (∝ D²).',
  CELAH_TUNGGAL:'Difraksi celah tunggal Fraunhofer terjadi akibat superposisi gelombang sekunder Huygens di dalam celah selebar a. Pita gelap ke-p memenuhi a sin θ = p λ, dengan terang pusat selebar 2y₁ = 2λL/a.',
  KISI_DIFRAKSI:'Kisi difraksi terdiri atas banyak celah sejajar dengan jarak antar celah d = 1/N. Interferensi konstruktif menghasilkan garis terang tajam pada sudut d sin θₘ = m λ (m = 0, 1, 2, ...).',
  SPEKTROMETER_KISI:'Kisi difraksi menguraikan cahaya polikromatik berdasarkan persamaan sin θ = mλ/d. Karena sudut belok berbanding lurus dengan λ, cahaya merah (λ besar) dibelokkan lebih jauh dibanding cahaya ungu (λ kecil).',
@@ -346,6 +434,10 @@ export const DEF={
  PRISMA:{beta:60,n:1.52,i:45},
  LENSA_CEMBUNG:{f:6,s:10,h:1.5,rays:'marginal'},
  LENSA_CEKUNG:{f:6,s:9,h:1.5,rays:'marginal'},
+ LUP:{f:5,s:4.2,Sn:25,h:1,ako:'bebas',rays:'principal'},
+ MIKROSKOP:{fob:1,fok:5,sob:1.2,Sn:25,h:.2,ako:'tanpa'},
+ TEROPONG:{fob:50,fok:5,fp:2,Sn:25,alpha:1,jenis:'bintang',ako:'tanpa'},
+ OBSCURA:{h:15,s:60,sp:15,D:1},
  CELAH_TUNGGAL:{a:.08,lam:532,L:1.5},
  KISI_DIFRAKSI:{N:300,lam:532,L:1.2},
  SPEKTROMETER_KISI:{N:300,L:1.0,mOrd:1},

@@ -6,7 +6,7 @@ import {EXPS,LKPD} from './config.js';
 import {S,P,noisy} from './state.js';
 import {icon} from './icons.js';
 import {t,tr} from './i18n.js';
-import {kaleidoN,curvedCalc,physDatar,snellCalc,prismCalc,lensCalc,singleSlitCalc,gratingCalc,spectroCalc,youngCalc,thinFilmCalc,newtonCalc} from './physics.js';
+import {kaleidoN,curvedCalc,physDatar,snellCalc,prismCalc,lensCalc,singleSlitCalc,gratingCalc,spectroCalc,youngCalc,thinFilmCalc,newtonCalc,lupCalc,LUP_STATE,microCalc,teleCalc,TELE_JENIS,obscuraCalc,OBS_KET} from './physics.js';
 import {drawScene,trailPts,burst,positionConsole} from './scene.js';
 import {addHist,drawCharts,renderDataTable,renderHist,renderAIHead} from './panels.js';
 
@@ -76,6 +76,54 @@ export function analyzeExp(){
    txt=t('{a}: s = {b} m, f = {c}{d} m → s′ = {e} m ({f} lensa). M = −s′/s = {g}. Bayangan: {h}. h′ = {i} m.',{a:nm,b:fmt(p.s,1),c:concave?'−':'',d:fmt(c.fAbs,2),e:fmt(c.sPrime,2),f:c.real?t('di kanan / belakang'):t('di kiri / depan'),g:fmt(c.M,3),h:nm2,i:fmt(c.hp,2)});
    if(concave)mis='Catatan: Lensa cekung selalu menghasilkan bayangan maya, tegak, diperkecil di depan lensa — digunakan untuk mengoreksi rabun jauh (miopi).';
    else if(p.s<p.f)mis='Catatan: s < f pada lensa cembung menghasilkan bayangan maya, tegak, diperbesar di depan lensa — prinsip kerja lup (kaca pembesar).';
+  }
+ }
+ else if(e==='LUP'){
+  const c=lupCalc(p);
+  if(c.state==='nyata'){
+   txt=t('Lup f = {a} cm dengan benda s = {b} cm (> f): bayangan NYATA terbalik di belakang lensa (s′ = {c} cm). Lensa tidak berfungsi sebagai lup.',{a:fmt(c.f,1),b:fmt(c.s,2),c:fmt(c.sPrime,2)});
+   mis='Catatan: Lup bekerja bila benda diletakkan di antara lensa dan titik fokus (s ≤ f).';
+  }else if(c.inf){
+   txt=t('Tanpa akomodasi: benda di titik fokus (s = f = {a} cm) → sinar masuk mata sejajar, bayangan di tak hingga, mata rileks. Perbesaran anguler M = Sn/f = {b}/{a} = {c}×.',{a:fmt(c.f,1),b:fmt(c.Sn,0),c:fmt(c.Ma,2)});
+   mis=t('Bandingkan dengan akomodasi maksimum: M = Sn/f + 1 = {a}× — lebih besar, tetapi mata cepat lelah.',{a:fmt(c.Mmaks,2)});
+  }else{
+   txt=t('Lup f = {a} cm, s = {b} cm → bayangan maya, tegak, diperbesar pada {c} cm di depan lensa (s′ = {d} cm). Perbesaran anguler M = Sn/s = {e}/{b} = {f}×. {g}.',{a:fmt(c.f,1),b:fmt(c.s,2),c:fmt(c.x,1),d:fmt(c.sPrime,1),e:fmt(c.Sn,0),f:fmt(c.Ma,2),g:t(LUP_STATE[c.state])});
+   if(c.state==='maks')mis=t('Akomodasi maksimum: M = Sn/f + 1 = {a} + 1 = {b}× (perbesaran terbesar lup ini).',{a:fmt(c.Mtanpa,2),b:fmt(c.Mmaks,2)});
+   else if(c.state==='dekat')mis=t('Bayangan berada {a} cm dari mata, lebih dekat dari titik dekat Sn = {b} cm sehingga tidak dapat dilihat jelas. Jauhkan benda mendekati F.',{a:fmt(c.x,1),b:fmt(c.Sn,0)});
+   else mis=t('Perbesaran lup ini berkisar dari {a}× (tanpa akomodasi) sampai {b}× (akomodasi maksimum).',{a:fmt(c.Mtanpa,2),b:fmt(c.Mmaks,2)});
+  }
+ }
+ else if(e==='MIKROSKOP'){
+  const c=microCalc(p);
+  if(!c.ok){
+   txt=t('Benda diletakkan pada sob = {a} cm, tidak lebih jauh dari fokus objektif fob = {b} cm, sehingga objektif tidak membentuk bayangan nyata. Mikroskop tidak berfungsi.',{a:fmt(c.sob,1),b:fmt(c.fob,1)});
+   mis='Catatan: Letakkan benda sedikit di luar fokus objektif (fob < sob < 2fob) agar bayangan objektif nyata dan diperbesar.';
+  }else{
+   txt=t('Objektif fob = {a} cm, sob = {b} cm → s′ob = {c} cm, Mob = {d}×. Okuler fok = {e} cm ({f}) → sok = {g} cm, Mok = {h}×. Panjang tabung d = {i} cm. Perbesaran total M = Mob × Mok = {j}×; bayangan akhir maya dan terbalik terhadap benda.',
+    {a:fmt(c.fob,1),b:fmt(c.sob,1),c:fmt(c.spob,2),d:fmt(c.Mob,2),e:fmt(c.fok,1),f:t(c.maks?'akomodasi maksimum':'tanpa akomodasi'),g:fmt(c.sok,2),h:fmt(c.Mok,2),i:fmt(c.d,2),j:fmt(c.M,1)});
+   const o=microCalc({...p,ako:c.maks?'tanpa':'maks'});
+   mis=t('Bandingkan: pada {m} perbesaran menjadi {M}× dengan panjang tabung {d} cm.',{m:t(c.maks?'tanpa akomodasi':'akomodasi maksimum'),M:fmt(o.M,1),d:fmt(o.d,2)});
+  }
+ }
+ else if(e==='OBSCURA'){
+  const c=obscuraCalc(p);
+  txt=t('Lilin setinggi h = {h} cm pada jarak s = {s} cm dari lubang jarum membentuk bayangan nyata dan terbalik di layar s′ = {sp} cm: M = s′/s = {m}×, h′ = {hp} cm. Lubang D = {D} mm menghasilkan bercak buram B ≈ {B} mm (geometri {g} mm + difraksi {d} mm) → bayangan {k}.',
+   {h:fmt(c.h,0),s:fmt(c.s,0),sp:fmt(c.sp,0),m:fmt(c.M,3),hp:fmt(Math.abs(c.hp),2),D:fmt(c.D,1),B:fmt(c.B,2),g:fmt(c.Bg,2),d:fmt(c.Bd,2),k:t(OBS_KET[c.ket]).toLowerCase()});
+  mis=Math.abs(c.D-c.Dopt)<.1?t('Catatan: D sudah mendekati diameter optimum {o} mm — bayangan paling tajam untuk s dan s′ ini.',{o:fmt(c.Dopt,2)})
+   :c.D>c.Dopt?t('Catatan: Lubang lebih besar dari optimum ({o} mm): bayangan terang tetapi buram karena berkas dari tiap titik benda melebar. Perkecil D.',{o:fmt(c.Dopt,2)})
+   :t('Catatan: Lubang lebih kecil dari optimum ({o} mm): difraksi mulai membuat bayangan buram dan bayangan juga redup. Perbesar D.',{o:fmt(c.Dopt,2)});
+ }
+ else if(e==='TEROPONG'){
+  const c=teleCalc(p);
+  if(!c.ok){
+   txt=t('Pada akomodasi maksimum, okuler cekung harus berada {s} cm di depan bayangan objektif — lebih jauh dari panjang fokus objektif fob = {f} cm. Teropong panggung ini tidak dapat dibentuk.',{s:fmt(c.sok,2),f:fmt(c.fob,0)});
+   mis='Catatan: Perbesar fob atau perkecil fok.';
+  }else{
+   txt=t('{j}: fob = {a} cm, fok = {b} cm ({m}) → |sok| = {s} cm, perbesaran anguler M = fob/|sok| = {M}×. Benda yang tampak dengan sudut α = {al}° terlihat dengan sudut β = {be}°. Panjang teropong d = {d} cm; bayangan akhir {o}.',
+    {j:t(TELE_JENIS[c.jenis]),a:fmt(c.fob,0),b:fmt(c.fok,1),m:t(c.maks?'akomodasi maksimum':'tanpa akomodasi'),s:fmt(c.sok,2),M:fmt(c.M,1),al:fmt(c.al,1),be:fmt(c.beta,1),d:fmt(c.d,2),o:t(c.tegak?'tegak':'terbalik')});
+   mis=c.jenis==='bintang'?'Catatan: Bayangan terbalik tidak menjadi masalah untuk mengamati bintang. Untuk benda di bumi dipakai lensa pembalik (teropong bumi) atau okuler cekung (teropong panggung).'
+    :c.jenis==='bumi'?t('Catatan: Lensa pembalik membalik bayangan tanpa mengubah perbesaran, tetapi menambah panjang teropong sebesar 4fp = {p} cm.',{p:fmt(4*c.fp,1)})
+    :'Catatan: Okuler cekung diletakkan sebelum bayangan objektif terbentuk, sehingga bayangan tegak dan teropong lebih pendek, tetapi medan pandangnya sempit.';
   }
  }
  else if(e==='CELAH_TUNGGAL'){
@@ -190,6 +238,40 @@ export function finishRun(){
     sifat:t(c.real?'nyata':'maya')+', '+t(c.tegak?'tegak':'terbalik')+', '+t('terukur')};
   }
   if(c.inf)toast('s = f → bayangan di tak hingga; titik data tak terdefinisi');
+ }
+ else if(S.exp==='LUP'){
+  const c=lupCalc(p);
+  if(c.state==='nyata')toast('s > f → bayangan nyata; bukan fungsi lup, data tidak dicatat');
+  else{
+   if(S.pts.LUP.length>80)S.pts.LUP.shift();
+   S.pts.LUP.push({x:1/c.s,y:c.Ma});
+   row={n:nextN,f:c.f,s:c.s,Sn:c.Sn,x:c.inf?null:c.x,M:c.Ma, // null = ∞ (JSON tak bisa simpan Infinity)
+    mata:t(LUP_STATE[c.state])};
+  }
+ }
+ else if(S.exp==='MIKROSKOP'){
+  const c=microCalc(p);
+  if(!c.ok)toast('sob ≤ fob → bukan bayangan nyata; data tidak dicatat');
+  else{
+   if(S.pts.MIKROSKOP.length>80)S.pts.MIKROSKOP.shift();
+   S.pts.MIKROSKOP.push({x:c.sob,y:c.Mob});
+   row={n:nextN,fob:c.fob,fok:c.fok,sob:c.sob,spob:c.spob,d:c.d,Mob:c.Mob,Mok:c.Mok,M:c.M,mode:t(c.maks?'akomodasi maksimum':'tanpa akomodasi')};
+  }
+ }
+ else if(S.exp==='OBSCURA'){
+  const c=obscuraCalc(p);
+  if(S.pts.OBSCURA.length>80)S.pts.OBSCURA.shift();
+  S.pts.OBSCURA.push({x:c.sp/c.s,y:Math.abs(c.hp)/c.h});
+  row={n:nextN,h:c.h,s:c.s,sp:c.sp,hp:Math.abs(c.hp),M:c.M,D:c.D,B:c.B,ket:t(OBS_KET[c.ket])};
+ }
+ else if(S.exp==='TEROPONG'){
+  const c=teleCalc(p);
+  if(!c.ok)toast('Teropong panggung tidak dapat dibentuk; data tidak dicatat');
+  else{
+   if(S.pts.TEROPONG.length>80)S.pts.TEROPONG.shift();
+   S.pts.TEROPONG.push({x:c.fob/c.fok,y:c.M});
+   row={n:nextN,jenis:t(TELE_JENIS[c.jenis]),fob:c.fob,fok:c.fok,sok:c.sok,d:c.d,M:c.M,mode:t(c.maks?'akomodasi maksimum':'tanpa akomodasi'),bay:t(c.tegak?'tegak':'terbalik')};
+  }
  }
  else if(S.exp==='CELAH_TUNGGAL'){
   const c=singleSlitCalc(p);
@@ -326,6 +408,29 @@ export function updateHUD(){
    <div class="tchip g"><small>SINAR BIAS</small><b style="color:var(--warn)">SEJAJAR</b></div>`;
   else cells+=`<div class="tchip g"><small>s′ BAYANGAN</small><b style="color:var(--warn)">${fmt(c.sPrime,2)} m</b></div>
    <div class="tchip g"><small>M = −s′/s</small><b style="color:${c.tegak?'var(--ok)':'var(--bad)'}">${fmt(c.M,2)}×</b></div>`}
+ else if(e==='LUP'){const c=lupCalc(p);
+  const col={tanpa:'var(--ok)',maks:'var(--ok)',sebagian:'var(--acc)',dekat:'var(--bad)',nyata:'var(--bad)'}[c.state];
+  cells+=`<div class="tchip g"><small>FOKUS f · s</small><b style="color:var(--ok)">${fmt(c.f,1)} · ${fmt(c.s,2)} cm</b></div>
+   <div class="tchip g"><small>BAYANGAN DARI MATA</small><b style="color:var(--acc2)">${c.state==='nyata'?t('nyata'):c.inf?'∞':fmt(c.x,1)+' cm'}</b></div>
+   <div class="tchip g"><small>M = Sn/s</small><b style="color:var(--warn)">${c.Ma===null?'—':fmt(c.Ma,2)+'×'}</b></div>
+   <div class="tchip g"><small>MATA</small><b style="color:${col}">${t({tanpa:'RILEKS',maks:'AKOMODASI MAKS',sebagian:'AKOMODASI',dekat:'KABUR',nyata:'BUKAN LUP'}[c.state])}</b></div>`}
+ else if(e==='MIKROSKOP'){const c=microCalc(p);
+  cells+=`<div class="tchip g"><small>FOKUS fob · fok</small><b style="color:var(--ok)">${fmt(c.fob,1)} · ${fmt(c.fok,1)} cm</b></div>`;
+  if(!c.ok)cells+=`<div class="tchip g"><small>OBJEKTIF</small><b style="color:var(--bad)">${t('sob ≤ fob')}</b></div>`;
+  else cells+=`<div class="tchip g"><small>PANJANG TABUNG d</small><b style="color:var(--acc2)">${fmt(c.d,2)} cm</b></div>
+   <div class="tchip g"><small>Mob × Mok</small><b style="color:var(--warn)">${fmt(c.Mob,2)} × ${fmt(c.Mok,2)}</b></div>
+   <div class="tchip g"><small>M TOTAL</small><b style="color:var(--ok)">${fmt(c.M,1)}×</b></div>`}
+ else if(e==='OBSCURA'){const c=obscuraCalc(p),col=c.ket==='tajam'?'var(--ok)':c.ket==='buram'?'var(--bad)':'var(--warn)';
+  cells+=`<div class="tchip g"><small>BAYANGAN h′</small><b style="color:var(--acc2)">${fmt(Math.abs(c.hp),2)} cm</b></div>
+   <div class="tchip g"><small>M = s′/s</small><b style="color:var(--warn)">${fmt(c.M,3)}×</b></div>
+   <div class="tchip g"><small>BURAM B</small><b style="color:${col}">${fmt(c.B,2)} mm</b></div>
+   <div class="tchip g"><small>D OPTIMUM</small><b style="color:var(--ok)">${fmt(c.Dopt,2)} mm</b></div>`}
+ else if(e==='TEROPONG'){const c=teleCalc(p);
+  cells+=`<div class="tchip g"><small>FOKUS fob · fok</small><b style="color:var(--ok)">${fmt(c.fob,0)} · ${fmt(c.fok,1)} cm</b></div>`;
+  if(!c.ok)cells+=`<div class="tchip g"><small>OKULER</small><b style="color:var(--bad)">${t('sok ≥ fob')}</b></div>`;
+  else cells+=`<div class="tchip g"><small>PANJANG d</small><b style="color:var(--acc2)">${fmt(c.d,2)} cm</b></div>
+   <div class="tchip g"><small>M ANGULER</small><b style="color:var(--warn)">${fmt(c.M,1)}×</b></div>
+   <div class="tchip g"><small>BAYANGAN</small><b style="color:var(--ok)">${t(c.tegak?'TEGAK':'TERBALIK')}</b></div>`}
  else if(e==='CELAH_TUNGGAL'){const c=singleSlitCalc(p);
   cells+=`<div class="tchip g"><small>CELAH a · λ</small><b style="color:var(--ok)">${fmt(c.a_mm,2)} mm · ${c.lam_nm} nm</b></div>
    <div class="tchip g"><small>GELAP KE-1 (θ₁)</small><b style="color:var(--acc2)">${c.th1!==null?fmt(c.th1,2)+'°':'—'}</b></div>
