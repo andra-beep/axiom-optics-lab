@@ -28,8 +28,8 @@ mountChat($('homeChat'),{
  chips:['Jelaskan hukum Snellius','Bedanya difraksi dan interferensi?','Buatkan 5 soal latihan optik','Bantu kerjakan soal fisika'],
  fallback:()=>t('AXIOM AI sedang tidak bisa dihubungi. Periksa koneksi internet, lalu coba lagi.')});
 document.querySelectorAll('.lang-code').forEach(e=>e.textContent=LANG.toUpperCase());
-$('langList').innerHTML=LANGS.map(([k,name])=>`<button class="${k===LANG?'pri':'gho'} mode-choice" data-l="${k}"><span class="mc-title">${name}</span></button>`).join('');
-$('langList').onclick=e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.l)};
+// satu klik = pindah ke bahasa berikutnya (ID ↔ EN)
+const toggleLang=()=>setLang(LANGS[(LANGS.findIndex(l=>l[0]===LANG)+1)%LANGS.length][0]);
 if(!sndOn)$('btnSnd').innerHTML=icon('volumeOff',17);
 updateHUD();requestAnimationFrame(loop);
 buildCarousel();setTimeout(applyCar,80);
@@ -42,4 +42,4 @@ Object.assign(window,{
  showKeys,toggleRec,toggleSnd,showTutor,hideOvl,showOvl,
  startChallenge,checkChallenge,closeConsole,
  expGraph,expData,clrData,doCalc,expHist,clrHist,
- modEnter,moveMod,setExp,resetParams,toast});
+ modEnter,moveMod,setExp,resetParams,toast,toggleLang});

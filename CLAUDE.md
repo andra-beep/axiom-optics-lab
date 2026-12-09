@@ -35,7 +35,7 @@ Vanilla JS (ES modules) + Vite + Canvas 2D. Tanpa framework, tanpa dependensi ru
 | `src/panels.js` | Panel kanan: grafik, solver, AI percobaan (`labChat`, + cadangan lokal `aiReply`), tabel data/riwayat, export CSV |
 | `src/ai.js` | Komponen chat AI bersama (`mountChat`): streaming, pilih model, gambar, tombol hentikan, Markdown + rumus KaTeX (dibersihkan DOMPurify) |
 | `src/uilab.js` | UI lab: daftar percobaan/laser, slider, overlay, preset, LKPD |
-| `src/home.js` | Beranda (hero, kartu modul), routing hash `#/` ↔ `#/lab`, lapisan history tombol Back |
+| `src/home.js` | Beranda (hero, carousel kartu modul + putar otomatis), routing hash `#/` (Eksperimen), `#/ai`, `#/panduan`, `#/tentang` (halaman di dalam `#home`, dipilih lewat `#home[data-page]`) ↔ `#/lab`, lapisan history tombol Back |
 | `src/icons.js` | `ICONS` + `icon(name,size)`; nama tak dikenal jatuh ke ikon `axiom` (globe) tanpa error |
 | `src/i18n.js` | Bahasa: `LANG`, `t()`, `tr()`, `setLang()`; penerjemah otomatis DOM + kanvas |
 | `src/lang/en.js` | Kamus Inggris; kunci = teks asli Bahasa Indonesia |
@@ -43,7 +43,7 @@ Vanilla JS (ES modules) + Vite + Canvas 2D. Tanpa framework, tanpa dependensi ru
 
 Event `axiom:data-changed` memicu render ulang LKPD.
 
-**AXIOM AI**: ada dua chat dari `mountChat` (`src/ai.js`): AI percobaan di panel kanan (mengirim konteks percobaan aktif) dan AI umum di overlay `#ovlAI` (tombol pertama di navigasi beranda). Keduanya memanggil Cloudflare Worker di `worker/` (proxy ke Google Gemini, paket gratis; kunci disimpan sebagai secret `GEMINI_API_KEY`, tidak pernah di kode situs). Worker mengalirkan teks biasa; header `X-AI-Model` = model yang dipakai (bisa pindah ke cadangan flash-lite saat model pilihan sibuk); karakter NUL (`INTERRUPTED` di `worker/index.js`) = jawaban diputus Gemini di tengah jalan (klien mengulang sekali, lalu menampilkan tombol Ulangi). Daftar model harus sama di `MODELS` (worker) dan `AI_MODELS` (`ai.js`). Alamat worker di `AI_URL` (`src/config.js`); jika kosong atau gagal, AI percobaan memakai asisten lokal berbasis aturan. Pencarian internet (Google Search grounding) tidak dipakai karena tidak ada di paket gratis. Tes worker: `node --test worker/`. Deploy worker: `cd worker && npx wrangler deploy`.
+**AXIOM AI**: ada dua chat dari `mountChat` (`src/ai.js`): AI percobaan di panel kanan (mengirim konteks percobaan aktif) dan AI umum di halaman `#/ai` (navigasi beranda). Keduanya memanggil Cloudflare Worker di `worker/` (proxy ke Google Gemini, paket gratis; kunci disimpan sebagai secret `GEMINI_API_KEY`, tidak pernah di kode situs). Worker mengalirkan teks biasa; header `X-AI-Model` = model yang dipakai (bisa pindah ke cadangan flash-lite saat model pilihan sibuk); karakter NUL (`INTERRUPTED` di `worker/index.js`) = jawaban diputus Gemini di tengah jalan (klien mengulang sekali, lalu menampilkan tombol Ulangi). Daftar model harus sama di `MODELS` (worker) dan `AI_MODELS` (`ai.js`). Alamat worker di `AI_URL` (`src/config.js`); jika kosong atau gagal, AI percobaan memakai asisten lokal berbasis aturan. Pencarian internet (Google Search grounding) tidak dipakai karena tidak ada di paket gratis. Tes worker: `node --test worker/`. Deploy worker: `cd worker && npx wrangler deploy`.
 
 ## Menambah / mengubah percobaan
 
@@ -67,7 +67,7 @@ Cari referensi dengan `grep -n NAMA_KUNCI src/*.js`.
 - Fisika dipakai untuk kelas dan tugas akhir: periksa rumus dan teks penjelasan dengan teliti. Model lapisan tipis memakai substrat `ns`: `netFlip=(nf>1)!==(ns>nf)` → sin² bila satu pembalikan fase, cos² bila tidak.
 - Tes setiap perubahan UI di lebar HP. `.scr` adalah `position:fixed; inset:0`; di ≤960px `#home` scroll di dalam dirinya sendiri.
 - Font dari Google Fonts (butuh internet) — perlu dibundel lokal untuk APK.
-- **Bahasa (i18n)**: teks sumber tetap Bahasa Indonesia di HTML/JS dan sekaligus jadi kunci kamus `src/lang/en.js`. Pilihan bahasa (overlay `#ovlLang`) disimpan lalu halaman dimuat ulang, jadi `t()` boleh dipanggil saat modul dimuat.
+- **Bahasa (i18n)**: teks sumber tetap Bahasa Indonesia di HTML/JS dan sekaligus jadi kunci kamus `src/lang/en.js`. Tombol bahasa (`toggleLang`) langsung berganti ID ↔ EN, disimpan lalu halaman dimuat ulang, jadi `t()` boleh dipanggil saat modul dimuat.
   - Teks yang tampil **utuh** (HTML statis, `textContent`/`innerHTML`, toast, label kanvas `fillText`) diterjemahkan otomatis — cukup tambah entri kamus.
   - Teks yang **dirangkai** dengan angka/variabel wajib `t('… {a} …',{a:x})`; potongan kata di dalamnya juga `t()`. Data statis yang dirangkai (config, `HERO_DATA`, nama preset) dibungkus `tr()`.
   - Isi `.chat-msgs` tidak diterjemahkan otomatis (jawaban AI); teks UI di dalamnya pakai `t()`. Blok HTML kaya pakai `data-i18n="kunci"`.

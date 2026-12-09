@@ -30,23 +30,27 @@
     </a>
 
     <nav class="hp-nav" aria-label="Navigasi Utama">
-      <button class="nav-link" onclick="showOvl('ovlAI')" aria-label="AXIOM AI">
+      <a class="nav-link" href="#/" data-page="exp">
+        <span data-icon="flask" data-icon-size="14"></span>
+        <span>Eksperimen</span>
+      </a>
+      <a class="nav-link" href="#/ai" data-page="ai" aria-label="AXIOM AI">
         <span data-icon="ai" data-icon-size="14"></span>
         <span>AXIOM AI</span>
-      </button>
-      <button class="nav-link" onclick="showOvl('ovlGuide')">
+      </a>
+      <a class="nav-link" href="#/panduan" data-page="panduan">
         <span data-icon="book" data-icon-size="14"></span>
         <span>Panduan</span>
-      </button>
-      <button class="nav-link" onclick="showOvl('ovlAbout')">
+      </a>
+      <a class="nav-link" href="#/tentang" data-page="tentang">
         <span data-icon="compass" data-icon-size="14"></span>
         <span>Tentang</span>
-      </button>
+      </a>
       <button class="nav-link" onclick="showOvl('ovlHelp')">
         <span data-icon="help" data-icon-size="14"></span>
         <span>Bantuan</span>
       </button>
-      <button class="nav-link" onclick="showOvl('ovlLang')" aria-label="Bahasa">
+      <button class="nav-link" onclick="toggleLang()" aria-label="Ganti bahasa" title="Ganti bahasa">
         <span data-icon="lang" data-icon-size="14"></span>
         <span class="lang-code"></span>
       </button>
@@ -68,7 +72,7 @@
           <span id="hpStartTxt">Mulai Bereksperimen</span>
           <span id="hpStartIco" data-icon="arrowRight" data-icon-size="16"></span>
         </button>
-        <button class="hero-sec" onclick="showOvl('ovlGuide')">
+        <button class="hero-sec" onclick="location.hash='#/panduan'">
           <span>Lihat Panduan</span>
         </button>
       </div>
@@ -84,6 +88,38 @@
       </div>
     </section>
   </main>
+
+  <!-- Halaman AXIOM AI / Panduan / Tentang: berbagi header beranda, dipilih lewat #home[data-page] -->
+  <section class="hp-page pg-ai" data-pg="ai" aria-label="AXIOM AI">
+    <div class="ai-full">
+      <div class="ai-full-head">
+        <div class="ai-full-title">
+          <span data-icon="ai" data-icon-size="18"></span>
+          <div><strong>AXIOM AI</strong><small>Asisten belajar · tanya apa saja</small></div>
+        </div>
+      </div>
+      <div id="homeChat"></div>
+    </div>
+  </section>
+
+  <section class="hp-page pg-text" data-pg="panduan" aria-label="Panduan">
+    <div class="hero-tag">Panduan</div>
+    <h1>Panduan Praktikum AXIOM</h1>
+    <p class="pg-body" data-i18n="html.guide"><b>1. Pilih Modul & Mode Belajar:</b> Klik <i>Mulai Bereksperimen</i> lalu pilih <b>Eksperimen Bebas</b> untuk eksplorasi mandiri atau <b>Terbimbing (LKPD)</b> untuk panduan inkuiri langkah demi langkah.<br><br><b>2. Atur Parameter Optik:</b> Ubah sudut datang, kelengkungan cermin, jarak benda, atau panjang gelombang laser pada panel parameter di sisi kiri meja optik.<br><br><b>3. Catat & Analisis Data:</b> Klik tombol <b>Catat Data</b> di bagian bawah untuk menyimpan titik pengukuran ke tabel maupun grafik, lalu unduh sebagai <code>.csv</code>.</p>
+    <div class="hero-actions">
+      <button class="hero-cta" onclick="enterActiveMod()"><span>Mulai Sekarang</span><span data-icon="arrowRight" data-icon-size="16"></span></button>
+      <button class="hero-sec" onclick="showOvl('ovlHelp')"><span>Bantuan & Pintasan</span></button>
+    </div>
+  </section>
+
+  <section class="hp-page pg-text" data-pg="tentang" aria-label="Tentang">
+    <div class="hero-tag">Tentang</div>
+    <h1>Tentang AXIOM</h1>
+    <p class="pg-body" data-i18n="html.about"><b>AXIOM</b> adalah laboratorium optik virtual interaktif berbasis web yang dirancang untuk memvisualisasikan perambatan sinar, pembentukan bayangan, dan fenomena gelombang cahaya secara waktu nyata.<br><br>Dilengkapi diagram sinar otomatis, kalkulator verifikasi rumus, tabel pencatatan data pengamatan, serta mode panduan inkuiri (LKPD) yang berjalan langsung di peramban tanpa instalasi.</p>
+    <div class="hero-actions">
+      <button class="hero-cta" onclick="location.hash='#/'"><span>Lihat Modul</span><span data-icon="arrowRight" data-icon-size="16"></span></button>
+    </div>
+  </section>
 </div>
 
 <!-- ==================== LAB (RUANG EKSPERIMEN) ==================== -->
@@ -146,7 +182,7 @@
       <small>Data</small>
     </button>
     <div class="rail-sep"></div>
-    <button class="rail-btn compact" onclick="showOvl('ovlLang')" title="Bahasa">
+    <button class="rail-btn compact" onclick="toggleLang()" title="Ganti bahasa">
       <span data-icon="lang" data-icon-size="15"></span>
     </button>
     <button class="rail-btn compact" onclick="showKeys()" title="Pintasan Keyboard (?)">
@@ -312,30 +348,31 @@
 </div>
 
 <!-- ==================== OVERLAYS ==================== -->
-<div class="ovl" id="ovlGuide"><div class="mcard2">
-  <div class="ic2" data-icon="book" data-icon-size="26"></div>
-  <h2>Panduan Praktikum AXIOM</h2>
-  <p data-i18n="html.guide"><b>1. Pilih Modul & Mode Belajar:</b> Klik <i>Mulai Bereksperimen</i> lalu pilih <b>Eksperimen Bebas</b> untuk eksplorasi mandiri atau <b>Terbimbing (LKPD)</b> untuk panduan inkuiri langkah demi langkah.<br><br><b>2. Atur Parameter Optik:</b> Ubah sudut datang, kelengkungan cermin, jarak benda, atau panjang gelombang laser pada panel parameter di sisi kiri meja optik.<br><br><b>3. Catat & Analisis Data:</b> Klik tombol <b>Catat Data</b> di bagian bawah untuk menyimpan titik pengukuran ke tabel maupun grafik, lalu unduh sebagai <code>.csv</code>.</p>
-  <button class="pri" onclick="hideOvl('ovlGuide');enterActiveMod()">Mulai Sekarang</button>
-  <button class="gho" onclick="hideOvl('ovlGuide')">Tutup</button>
-</div></div>
-
-<div class="ovl" id="ovlAbout"><div class="mcard2">
-  <div class="ic2" data-icon="axiom" data-icon-size="26"></div>
-  <h2>Tentang AXIOM</h2>
-  <p data-i18n="html.about"><b>AXIOM</b> adalah laboratorium optik virtual interaktif berbasis web yang dirancang untuk memvisualisasikan perambatan sinar, pembentukan bayangan, dan fenomena gelombang cahaya secara waktu nyata.<br><br>Dilengkapi diagram sinar otomatis, kalkulator verifikasi rumus, tabel pencatatan data pengamatan, serta mode panduan inkuiri (LKPD) yang berjalan langsung di peramban tanpa instalasi.</p>
-  <button class="pri" onclick="hideOvl('ovlAbout')">Mengerti</button>
-</div></div>
-
 <div class="ovl" id="ovlHelp"><div class="mcard2">
   <div class="ic2" data-icon="help" data-icon-size="26"></div>
   <h2>Bantuan & Pintasan</h2>
   <div class="keys">
-    <span>Ganti modul di beranda</span><kbd>← →</kbd>
+    <b class="keys-h">Umum</b>
+    <span>Bantuan & pintasan</span><kbd>?</kbd>
+    <span>Tutup dialog / panel</span><kbd>Esc</kbd>
+    <span>Layar penuh</span><kbd>F</kbd>
+    <span>Ganti bahasa (ID / EN)</span><kbd>L</kbd>
+    <span>Suara aktif / mati</span><kbd>M</kbd>
+    <b class="keys-h">Beranda</b>
+    <span>Modul sebelumnya / berikutnya</span><kbd>← →</kbd>
+    <span>Langsung ke modul 1–5</span><kbd>1 – 5</kbd>
+    <span>Mulai bereksperimen</span><kbd>Enter</kbd>
+    <span>Eksperimen · AXIOM AI · Panduan · Tentang</span><kbd>E A G T</kbd>
+    <b class="keys-h">Laboratorium</b>
     <span>Catat data pengamatan</span><kbd>Space</kbd>
     <span>Reset simulasi</span><kbd>R</kbd>
-    <span>Layar penuh</span><kbd>F</kbd>
-    <span>Tutup dialog / panel</span><kbd>Esc</kbd>
+    <span>Maju satu langkah animasi</span><kbd>.</kbd>
+    <span>Percobaan sebelumnya / berikutnya</span><kbd>← →</kbd>
+    <span>Ganti warna laser</span><kbd>↑ ↓</kbd>
+    <span>Panel parameter</span><kbd>P</kbd>
+    <span>Grafik · Solver · AXIOM AI · Data</span><kbd>G K I D</kbd>
+    <span>Rekam layar</span><kbd>V</kbd>
+    <span>Kembali ke beranda</span><kbd>H</kbd>
   </div>
   <button class="pri" onclick="hideOvl('ovlHelp')">Siap Bereksperimen</button>
 </div></div>
@@ -346,19 +383,6 @@
   <p id="tutText"></p>
   <button class="gho" onclick="hideOvl('ovlTutor')">Tutup</button>
   <button class="pri" onclick="hideOvl('ovlTutor')">Mulai Eksperimen</button>
-</div></div>
-
-<div class="ovl" id="ovlKeys"><div class="mcard2">
-  <div class="ic2" data-icon="keyboard" data-icon-size="28"></div>
-  <h2>Pintasan Keyboard</h2>
-  <div class="keys">
-    <span>Catat data pengamatan</span><kbd>Space</kbd>
-    <span>Reset simulasi</span><kbd>R</kbd>
-    <span>Layar penuh</span><kbd>F</kbd>
-    <span>Bantuan</span><kbd>?</kbd>
-    <span>Tutup panel/overlay</span><kbd>Esc</kbd>
-  </div>
-  <button class="pri" onclick="hideOvl('ovlKeys')">Mengerti</button>
 </div></div>
 
 <div class="ovl" id="ovlTan"><div class="mcard2">
@@ -384,25 +408,6 @@
     <span class="mc-title"><span data-icon="book" data-icon-size="16"></span> Pembelajaran Terbimbing (LKPD)</span>
     <small>Panduan inkuiri bertahap — identifikasi variabel, data, analisis</small>
   </button>
-</div></div>
-
-<div class="ovl" id="ovlAI"><div class="ai-full">
-  <div class="ai-full-head">
-    <div class="ai-full-title">
-      <span data-icon="ai" data-icon-size="18"></span>
-      <div><strong>AXIOM AI</strong><small>Asisten belajar · tanya apa saja</small></div>
-    </div>
-    <button class="ai-x" onclick="hideOvl('ovlAI')" title="Tutup" data-icon="close" data-icon-size="14"></button>
-  </div>
-  <div id="homeChat"></div>
-</div></div>
-
-<div class="ovl" id="ovlLang"><div class="mcard2">
-  <div class="ic2" data-icon="lang" data-icon-size="26"></div>
-  <h2>Bahasa</h2>
-  <p style="text-align:center">Pilih bahasa tampilan aplikasi.</p>
-  <div id="langList"></div>
-  <button class="gho" onclick="hideOvl('ovlLang')">Tutup</button>
 </div></div>
 
 <div id="toast"></div>

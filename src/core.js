@@ -20,7 +20,7 @@ export function toast(m){const t=$('toast');t.textContent=m;t.classList.add('sho
  clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2400)}
 export function showOvl(id){$(id).classList.add('show')}
 export function hideOvl(id){$(id).classList.remove('show')}
-export function showKeys(){showOvl('ovlKeys')}
+export function showKeys(){showOvl('ovlHelp')}
 export function toggleFS(){const el=document.documentElement;
  try{if(document.fullscreenElement){const p=document.exitFullscreen();if(p&&p.catch)p.catch(()=>{})}
  else{const p=el.requestFullscreen();if(p&&p.catch)p.catch(()=>toast('Fullscreen diblokir browser'))}}

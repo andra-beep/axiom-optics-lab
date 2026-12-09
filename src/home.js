@@ -271,7 +271,7 @@ let autoT=null,railHover=false;
 function scheduleAuto(){
  clearTimeout(autoT);
  autoT=setTimeout(()=>{
-  const busy=!$('home').classList.contains('on')||document.hidden||railHover||document.querySelector('.ovl.show')
+  const busy=!$('home').classList.contains('on')||$('home').dataset.page!=='exp'||document.hidden||railHover||document.querySelector('.ovl.show')
    ||matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(busy)return scheduleAuto();
   const next=(curIdx+1)%N;
@@ -307,6 +307,7 @@ export function setMod(idx){
  renderShowcase(false,dir);
 }
 export function applyCar(){renderShowcase(true,1)}
+export function jumpMod(i){if(i!==curIdx&&MODULES[i])moveMod(i-curIdx)}
 export function moveMod(d,src){
  const next=((curIdx+d)%N+N)%N;
  expandFrom(src||document.querySelector(`#modGrid .mod-card[data-mod-idx="${next}"]`),next);
@@ -389,11 +390,15 @@ export function goHome(){
  if(location.hash==='#/lab'){
   location.hash='#/';
  }
- _showHome();
+ _showHome(PAGES[location.hash]||'exp');
 }
 
+// lapisan latar (nebula/ilustrasi) lebih lebar dari layar; overflow-x:hidden masih bisa tergeser lewat fokus/anchor → kunci ke 0
+$('home').addEventListener('scroll',e=>{if(e.target.scrollLeft)e.target.scrollLeft=0});
+// Halaman di dalam beranda (header sama): #/ = Eksperimen, #/ai, #/panduan, #/tentang
+const PAGES={'#/ai':'ai','#/panduan':'panduan','#/tentang':'tentang'};
 export function route(){
- if(location.hash==='#/lab')_showLab();else _showHome();
+ if(location.hash==='#/lab')_showLab();else _showHome(PAGES[location.hash]||'exp');
 }
 
 function _showLab(){
@@ -406,8 +411,12 @@ function _showLab(){
  fitScene();resetRun(true);
 }
 
-function _showHome(){
+function _showHome(page='exp'){
  closeAllLayers();
+ const home=$('home');
+ if(home.dataset.page!==page){home.dataset.page=page;home.scrollTop=0}
+ home.querySelectorAll('.nav-link[data-page]').forEach(a=>a.classList.toggle('on',a.dataset.page===page));
+ if(page==='ai')setTimeout(()=>$('homeChat')?.querySelector('textarea')?.focus({preventScroll:true}),60);
  $('pDrawer')?.classList.remove('open');
  syncDrawerLayout();
  $('lab').classList.remove('on');$('home').classList.add('on');
@@ -452,12 +461,6 @@ document.addEventListener('click',e=>{
  }
 });
 
-document.addEventListener('keydown',e=>{
- if($('home').classList.contains('on')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){
-  if(e.key==='ArrowLeft')moveMod(-1);
-  if(e.key==='ArrowRight')moveMod(1);
- }
-});
 
 /* partikel bintang homepage */
 const fx=$('hpStars'),fctx=fx.getContext('2d');let pts=[];
