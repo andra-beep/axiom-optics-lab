@@ -50,20 +50,18 @@
         <span data-icon="lang" data-icon-size="14"></span>
         <span class="lang-code"></span>
       </button>
-      <button id="hpModePill" class="mode-pill" onclick="askMode()" title="Ganti mode pembelajaran">
-        <span id="hpModeLbl">Mode Bebas</span>
-      </button>
-      <button class="cbtn hp-fs-btn" onclick="toggleFS()" title="Layar Penuh" data-icon="fullscreen" data-icon-size="16"></button>
     </nav>
   </header>
 
+  <div class="hp-bg" id="hpBg" aria-hidden="true"></div>
+
   <main class="hp-main">
     <section class="hero-copy" id="heroStage">
-      <h1 id="heroTitle" class="stagger-item" style="--st:0">Pemantulan<br><span>Cahaya</span></h1>
+      <div class="hero-tag stagger-item" id="heroTag" style="--st:0">Modul 01 · Optika Geometri</div>
 
-      <p id="heroDesc" class="stagger-item" style="--st:1">Kenapa bayanganmu di cermin tampak terbalik? Cari tahu lewat 3 percobaan: cermin datar, cermin cekung, dan cermin cembung.</p>
+      <h1 id="heroTitle" class="stagger-item" style="--st:1">Pemantulan<br><span>Cahaya</span></h1>
 
-      <div class="hero-pills stagger-item" id="heroPills" style="--st:2"></div>
+      <p id="heroDesc" class="stagger-item" style="--st:2">Kenapa bayanganmu di cermin tampak terbalik? Cari tahu lewat 3 percobaan: cermin datar, cermin cekung, dan cermin cembung.</p>
 
       <div class="hero-actions stagger-item" style="--st:3">
         <button class="hero-cta" id="hpStartBtn" onclick="enterActiveMod()">
@@ -74,56 +72,18 @@
           <span>Lihat Panduan</span>
         </button>
       </div>
+    </section>
 
+    <section class="hp-rail-sec" aria-label="Daftar Modul Optik">
+      <div class="mod-rail" id="modGrid"></div>
       <div class="hero-pager">
         <button class="hp-arrow" onclick="moveMod(-1,this)" aria-label="Modul sebelumnya" data-icon="arrowLeft" data-icon-size="16"></button>
         <button class="hp-arrow" onclick="moveMod(1,this)" aria-label="Modul berikutnya" data-icon="arrowRight" data-icon-size="16"></button>
         <div class="hp-prog"><i id="hpProg"></i></div>
-        <span class="hp-count"><b id="hpNum">01</b> / <span id="hpTotal">04</span></span>
-      </div>
-    </section>
-
-    <section class="hero-visual" aria-label="Ilustrasi Optik Modul">
-      <div class="orb-showcase" id="orbShowcase">
-        <div class="orb-pulse-wave" id="orbPulseWave"></div>
-
-        <div class="formula-card fc-top" id="fcTop">
-          <span class="fc-sym" id="fcTopSym">θ</span>
-          <div>
-            <b id="fcTopEq">θᵢ = θᵣ</b>
-            <small id="fcTopSub">Hukum pemantulan cahaya</small>
-          </div>
-        </div>
-
-        <div class="optic-orb" id="opticOrb" onclick="enterActiveMod()" title="Klik untuk memulai eksperimen">
-          <div class="optic-ring-outer"></div>
-          <div class="optic-ring-inner"></div>
-          <div class="optic-sweep" id="opticSweep"></div>
-          <div class="optic-svg" id="opticSvg"></div>
-        </div>
-
-        <div class="formula-card fc-bot" id="fcBot">
-          <span class="fc-sym" id="fcBotSym">f</span>
-          <div>
-            <b id="fcBotEq">f = R / 2</b>
-            <small id="fcBotSub">Titik fokus cermin lengkung</small>
-          </div>
-        </div>
+        <span class="hp-count"><b id="hpNum">01</b><span> / <span id="hpTotal">05</span></span></span>
       </div>
     </section>
   </main>
-
-  <section class="hp-dock-sec" aria-label="Daftar Modul Optik">
-    <div class="dock-head">
-      <span>SEMUA MODUL</span>
-      <span id="dockCount">1 dari 4 modul tersedia</span>
-    </div>
-    <div class="mod-grid" id="modGrid"></div>
-  </section>
-
-  <footer class="hp-foot">
-    <small>© 2026 AXIOM · LABORATORIUM VIRTUAL FISIKA OPTIK</small>
-  </footer>
 </div>
 
 <!-- ==================== LAB (RUANG EKSPERIMEN) ==================== -->

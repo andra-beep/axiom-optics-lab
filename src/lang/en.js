@@ -433,6 +433,8 @@ export default {
  "Lihat Panduan":"View Guide",
  "Modul sebelumnya":"Previous module",
  "Modul berikutnya":"Next module",
+ "Optika Geometri":"Geometric Optics",
+ "Optika Fisis":"Physical Optics",
  "Tiga eksperimen bertahap: cermin datar, cermin cekung, dan cermin cembung — lengkap dengan ray diagram dan tabel data.":"Three step-by-step experiments: plane mirror, concave mirror, and convex mirror — complete with ray diagrams and data tables.",
  "Lup (lensa cembung)":"Magnifier (convex lens)",
  "Lup (s < f)":"Magnifier (s < f)",

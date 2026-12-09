@@ -93,84 +93,43 @@ const OPTICAL_ART={
 
 const HERO_DATA={
  reflection:{
+  field:'Optika Geometri',
   title:'Pemantulan<br><span>Cahaya</span>',
   desc:'Kenapa bayanganmu di cermin tampak terbalik? Cari tahu lewat 3 percobaan: cermin datar, cermin cekung, dan cermin cembung.',
-  pills:[
-   {ico:'flask',txt:'3 percobaan'},
-   {ico:'clock',txt:'±30 menit'},
-   {ico:'ray',txt:'Gambar sinar interaktif'},
-   {ico:'table',txt:'Tabel data'}
-  ],
-  cta:'Mulai Bereksperimen',
-  fTop:{sym:'θ',eq:'θᵢ = θᵣ',sub:'Hukum pemantulan cahaya'},
-  fBot:{sym:'f',eq:'f = R / 2',sub:'Titik fokus cermin lengkung'}
+  cta:'Mulai Bereksperimen'
  },
  refraction:{
+  field:'Optika Geometri',
   title:'Pembiasan<br><span>Cahaya</span>',
   desc:'Mengapa sedotan terlihat patah di dalam gelas berisi air? Amati pembelokan sinar lintas medium, dispersi prisma, hingga lensa optik.',
-  pills:[
-   {ico:'flask',txt:'4 percobaan'},
-   {ico:'refract',txt:'Hukum Snellius & TIR'},
-   {ico:'ray',txt:'Dispersi prisma'},
-   {ico:'table',txt:'Lensa cembung & cekung'}
-  ],
-  cta:'Mulai Bereksperimen',
-  fTop:{sym:'n',eq:'n₁ sin θ₁ = n₂ sin θ₂',sub:'Hukum pembiasan Snellius'},
-  fBot:{sym:'θc',eq:'sin θc = n₂ / n₁',sub:'Syarat sudut kritis TIR'}
+  cta:'Mulai Bereksperimen'
  },
  instruments:{
+  field:'Optika Geometri',
   title:'Alat<br><span>Optik</span>',
   desc:'Bagaimana lup, mikroskop, dan teropong membuat benda tampak lebih besar, dan bagaimana lubang jarum membentuk bayangan? Selidiki perbesaran anguler, akomodasi mata, dan ketajaman kamera obscura.',
-  pills:[
-   {ico:'flask',txt:'4 percobaan'},
-   {ico:'magnifier',txt:'Lup sampai kamera obscura'},
-   {ico:'ray',txt:'Akomodasi mata'},
-   {ico:'chart',txt:'Grafik perbesaran'}
-  ],
-  cta:'Mulai Bereksperimen',
-  fTop:{sym:'M',eq:'M = Sn / f + 1',sub:'Lup, akomodasi maksimum'},
-  fBot:{sym:'Sn',eq:'Sn = 25 cm',sub:'Titik dekat mata normal'}
+  cta:'Mulai Bereksperimen'
  },
  diffraction:{
+  field:'Optika Fisis',
   title:'Kisi<br><span>Difraksi</span>',
   desc:'Bagaimana celah mikroskopis memecah berkas laser menjadi pola terang-gelap? Eksplorasi difraksi celah tunggal, kisi monokromatik, dan spektrometer.',
-  pills:[
-   {ico:'flask',txt:'3 percobaan'},
-   {ico:'diffract',txt:'Konstanta kisi d = 1/N'},
-   {ico:'chart',txt:'Profil intensitas I(y)'},
-   {ico:'table',txt:'Spektrometer dispersi'}
-  ],
-  cta:'Mulai Bereksperimen',
-  fTop:{sym:'d',eq:'d sin θ = m λ',sub:'Syarat maksimum difraksi'},
-  fBot:{sym:'N',eq:'d = 1 / N',sub:'Jarak antar celah kisi'}
+  cta:'Mulai Bereksperimen'
  },
  interference:{
+  field:'Optika Fisis',
   title:'Interferensi<br><span>Cahaya</span>',
   desc:'Apa yang terjadi ketika dua gelombang cahaya koheren saling bertemu? Eksplorasi celah ganda Young, lapisan tipis anti-refleksi, dan cincin Newton.',
-  pills:[
-   {ico:'flask',txt:'3 percobaan'},
-   {ico:'interfere',txt:'Celah ganda Young'},
-   {ico:'ray',txt:'Lapisan tipis'},
-   {ico:'table',txt:'Cincin Newton'}
-  ],
-  cta:'Mulai Bereksperimen',
-  fTop:{sym:'Δy',eq:'Δy = λ L / d',sub:'Jarak antar pita terang'},
-  fBot:{sym:'rₘ',eq:'rₘ = √(m λ R / n)',sub:'Jari-jari cincin Newton'}
+  cta:'Mulai Bereksperimen'
  }
 };
 tr(HERO_DATA);
 
-const MOD_ICONS={reflection:'mirrorFlat',refraction:'refract',instruments:'magnifier',diffraction:'diffract',interference:'interfere'};
 const N=MODULES.length;
 let curIdx=0,switchT=null;
 
 export function syncModePill(){
  const isGuided=S.appMode==='guided';
- const hpPill=$('hpModePill'),hpLbl=$('hpModeLbl');
- if(hpPill&&hpLbl){
-  hpPill.classList.toggle('guided',isGuided);
-  hpLbl.textContent=isGuided?'Mode LKPD':'Mode Bebas';
- }
  const labPill=$('labModePill'),labLbl=$('labModeLbl');
  if(labPill&&labLbl){
   labPill.classList.toggle('guided',isGuided);
@@ -228,60 +187,38 @@ window.toggleResultCard=function(){
  sfx.click();
 };
 
-function buildBottomDock(){
- const grid=$('modGrid');
- if(!grid)return;
- const liveCount=MODULES.filter(m=>m.live).length;
- $('dockCount').textContent=t('{n} dari {N} modul tersedia',{n:liveCount,N});
-
- grid.innerHTML=MODULES.map((mod,idx)=>{
-  const num=String(idx+1).padStart(2,'0');
-  const stText=mod.live?(idx===curIdx?'Tersedia · sedang dibuka':'Tersedia'):'Segera hadir';
+// Carousel kartu vertikal: modul aktif jadi latar + teks hero, kartu = modul-modul berikutnya (urut melingkar)
+function buildRail(){
+ const rail=$('modGrid');
+ if(!rail)return;
+ rail.innerHTML=Array.from({length:N-1},(_,k)=>{
+  const idx=(curIdx+1+k)%N,mod=MODULES[idx];
   return `
-   <button class="mod-card ${idx===curIdx?'on':''}" data-mod-idx="${idx}" style="--mc-pm:${mod.pm}">
-    <span class="mc-ico">${icon(MOD_ICONS[mod.orb]||'axiom',18)}</span>
+   <button class="mod-card" data-mod-idx="${idx}" style="--mc-pm:${mod.pm};--mc-p1:${mod.p1};--k:${k}">
+    <span class="mc-art">${OPTICAL_ART[mod.orb]||''}</span>
     <span class="mc-body">
-     <span class="mc-num">${num}</span>
+     <i class="mc-bar"></i>
+     <span class="mc-num">${mod.tag}</span>
      <b>${mod.name}</b>
-     <span class="mc-st ${mod.live?'live':''}"><i></i><span>${stText}</span></span>
     </span>
    </button>`;
  }).join('');
-
- grid.querySelectorAll('.mod-card').forEach(card=>{
+ rail.scrollLeft=0;
+ rail.querySelectorAll('.mod-card').forEach(card=>{
   card.onclick=()=>{
    const idx=+card.dataset.modIdx;
-   if(idx===curIdx){
-    if(MODULES[idx].live)modEnter(idx);
-    else toast(t('Modul {m} sedang dalam tahap pengembangan',{m:MODULES[idx].name}));
-   }else{
-    expandFrom(card,idx);
-    setMod(idx);
-    sfx.click();
-    // HP: kartu ada di bawah hero, jadi tampilkan hero yang baru berganti
-    if(innerWidth<=960)$('heroStage').scrollIntoView({behavior:'smooth'});
-   }
+   expandFrom(card,idx);
+   setMod(idx);
+   sfx.click();
+   // HP: kartu ada di bawah hero, jadi tampilkan hero yang baru berganti
+   if(innerWidth<=960)$('home').scrollTo({top:0,behavior:'smooth'}); // scrollIntoView ikut menggeser ke samping
   };
  });
 }
 
 export function buildCarousel(){
- buildBottomDock();
  syncModePill();
  renderShowcase(true,1);
-}
-
-function triggerOpticalFX(){
- const pulse=$('orbPulseWave'),orb=$('opticOrb'),sweep=$('opticSweep'),svg=$('opticSvg');
- [pulse,orb,sweep,svg].forEach(el=>{
-  if(!el)return;
-  el.classList.remove('fire','morphing','ignite');
-  void el.offsetWidth;
- });
- if(pulse)pulse.classList.add('fire');
- if(orb)orb.classList.add('morphing');
- if(sweep)sweep.classList.add('fire');
- if(svg)svg.classList.add('ignite');
 }
 
 function renderShowcase(instant,dir=1){
@@ -293,66 +230,38 @@ function renderShowcase(instant,dir=1){
  homeEl.style.setProperty('--hm-p2',m.p2);
  homeEl.style.setProperty('--dir',String(dir));
 
- const hero=$('heroStage'),fcTop=$('fcTop'),fcBot=$('fcBot');
+ const hero=$('heroStage'),bg=$('hpBg');
  const applyContent=()=>{
+  $('heroTag').textContent=`${m.tag} · ${info.field}`;
   $('heroTitle').innerHTML=info.title||m.name;
   $('heroDesc').textContent=info.desc||m.desc;
-
-  $('heroPills').innerHTML=(info.pills||[]).map(p=>`
-   <span class="hp-pill">${icon(p.ico,13)}<span>${p.txt}</span></span>`).join('');
-
   const cta=$('hpStartBtn');
   cta.classList.toggle('locked',!m.live);
   $('hpStartTxt').textContent=m.live?(info.cta||'Mulai Bereksperimen'):'Segera Hadir';
   $('hpStartIco').innerHTML=icon(m.live?'arrowRight':'lock',15);
-
-  $('opticSvg').innerHTML=OPTICAL_ART[m.orb]||OPTICAL_ART.reflection;
-
-  if(info.fTop){
-   $('fcTopSym').textContent=info.fTop.sym;
-   $('fcTopEq').textContent=info.fTop.eq;
-   $('fcTopSub').textContent=info.fTop.sub;
-  }
-  if(info.fBot){
-   $('fcBotSym').textContent=info.fBot.sym;
-   $('fcBotEq').textContent=info.fBot.eq;
-   $('fcBotSub').textContent=info.fBot.sub;
-  }
+  bg.innerHTML=OPTICAL_ART[m.orb]||OPTICAL_ART.reflection;
+  bg.classList.remove('ignite');void bg.offsetWidth;bg.classList.add('ignite');
  };
 
+ buildRail();
  if(instant){
   applyContent();
  }else{
   clearTimeout(switchT);
   hero.classList.remove('prep');
   hero.classList.add('out');
-  if(fcTop)fcTop.classList.add('card-out');
-  if(fcBot)fcBot.classList.add('card-out');
-  triggerOpticalFX();
-
   switchT=setTimeout(()=>{
    applyContent();
    hero.classList.remove('out');
    hero.classList.add('prep');
    void hero.offsetWidth;
    hero.classList.remove('prep');
-   if(fcTop)fcTop.classList.remove('card-out');
-   if(fcBot)setTimeout(()=>fcBot.classList.remove('card-out'),70);
   },185);
  }
 
  $('hpNum').textContent=String(curIdx+1).padStart(2,'0');
  $('hpTotal').textContent=String(N).padStart(2,'0');
  $('hpProg').style.width=`${(curIdx+1)/N*100}%`;
-
- document.querySelectorAll('#modGrid .mod-card').forEach((card,i)=>{
-  const active=i===curIdx;
-  card.classList.toggle('on',active);
-  const stLabel=card.querySelector('.mc-st span');
-  if(stLabel&&MODULES[i].live){
-   stLabel.textContent=active?'Tersedia · sedang dibuka':'Tersedia';
-  }
- });
 }
 
 // Kartu modul "membuka": warna modul membesar dari kartu/tombol asal sampai memenuhi layar, lalu memudar ke latar.
