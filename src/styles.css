@@ -724,6 +724,21 @@ select.lk-in option{background:#0c1222}
 .lk-unit span{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--dim);pointer-events:none}
 .lk-fb{font-size:13.5px;font-weight:600;margin:10px 0 4px}
 .lk-fb.ok{color:var(--ok)}.lk-fb.bad{color:var(--bad)}
+.lk-ai{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:8px}
+.lk-ai-btn svg{color:var(--hm-pm)}
+.lk-ai-btn:disabled{opacity:.55;cursor:default}
+.lk-fbk{--c:var(--hm-pm);align-self:stretch;padding:12px 14px;border-radius:12px;font-size:13.5px;line-height:1.55;
+  background:color-mix(in srgb,var(--c) 7%,transparent);border:1px solid color-mix(in srgb,var(--c) 30%,transparent);border-left:3px solid var(--c)}
+.lk-fbk.ok{--c:var(--ok)}.lk-fbk.mid{--c:var(--warn)}.lk-fbk.bad{--c:var(--bad)}.lk-fbk.loc{--c:var(--dim)}
+.lk-fbk-h{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12.5px;color:var(--mut)}
+.lk-fbk-h svg{color:var(--c)}
+.lk-lv{margin-left:auto;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}
+.lk-fbk p{display:flex;gap:8px;margin:4px 0;color:var(--tx)}
+.lk-fbk p i{flex:none;width:14px;font-style:normal;font-weight:700}
+.lk-fbk p.fb-g i{color:var(--ok)}.lk-fbk p.fb-w i{color:var(--warn)}.lk-fbk p.fb-q{color:var(--hm-pm);font-weight:600}
+.lk-fbk small{display:block;margin-top:6px;font-size:11.5px;color:var(--dim)}
+.lk-spin{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:lkspin .8s linear infinite}
+@keyframes lkspin{to{transform:rotate(360deg)}}
 .lk-bad{color:var(--bad)!important}
 
 /* tabel */
@@ -868,4 +883,6 @@ select.lk-in option{background:#0c1222}
   #lkpdPrint li{margin-bottom:6px}
   #lkpdPrint h3{font-size:11.5pt;margin:12px 0 4px}
   #lkpdPrint .rp-ind{font-size:8.5pt;color:#666;font-weight:400}
+  #lkpdPrint .rp-fb{margin:0 0 6px 14px;padding:4px 8px;border-left:2px solid #999;font-size:9.5pt;color:#333}
+  #lkpdPrint .rp-fb i{display:block;color:#666}
 }

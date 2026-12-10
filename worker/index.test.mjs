@@ -1,7 +1,7 @@
 // Jalankan: node --test worker/
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { parseBody } from './index.js';
+import worker, { parseBody, parseFeedback, cleanFeedback } from './index.js';
 
 const ORIGIN = 'https://andra-beep.github.io';
 const env = (ok = true) => ({ GEMINI_API_KEY: 'k', LIMITER: { limit: async () => ({ success: ok }) } });
@@ -67,4 +67,42 @@ test('pindah ke model cadangan saat model pilihan penuh', async () => {
   assert.equal(await res.text(), 'ok');
   assert.equal(res.headers.get('X-AI-Model'), 'gemini-3.5-flash-lite');
   assert.match(urls[1], /gemini-3\.5-flash-lite/);
+});
+
+const fbItem = (id = 'post.A') => ({ id, q: 'Simpulkan', rubric: '1. Klaim', answer: 'Cermin setengah tinggi badan', data: 'No 1' });
+const gem = obj => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(obj) }] } }] }));
+
+test('parseFeedback menolak input tidak valid', () => {
+  assert.equal(parseFeedback({ items: [] }), null);
+  assert.equal(parseFeedback({ items: Array(7).fill(fbItem()) }), null);
+  assert.equal(parseFeedback({ items: [{ ...fbItem(), id: 'a b' }] }), null);
+  assert.equal(parseFeedback({ items: [{ ...fbItem(), answer: ' ' }] }), null);
+  assert.equal(parseFeedback({ items: [{ ...fbItem(), answer: 'x'.repeat(3001) }] }), null);
+  assert.equal(parseFeedback({ items: [{ ...fbItem(), data: 5 }] }), null);
+  assert.equal(parseFeedback({ model: 'gemini-x', items: [fbItem()] }), null);
+  assert.equal(parseFeedback({ items: [fbItem()] }).model, 'gemini-3.8-flash');
+});
+
+test('mode feedback mengirim skema JSON dan mengembalikan hasil yang sudah dibersihkan', async () => {
+  let sent;
+  globalThis.fetch = async (url, init) => {
+    sent = { url, body: JSON.parse(init.body) };
+    return gem({ hasil: [{ id: 'post.A', tingkat: 'Berkembang', kriteria: [true, 0], baik: 'Klaim jelas.', perbaiki: ['a', 'b', 'c'], pertanyaan: 'Data mana?' }] });
+  };
+  const res = await worker.fetch(req({ mode: 'feedback', lang: 'en', items: [fbItem()] }), env());
+  assert.equal(res.status, 200);
+  const out = await res.json();
+  assert.equal(out.model, 'gemini-3.8-flash');
+  assert.deepEqual(out.hasil[0].kriteria, [true, false]);
+  assert.equal(out.hasil[0].perbaiki.length, 2);
+  assert.match(sent.url, /gemini-3\.8-flash:generateContent\?key=k$/);
+  assert.equal(sent.body.generationConfig.responseMimeType, 'application/json');
+  assert.match(sent.body.systemInstruction.parts[0].text, /bahasa Inggris/);
+  assert.match(sent.body.contents[0].parts[0].text, /### ITEM post\.A[\s\S]*DATA PERCOBAAN SISWA:\nNo 1[\s\S]*<<<\nCermin setengah tinggi badan\n>>>/);
+});
+
+test('mode feedback menolak keluaran model yang tidak lengkap', async () => {
+  globalThis.fetch = async () => gem({ hasil: [{ id: 'post.A', tingkat: 'Hebat', pertanyaan: '?' }] });
+  assert.equal((await worker.fetch(req({ mode: 'feedback', items: [fbItem()] }), env())).status, 502);
+  assert.equal(cleanFeedback({ hasil: [] }, ['x']), null);
 });

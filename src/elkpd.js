@@ -11,6 +11,7 @@ import {EXPS,MODULES} from './config.js';
 import {t,LANG} from './i18n.js';
 import {icon} from './icons.js';
 import {ELKPD} from './elkpd_data.js';
+import {askFeedback,rubricText,localCheck,words,FB_MIN,FB_MAX} from './elkpd_ai.js';
 
 const STAGES=['Identitas','Orientasi','Hipotesis','Eksperimen','Uji Hipotesis','Kesimpulan','Evaluasi','Pengumpulan'];
 const STAGE_TAG=['Mulai Pembelajaran','Tahap 1 — Mengamati Fenomena','Tahap 2 — Merumuskan Masalah dan Hipotesis','Tahap 3 — Melakukan Penyelidikan',
@@ -29,11 +30,13 @@ export const hasElkpd=mod=>Boolean(ELKPD[mod]);
 const all=store.get('elkpd_v2',{});
 function st(mod=S.mod){
  if(all[mod]&&all[mod].mysR==null)all[mod].mysR=MYS_R[Math.floor(Math.random()*MYS_R.length)]; // simpanan tanpa R misterius
+ if(all[mod]&&!all[mod].fb)Object.assign(all[mod],{fb:{},fbStage:{}}); // simpanan sebelum ada umpan balik AI
  return all[mod]||(all[mod]={stage:0,id:{nama:'',kelas:'',kelompok:'',sekolah:''},
   obs:'',sort:{},meaning:'',diag:[],prob:'',hypo:'',vb:'',vt:'',vk:'',locked:false,base:{},
   mysR:MYS_R[Math.floor(Math.random()*MYS_R.length)],pre:{},post:{},fTries:[],
   tested:false,results:[],claimPart:null,stance:null,evidence:'',reason:'',
-  concl:[],reflDiag:'',hypRev:'',eva:[],evr:[],checked:false,score:null,byInd:{},printed:false});
+  concl:[],reflDiag:'',hypRev:'',eva:[],evr:[],checked:false,score:null,byInd:{},printed:false,
+  fb:{},fbStage:{}}); // fb[data-k] = riwayat umpan balik AI; fbStage[i] = tahap i sudah diperiksa otomatis
 }
 const save=()=>store.set('elkpd_v2',all);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -215,18 +218,18 @@ const STAGE_VIEW=[
    ${o.videos.map(u=>{const id=(u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/)||[])[1];
     return id?`<div class="lk-video"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="Video" allowfullscreen loading="lazy"></iframe></div>`:''}).join('')}
    <div class="lk-callout">${icon('help',18)}<div><b>${esc(t(o.question))}</b><span>${esc(t(o.prompt))}</span></div></div>
-   ${area('obs',s.obs)}`)}
+   ${area('obs',s.obs)}${fbBox(s,'obs')}`)}
   ${sec(esc(t(so.q)),`<div class="lk-sort"><div class="lk-sort-h"><span>${t('Fenomena')}</span><span>${t('Jenis cermin')}</span><span>${t('Sifat bayangan')}</span></div>
    ${so.items.map((it,k)=>`<div class="lk-sort-r"><b>${esc(t(it))}</b>${sel('m'+k,so.mirrors)}${sel('t'+k,so.traits)}</div>`).join('')}</div>`,so.ind)}
-  ${sec(esc(t(o.meaning.q)),area('meaning',s.meaning),o.meaning.ind)}
+  ${sec(esc(t(o.meaning.q)),area('meaning',s.meaning)+fbBox(s,'meaning'),o.meaning.ind)}
   ${sec(t('Diagnostik Konsepsi Awal'),`<div class="lk-note">${icon('compass',15)}<span>${t('Jawablah berdasarkan pengetahuan awalmu. Jawaban ini membantu mengetahui pemahaman awal sebelum penyelidikan, jadi tidak dinilai.')}</span></div>
    ${d.diag.map((q,i)=>mcq('diag',q,i,s.diag[i],false)).join('')}`)}`},
  // 2 Hipotesis
  (s,d)=>{const dis=s.locked?'disabled':'';
   const sel=(k,list)=>`<select class="lk-in" data-k="${k}" ${dis}><option value="">${t('Pilih…')}</option>${list.map(v=>`<option value="${esc(v)}" ${s[k]===v?'selected':''}>${esc(t(v))}</option>`).join('')}</select>`;
   return `${sec(t('Rumusan Masalah & Hipotesis'),`<div class="lk-grid2">
-    ${field(t('Rumusan masalah'),`<textarea class="lk-in" data-k="prob" rows="4" ${dis} placeholder="${esc(t(d.hyp.problemHint))}">${esc(s.prob)}</textarea>`)}
-    ${field(t('Hipotesis'),`<textarea class="lk-in" data-k="hypo" rows="4" ${dis} placeholder="${esc(t(d.hyp.hypoHint))}">${esc(s.hypo)}</textarea>`)}</div>`,d.hyp.ind)}
+    ${field(t('Rumusan masalah'),`<textarea class="lk-in" data-k="prob" rows="4" ${dis} placeholder="${esc(t(d.hyp.problemHint))}">${esc(s.prob)}</textarea>${fbBox(s,'prob',s.locked)}`)}
+    ${field(t('Hipotesis'),`<textarea class="lk-in" data-k="hypo" rows="4" ${dis} placeholder="${esc(t(d.hyp.hypoHint))}">${esc(s.hypo)}</textarea>${fbBox(s,'hypo',s.locked)}`)}</div>`,d.hyp.ind)}
   ${sec(t('Variabel Penyelidikan'),`<div class="lk-grid3 lk-vars">
     ${field(t('Variabel bebas'),sel('vb',d.hyp.indep),t('Yang sengaja kamu ubah'))}
     ${field(t('Variabel terikat'),sel('vt',d.hyp.dep),t('Yang kamu ukur'))}
@@ -241,14 +244,14 @@ const STAGE_VIEW=[
     <header class="lk-act-h"><span class="lk-act-id">${a.id}</span><div class="lk-act-tt"><small>${esc(kick)}</small><h4>${esc(q||kick)}</h4></div>${status}</header>
     ${inds(a.ind)}
     <ol class="lk-tl">
-     <li class="${preOk?'done':''}"><span class="lk-tl-n">${preOk?icon('check',13):1}</span><div class="lk-tl-b"><b>${esc(t(a.preLabel))}</b><p>${esc(t(a.pre))}</p>${area('pre.'+a.id,s.pre[a.id]||'')}</div></li>
+     <li class="${preOk?'done':''}"><span class="lk-tl-n">${preOk?icon('check',13):1}</span><div class="lk-tl-b"><b>${esc(t(a.preLabel))}</b><p>${esc(t(a.pre))}</p>${area('pre.'+a.id,s.pre[a.id]||'')}${fbBox(s,'pre.'+a.id)}</div></li>
      <li class="${n>=N?'done':''}"><span class="lk-tl-n">${n>=N?icon('check',13):2}</span><div class="lk-tl-b"><b>${t('Kumpulkan data')}</b><p>${esc(t(a.steps))}</p>
       <ul class="lk-plan">${a.plan.map((p,j)=>`<li class="${j<n?'ok':j===n?'cur':''}"><span class="lk-ck">${j<n?icon('check',11):j+1}</span><span>${esc(t(p.txt))}</span>${j===n&&preOk?`<em>${t('Berikutnya')}</em>`:''}</li>`).join('')}</ul>
       <div class="lk-labbar"><div class="lk-mini"><span>${t('{n} dari {N} langkah',{n,N})}</span><div class="lk-bar"><i style="width:${n/N*100}%"></i></div></div>
        <button class="lk-btn ${preOk?'pri':'gho'}" data-act-lab="${a.id}">${icon(preOk?'flask':'lock',15)} ${t('Buka di Laboratorium')}</button></div>
       ${dataTable(a,R)}
       ${a.fit?fitBox(s):''}</div></li>
-     <li class="${postOk?'done':''}"><span class="lk-tl-n">${postOk?icon('check',13):3}</span><div class="lk-tl-b"><b>${t('Kesimpulan')}</b><p>${esc(t(a.post))}</p>${area('post.'+a.id,s.post[a.id]||'',t(CER_PH),false,4)}</div></li>
+     <li class="${postOk?'done':''}"><span class="lk-tl-n">${postOk?icon('check',13):3}</span><div class="lk-tl-b"><b>${t('Kesimpulan')}</b><p>${esc(t(a.post))}</p>${area('post.'+a.id,s.post[a.id]||'',t(CER_PH),false,4)}${fbBox(s,'post.'+a.id)}</div></li>
     </ol></article>`}).join(''),
  // 4 Uji Hipotesis
  (s,d)=>{const c=d.claim;
@@ -258,18 +261,18 @@ const STAGE_VIEW=[
      <h5>${esc(t(x.title))}</h5><code>${esc(t(x.goal))}</code><p>${esc(t(x.text))}</p>
      <button class="lk-btn gho sm" data-mis="${i}">${icon('flask',14)} ${t('Buka di Laboratorium')}</button></div>`}).join('')}</div>
    <div class="lk-center"><button class="lk-btn pri" data-act="test">${icon('target',16)} ${t('Yuk, kita uji!')}</button></div>`)}
-  ${sec(t('Jelaskan alasan ilmiah mengapa rancanganmu berhasil atau belum berhasil.'),area('reason',s.reason))}
+  ${sec(t('Jelaskan alasan ilmiah mengapa rancanganmu berhasil atau belum berhasil.'),area('reason',s.reason)+fbBox(s,'reason'))}
   ${sec(t('Menilai Klaim Teman'),`<figure class="lk-claim"><span class="lk-ava">${esc(c.who[0])}</span><div><figcaption>${esc(c.who)}</figcaption><blockquote>${esc(t(c.text))}</blockquote></div></figure>
    ${qa('a',esc(t(c.part.q)),radios('claimPart',c.part.o,s.claimPart,c.part.ok,false))}
    ${qa('b',esc(t(c.stanceQ)),radios('stance',c.stance,s.stance,c.ok,false))}
-   ${qa('c',esc(t(c.evidence)),area('evidence',s.evidence))}`,c.ind)}`},
+   ${qa('c',esc(t(c.evidence)),area('evidence',s.evidence)+fbBox(s,'evidence'))}`,c.ind)}`},
  // 5 Kesimpulan & refleksi
  (s,d)=>`${sec(t('Kesimpulan Pembelajaran'),`<div class="lk-cer">${[['Klaim','Pernyataan jawabanmu.'],['Bukti','Data pendukung (sebutkan nomor data).'],['Penalaran','Konsep fisika yang menghubungkan bukti dengan klaim.']].map(([a,b])=>`<div><b>${t(a)}</b><span>${t(b)}</span></div>`).join('')}</div>
-   ${d.concl.map((q,i)=>qa(i+1,esc(t(q.q)),area('concl.'+i,s.concl[i]||'',t(CER_PH),false,4),q.ind)).join('')}`)}
+   ${d.concl.map((q,i)=>qa(i+1,esc(t(q.q)),area('concl.'+i,s.concl[i]||'',t(CER_PH),false,4)+fbBox(s,'concl.'+i),q.ind)).join('')}`)}
   ${sec(t('Refleksi Diri'),`<div class="lk-tbl"><table><tr><th>${t('Soal')}</th><th>${t('Jawaban awalmu')}</th><th>${t('Kunci')}</th></tr>
    ${d.diag.map((q,i)=>{const ok=s.diag[i]===q.ok;return `<tr><td>${i+1}</td><td><span class="lk-pill ${ok?'ok':'bad'}">${ok?'✓':'✗'}</span> ${esc(t(q.o[s.diag[i]]??'—'))}</td><td>${esc(t(q.o[q.ok]))}</td></tr>`}).join('')}</table></div>
-   ${qa(1,esc(t(d.reflect.diagQ)),area('reflDiag',s.reflDiag))}
-   ${qa(2,esc(t(d.reflect.hypQ)),`<div class="lk-quote"><small>${t('Hipotesis awalmu')}</small>${esc(s.hypo)}</div>${area('hypRev',s.hypRev)}`)}`,d.reflect.ind)}`,
+   ${qa(1,esc(t(d.reflect.diagQ)),area('reflDiag',s.reflDiag)+fbBox(s,'reflDiag'))}
+   ${qa(2,esc(t(d.reflect.hypQ)),`<div class="lk-quote"><small>${t('Hipotesis awalmu')}</small>${esc(s.hypo)}</div>${area('hypRev',s.hypRev)}${fbBox(s,'hypRev')}`)}`,d.reflect.ind)}`,
  // 6 Evaluasi dua tingkat
  (s,d)=>`${s.checked?scoreBox(s,d):''}
   ${d.eval.map((q,i)=>`<div class="lk-sec lk-eval">${qa(i+1,esc(t(q.q)),`<div class="lk-tier">${t('Tingkat 1 · Jawaban')}</div>${radios('eva.'+i,q.o,s.eva[i],q.ok,s.checked)}
@@ -304,16 +307,101 @@ function scoreBox(s,d){
 }
 
 /* ---------- tabel data per kegiatan (No = nomor data di tabel lab) ---------- */
-function dataTable(a,R){
- if(!R.length)return'';
+function tableRows(a,R){
  let head,body;
  if(a.exp==='DATAR'){head=['No','s (m)','h (m)','D (cm)','Terlihat utuh'];body=R.map(r=>[r.n,fmt(r.s,1),fmt(r.h,1),r.D,r.utuh?t('Ya'):t('Tidak')])}
  else{head=['No',...(a.flag==='mystery'?[]:['R (m)']),'s (m)','s′ (m)','M','Sifat'];
   body=R.map(r=>[r.n,...(a.flag==='mystery'?[]:[r.R!=null?fmt(r.R,1):'—']),fmt(r.s,2),fmt(r.sp,2),fmt(r.M,3),r.sifat])}
+ return {head,body};
+}
+function dataTable(a,R){
+ if(!R.length)return'';
+ const {head,body}=tableRows(a,R);
  return `<div class="lk-tbl"><table><tr>${head.map(h=>`<th>${t(h)}</th>`).join('')}</tr>${body.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>`;
 }
 
 /* ---------- interaksi ---------- */
+/* ---------- umpan balik AI per isian terbuka (rubrik di elkpd_data.js) ---------- */
+// isian per tahap yang diperiksa otomatis saat siswa menekan Lanjut (tahap Hipotesis: saat Kunci Rancangan)
+const STAGE_FB={1:['obs','meaning'],2:['prob','hypo'],3:['pre.A','post.A','pre.B','post.B','pre.C','post.C'],
+ 4:['reason','evidence'],5:['concl.0','concl.1','concl.2','concl.3','reflDiag','hypRev']};
+const getPath=(s,k)=>{const p=k.split('.');return String((p.length===1?s[k]:s[p[0]][p[1]])??'')};
+const fbList=(s,k)=>s.fb[k]||[];
+const fbLeft=(s,k)=>FB_MAX-fbList(s,k).filter(x=>!x.auto&&!x.local).length;
+const rowsText=(a,R)=>{if(!R.length)return'(belum ada data)';const {head,body}=tableRows(a,R);return [head,...body].map(r=>r.join(' | ')).join('\n')};
+function itemQ(d,k){
+ const [p,x]=k.split('.'),a=d.acts.find(y=>y.id===x);
+ return {obs:d.orient.question+' '+d.orient.prompt,meaning:d.orient.meaning.q,prob:'Tuliskan rumusan masalah penyelidikan.',
+  hypo:'Tuliskan hipotesis penyelidikan.',pre:a?.pre,post:a?.post,reason:'Jelaskan alasan ilmiah mengapa rancanganmu berhasil atau belum berhasil.',
+  evidence:`Klaim ${d.claim.who}: ${d.claim.text} ${d.claim.evidence}`,concl:d.concl[+x]?.q,reflDiag:d.reflect.diagQ,hypRev:d.reflect.hypQ}[p];
+}
+// data siswa yang relevan untuk tiap isian (teks); nilai R/f misterius tidak pernah dikirim
+function fbData(s,d,k){
+ const A=id=>d.acts.find(a=>a.id===id),rows=id=>rowsText(A(id),actRows(s,A(id)));
+ const l=s.fTries[s.fTries.length-1];
+ const fit=l?`Nilai f terakhir yang dimasukkan siswa: ${l.v} m, dinyatakan aplikasi ${l.ok?'TEPAT (selisih ≤ 10%)':'BELUM TEPAT (selisih > 10%)'}.`:'Siswa belum memasukkan nilai f.';
+ const vars=`Variabel bebas: ${s.vb||'-'}; terikat: ${s.vt||'-'}; kontrol: ${s.vk||'-'}`;
+ switch(k){
+  case 'prob':case 'hypo':return vars;
+  case 'post.A':case 'concl.0':return 'Data Kegiatan A (cermin datar, mode pengamat):\n'+rows('A');
+  case 'post.B':case 'concl.1':return 'Data Kegiatan B (cermin cekung misterius):\n'+rows('B')+'\n'+fit;
+  case 'concl.3':return 'Rencana awal siswa: '+(s.pre.B||'-')+'\nData Kegiatan B:\n'+rows('B')+'\n'+fit;
+  case 'post.C':case 'concl.2':return 'Data Kegiatan C (cermin cembung, noise ±2%):\n'+rows('C');
+  case 'evidence':return `Sikap siswa terhadap klaim: ${s.stance==null?'-':d.claim.stance[s.stance]}\nSemua data cermin cembung:\n`+rowsText({exp:'CEMBUNG'},rowsSince(s,'CEMBUNG'));
+  case 'reason':return d.missions.map((x,i)=>`Misi ${x.title} (target ${x.goal}): ${s.tested?(s.results[i]?'tercapai':'belum tercapai'):'belum diuji'}`).join('\n');
+  case 'reflDiag':return d.diag.map((q,i)=>`Soal ${i+1}: ${q.q}\nJawaban siswa: ${q.o[s.diag[i]]??'-'}\nKunci: ${q.o[q.ok]}`).join('\n');
+  case 'hypRev':return 'Hipotesis awal siswa: '+(s.hypo||'-')+'\n'+vars;
+ }
+ return '';
+}
+// nomor data yang benar-benar ada (untuk pemeriksa cadangan)
+const validNs=(s,d)=>[...new Set(Object.keys(S.rows).flatMap(e=>(S.rows[e]||[]).map(r=>r.n)))];
+const prevText=(s,k)=>{const l=fbList(s,k).filter(x=>!x.local).at(-1);return l?[l.baik,...l.fix,l.ask].filter(Boolean).join(' ').slice(0,1500):''};
+
+async function review(s,d,keys,auto){
+ const items=keys.map(k=>({id:k,q:itemQ(d,k),rubric:rubricText(d.rubric[k]),answer:getPath(s,k).slice(0,3000),
+  data:fbData(s,d,k).slice(0,3000),prev:prevText(s,k)}));
+ let res=null;
+ try{res=await askFeedback(items)}catch{/* AI tidak tersedia → pemeriksa cadangan */}
+ const at=Date.now();
+ items.forEach(it=>{
+  const h=res?.hasil?.find(x=>x.id===it.id);
+  (s.fb[it.id]||(s.fb[it.id]=[])).push(h?{at,ans:it.answer,auto,lvl:h.tingkat,crit:h.kriteria,baik:h.baik,fix:h.perbaiki,ask:h.pertanyaan,model:res.model}
+   :{at,ans:it.answer,auto,local:true,...localCheck(d.rubric[it.id],it.answer,validNs(s,d))});
+ });
+ s.printed=false;save();
+}
+const busy=(b,txt)=>{if(b){b.disabled=true;b.innerHTML=`<span class="lk-spin"></span> ${txt}`}};
+async function askOne(s,d,k,btn){
+ const ans=getPath(s,k),last=fbList(s,k).at(-1);
+ if(words(ans)<FB_MIN){msg(t('Tulis jawaban minimal {n} kata sebelum meminta umpan balik.',{n:FB_MIN}));return}
+ if(last&&!last.local&&last.ans===ans){msg(t('Perbaiki dulu jawabanmu sebelum meminta umpan balik lagi.'));return}
+ busy(btn,t('AI sedang membaca jawabanmu…'));
+ await review(s,d,[k],false);renderElkpd();
+}
+// pemeriksaan otomatis sekali per tahap; hanya saran: tekan sekali lagi untuk lanjut
+async function gate(s,d,btn){
+ const i=s.stage;if(s.fbStage[i]||!STAGE_FB[i])return true;
+ s.fbStage[i]=true;save();
+ const keys=STAGE_FB[i].filter(k=>{const a=getPath(s,k),l=fbList(s,k).filter(x=>!x.local).at(-1);return a.trim()&&!(l&&l.ans===a)});
+ if(!keys.length)return true;
+ busy(btn,t('AI memeriksa jawaban di tahap ini…'));
+ await review(s,d,keys,true);renderElkpd();
+ document.querySelector(`[data-fb="${keys[0]}"]`)?.scrollIntoView({behavior:'smooth',block:'center'});
+ msg(t('Umpan balik muncul di bawah jawabanmu. Perbaiki bila perlu, lalu tekan tombol itu sekali lagi.'));
+ return false;
+}
+const LV={'Mahir':'ok','Berkembang':'mid','Perlu bimbingan':'bad'};
+const fbCard=x=>`<div class="lk-fbk ${x.local?'loc':LV[x.lvl]||''}">
+  <div class="lk-fbk-h">${icon('ai',15)}<b>${x.local?t('Pemeriksaan otomatis (AI tidak tersedia)'):x.auto?t('Umpan balik AI · pemeriksaan tahap'):t('Umpan balik AI')}</b>${x.lvl?`<span class="lk-lv">${t(x.lvl)}</span>`:''}</div>
+  ${x.baik?`<p class="fb-g"><i>✓</i>${esc(x.baik)}</p>`:''}${x.fix.map(f=>`<p class="fb-w"><i>△</i>${esc(f)}</p>`).join('')}${x.ask?`<p class="fb-q"><i>→</i>${esc(x.ask)}</p>`:''}
+  ${x.local?'':`<small>${t('Umpan balik ini saran, bukan nilai. AI bisa keliru, jadi cocokkan dengan datamu.')}</small>`}</div>`;
+function fbBox(s,k,dis){
+ const last=fbList(s,k).at(-1),left=fbLeft(s,k);
+ return `<div class="lk-ai" data-fb="${k}">${last?fbCard(last):''}
+  ${dis?'':`<button class="lk-btn gho sm lk-ai-btn" data-fbk="${k}" ${left>0?'':'disabled'}>${icon('ai',14)} ${left>0?t('Minta umpan balik AI ({n} tersisa)',{n:left}):t('Jatah umpan balik AI sudah habis')}</button>`}</div>`;
+}
+
 function setPath(s,k,v){const p=k.split('.');if(p.length===1)s[k]=v;else s[p[0]][/^\d+$/.test(p[1])?+p[1]:p[1]]=v}
 // pesan juga muncul sebagai toast: kotak #lkMsg ada di bawah kartu dan sering di luar layar
 function msg(txt){const m=$('lkMsg');if(m){m.textContent=txt;m.classList.toggle('show',!!txt)}if(txt)toast(txt)}
@@ -334,7 +422,8 @@ function bind(root,s,d){
   if(!filled(s.pre[a.id])){msg(t('Tuliskan dulu {p} sebelum membuka laboratorium.',{p:t(a.preLabel).toLowerCase()}));return}
   toLab(a.exp,a.flag)});
  root.querySelectorAll('[data-mis]').forEach(b=>b.onclick=()=>{const x=d.missions[+b.dataset.mis];toLab(x.exp,x.flag)});
- root.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>ACT[b.dataset.act](s,d));
+ root.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>ACT[b.dataset.act](s,d,b));
+ root.querySelectorAll('[data-fbk]').forEach(b=>b.onclick=()=>askOne(s,d,b.dataset.fbk,b));
 }
 // perbarui progres & tab tanpa render ulang (agar fokus ketikan tidak hilang)
 function refreshTabs(root,s,d){
@@ -351,10 +440,11 @@ function go(i){
 }
 const ACT={
  prev:s=>go(s.stage-1),
- next:(s,d)=>{if(!done(s.stage,s,d)){msg(t(HINT[s.stage]));return}go(s.stage+1)},
- lock:(s,d)=>{
+ next:async(s,d,b)=>{if(!done(s.stage,s,d)){msg(t(HINT[s.stage]));return}if(await gate(s,d,b))go(s.stage+1)},
+ lock:async(s,d,b)=>{
   if(!filled(s.prob)||!filled(s.hypo)||!s.vb||!s.vt||!s.vk){msg(t('Lengkapi rumusan masalah, hipotesis, dan ketiga variabel.'));return}
   if(s.vb===s.vk){msg(t('Variabel bebas dan variabel kontrol tidak boleh sama.'));return}
+  if(!await gate(s,d,b))return;
   [...d.acts,...d.missions].forEach(k=>{if(s.base[k.exp]==null)s.base[k.exp]=(S.rows[k.exp]||[]).length});
   s.locked=true;save();sfx.click();renderElkpd();
  },
@@ -391,7 +481,11 @@ const HINT=['Lengkapi seluruh identitas terlebih dahulu.','Lengkapi pengamatan, 
 function buildReport(s,d){
  let el=$('lkpdPrint');if(!el){el=document.createElement('div');el.id='lkpdPrint';document.body.appendChild(el)}
  const now=new Date().toLocaleString(document.documentElement.lang||'id');
- const ans=v=>`<div class="rp-ans">${esc(v||'—').replace(/\n/g,'<br>')}</div>`;
+ // jawaban akhir + riwayat umpan balik AI beserta jawaban saat itu (bukti revisi, indikator 6.2)
+ const fbH=k=>fbList(s,k).map((x,j)=>`<div class="rp-fb"><b>${t('Umpan balik {n}',{n:j+1})} · ${x.local?t('pemeriksaan otomatis'):x.auto?t('AI, pemeriksaan tahap'):t('AI, diminta siswa')}${x.lvl?' · '+esc(t(x.lvl)):''}</b><br>
+   ${[x.baik&&'✓ '+x.baik,...x.fix.map(f=>'△ '+f),x.ask&&'→ '+x.ask].filter(Boolean).map(esc).join('<br>')}
+   <i>${t('Jawaban saat itu')}: ${esc(x.ans)}</i></div>`).join('');
+ const ans=(v,k)=>`<div class="rp-ans">${esc(v||'—').replace(/\n/g,'<br>')}</div>${k?fbH(k):''}`;
  const pick=(o,j)=>j==null?'—':esc(t(o[j]));
  const tag=list=>`<span class="rp-ind">[${list.map(c=>t(FAC[c[0]])+' '+c).join('; ')}]</span>`;
  const so=d.orient.sort,c=d.claim;
@@ -399,26 +493,26 @@ function buildReport(s,d){
   <h1>E-LKPD ${esc(t(d.title))}</h1><p class="rp-sub">${esc(t(d.subtitle))} · AXIOM ${t('Laboratorium Optik Virtual')}</p>
   <table class="rp-id">${[['Nama Peserta Didik','nama'],['Kelas','kelas'],['Kelompok','kelompok'],['Asal Sekolah','sekolah']].map(([l,k])=>`<tr><th>${t(l)}</th><td>${esc(s.id[k])}</td></tr>`).join('')}
    <tr><th>${t('Dicetak')}</th><td>${esc(now)}</td></tr></table>
-  <h2>1. ${t('Orientasi')}</h2><p><b>${esc(t(d.orient.question))}</b></p>${ans(s.obs)}
+  <h2>1. ${t('Orientasi')}</h2><p><b>${esc(t(d.orient.question))}</b></p>${ans(s.obs,'obs')}
   <p><b>${esc(t(so.q))}</b> ${tag(so.ind)}</p><table><tr><th>${t('Fenomena')}</th><th>${t('Jenis cermin')}</th><th>${t('Sifat bayangan')}</th></tr>
    ${so.items.map((it,k)=>`<tr><td>${esc(t(it))}</td><td>${esc(t(s.sort['m'+k]||'—'))}</td><td>${esc(t(s.sort['t'+k]||'—'))}</td></tr>`).join('')}</table>
-  <p><b>${esc(t(d.orient.meaning.q))}</b> ${tag(d.orient.meaning.ind)}</p>${ans(s.meaning)}
+  <p><b>${esc(t(d.orient.meaning.q))}</b> ${tag(d.orient.meaning.ind)}</p>${ans(s.meaning,'meaning')}
   <p><b>${t('Diagnostik Konsepsi Awal')}</b></p><ol>${d.diag.map((q,i)=>`<li>${esc(t(q.q))}<br><i>${t('Jawaban')}: ${pick(q.o,s.diag[i])}</i></li>`).join('')}</ol>
-  <h2>2. ${t('Hipotesis')} ${tag(d.hyp.ind)}</h2><p><b>${t('Rumusan masalah')}</b></p>${ans(s.prob)}<p><b>${t('Hipotesis')}</b></p>${ans(s.hypo)}
+  <h2>2. ${t('Hipotesis')} ${tag(d.hyp.ind)}</h2><p><b>${t('Rumusan masalah')}</b></p>${ans(s.prob,'prob')}<p><b>${t('Hipotesis')}</b></p>${ans(s.hypo,'hypo')}
   <p>${t('Variabel bebas')}: <b>${esc(t(s.vb))}</b> · ${t('Variabel terikat')}: <b>${esc(t(s.vt))}</b> · ${t('Variabel kontrol')}: <b>${esc(t(s.vk))}</b></p>
   <h2>3. ${t('Eksperimen')}</h2>${d.acts.map(a=>`<h3>${esc(t(a.title))} ${tag(a.ind)}</h3>
-   <p><b>${esc(t(a.preLabel))}:</b> ${esc(t(a.pre))}</p>${ans(s.pre[a.id])}
+   <p><b>${esc(t(a.preLabel))}:</b> ${esc(t(a.pre))}</p>${ans(s.pre[a.id],'pre.'+a.id)}
    ${dataTable(a,actRows(s,a))||'<p>—</p>'}
    ${a.fit?`<p><b>${t('Jarak fokus hasil analisis')}:</b> ${s.fTries.map(x=>fmt(x.v,2)+' m '+(x.ok?'✓':'✗')).join(', ')||'—'} · ${t('nilai sebenarnya')} f = ${fmt(fTrue(s),2)} m</p>`:''}
-   <p><b>${t('Kesimpulan')}:</b> ${esc(t(a.post))}</p>${ans(s.post[a.id])}`).join('')}
+   <p><b>${t('Kesimpulan')}:</b> ${esc(t(a.post))}</p>${ans(s.post[a.id],'post.'+a.id)}`).join('')}
   <h2>4. ${t('Uji Hipotesis')}</h2><ul>${d.missions.map((x,i)=>`<li>${esc(t(x.title))} (${esc(t(x.goal))}): <b>${s.results[i]?t('tercapai'):t('belum tercapai')}</b></li>`).join('')}</ul>
-  <p><b>${t('Alasan ilmiah')}</b></p>${ans(s.reason)}
+  <p><b>${t('Alasan ilmiah')}</b></p>${ans(s.reason,'reason')}
   <p><b>${t('Menilai Klaim Teman')}</b> ${tag(c.ind)}<br>${esc(c.who)}: ${esc(t(c.text))}</p>
   <p>a. ${esc(t(c.part.q))} <i>${pick(c.part.o,s.claimPart)} ${s.claimPart===c.part.ok?'✓':'✗'}</i><br>
-   b. ${esc(t(c.stanceQ))} <i>${pick(c.stance,s.stance)} ${s.stance===c.ok?'✓':'✗'}</i></p>${ans(s.evidence)}
-  <h2>5. ${t('Kesimpulan')}</h2>${d.concl.map((q,i)=>`<p><b>${i+1}. ${esc(t(q.q))}</b> ${tag(q.ind)}</p>${ans(s.concl[i])}`).join('')}
-  <p><b>${t('Refleksi Diri')}</b> ${tag(d.reflect.ind)}</p><p>${esc(t(d.reflect.diagQ))}</p>${ans(s.reflDiag)}
-  <p>${esc(t(d.reflect.hypQ))}</p>${ans(s.hypRev)}
+   b. ${esc(t(c.stanceQ))} <i>${pick(c.stance,s.stance)} ${s.stance===c.ok?'✓':'✗'}</i></p>${ans(s.evidence,'evidence')}
+  <h2>5. ${t('Kesimpulan')}</h2>${d.concl.map((q,i)=>`<p><b>${i+1}. ${esc(t(q.q))}</b> ${tag(q.ind)}</p>${ans(s.concl[i],'concl.'+i)}`).join('')}
+  <p><b>${t('Refleksi Diri')}</b> ${tag(d.reflect.ind)}</p><p>${esc(t(d.reflect.diagQ))}</p>${ans(s.reflDiag,'reflDiag')}
+  <p>${esc(t(d.reflect.hypQ))}</p>${ans(s.hypRev,'hypRev')}
   <h2>6. ${t('Evaluasi')} — ${t('Nilai: {n}',{n:s.score??'—'})}</h2>
   <table><tr><th>${t('Kecakapan')}</th><th>${t('Sub-kecakapan')}</th><th>${t('Hasil')}</th></tr>${Object.entries(s.byInd).map(([k,v])=>`<tr><td>${t(FAC[k[0]])}</td><td>${k} ${t(FAC[k])}</td><td>${v?'✓':'✗'}</td></tr>`).join('')}</table>
   <ol>${d.eval.map((q,i)=>`<li>${esc(t(q.q))} ${tag([q.ind])}<br><i>${t('Jawaban')}: ${pick(q.o,s.eva[i])} ${s.eva[i]===q.ok?'✓':'✗'} · ${t('Alasan')}: ${pick(q.r,s.evr[i])} ${s.evr[i]===q.rok?'✓':'✗'}</i></li>`).join('')}</ol>`;
