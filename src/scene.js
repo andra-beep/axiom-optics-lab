@@ -2,7 +2,7 @@
    AXIOM | scene.js — render canvas semua eksperimen (Modul 01 & 02)
    ============================================================ */
 import {$,fmt,clamp,DEG} from './core.js';
-import {S,P,l1,l2} from './state.js';
+import {S,P,l1,l2,hideF} from './state.js';
 import {t as tx} from './i18n.js'; // t = waktu animasi di fungsi gambar
 import {curvedCalc,mediumName,snellCalc,prismCalc,lensCalc,lupCalc,microCalc,teleCalc,TELE_JENIS,obscuraCalc,OBS_KET} from './physics.js';
 import {curFrame} from './engine.js';
@@ -86,8 +86,12 @@ function drawDatar(W,H,t,c1,c2,p){
   (W-OX-(narrow?45:130))/Math.max(p.s,1.5),(OY-95)/Math.max(p.h,1)));
  const halfLenPx=Math.max(55,Math.min((p.D/100)*scale*5,OY-85,H-OY-95));
  const bs=p.s*scale;
- const mode=p.rays||'marginal';
+ const viewer=S.o.viewer;
+ const mode=viewer?'none':(p.rays||'marginal');
  const ORANGE='#FF7A1A';
+ // mode pengamat: tepi atas cermin setinggi mata (puncak benda), panjang D; selain itu cermin di tengah sumbu
+ const eyeY=OY-p.h*scale;
+ const mY1=viewer?eyeY:OY-halfLenPx,mY2=viewer?Math.min(OY,eyeY+p.D/100*scale):OY+halfLenPx;
 
  vc.setLineDash([6,6]);vc.strokeStyle='rgba(140,160,220,.5)';vc.lineWidth=1.5;
  vc.beginPath();vc.moveTo(70,OY);vc.lineTo(W-80,OY);vc.stroke();vc.setLineDash([]);
@@ -98,12 +102,12 @@ function drawDatar(W,H,t,c1,c2,p){
  vc.beginPath();vc.moveTo(OX,18);vc.lineTo(OX,H-26);vc.stroke();
 
  vc.save();vc.shadowColor='rgba(200,220,255,.7)';vc.shadowBlur=14;
- const mg=vc.createLinearGradient(0,OY-halfLenPx,0,OY+halfLenPx);
+ const mg=vc.createLinearGradient(0,mY1,0,mY2);
  mg.addColorStop(0,'#6E7F99');mg.addColorStop(.5,'#E8F0FC');mg.addColorStop(1,'#6E7F99');
  vc.strokeStyle=mg;vc.lineWidth=6;vc.lineCap='round';
- vc.beginPath();vc.moveTo(OX,OY-halfLenPx);vc.lineTo(OX,OY+halfLenPx);vc.stroke();
+ vc.beginPath();vc.moveTo(OX,mY1);vc.lineTo(OX,mY2);vc.stroke();
  vc.shadowBlur=0;vc.strokeStyle='rgba(255,255,255,.25)';vc.lineWidth=8;
- vc.beginPath();vc.moveTo(OX+5,OY-halfLenPx+6);vc.lineTo(OX+5,OY+halfLenPx-6);vc.stroke();
+ vc.beginPath();vc.moveTo(OX+5,mY1+6);vc.lineTo(OX+5,Math.max(mY1+6,mY2-6));vc.stroke();
  vc.restore();vc.lineCap='butt';
 
  const bx=OX-bs,byTop=OY-p.h*scale;
@@ -169,6 +173,21 @@ function drawDatar(W,H,t,c1,c2,p){
  if(S.o.titik2!==false){
   vc.save();vc.fillStyle=ORANGE;vc.shadowColor=ORANGE;vc.shadowBlur=8;
   vc.beginPath();vc.arc(C2.x,C2.y,4.5,0,7);vc.fill();vc.restore()}
+
+ if(viewer){ // sinar dari kaki & kepala menuju mata (puncak benda); kaki memantul di ketinggian h/2
+  const E={x:bx,y:eyeY},Pm={x:OX,y:(eyeY+OY)/2},hit=Pm.y<=mY2+.5,col=hit?'#3EE89E':'#FF6B81';
+  vc.save();vc.lineWidth=2.2;vc.strokeStyle=col;vc.shadowColor=col;vc.shadowBlur=6;
+  vc.beginPath();vc.moveTo(C2.x,C2.y);vc.lineTo(Pm.x,Pm.y);vc.lineTo(E.x,E.y);vc.stroke();
+  vc.strokeStyle=c1;vc.beginPath();vc.moveTo(E.x,E.y);vc.lineTo(OX,eyeY);vc.stroke();
+  vc.shadowBlur=0;vc.setLineDash([5,5]);vc.globalAlpha=.6;vc.strokeStyle=col;
+  vc.beginPath();vc.moveTo(Pm.x,Pm.y);vc.lineTo(img.x,OY);vc.stroke();vc.setLineDash([]);vc.globalAlpha=1;
+  vc.fillStyle=col;vc.beginPath();vc.arc(Pm.x,Pm.y,4.5,0,7);vc.fill();
+  vc.fillStyle='#EDF3FC';vc.beginPath();vc.arc(E.x,E.y,4,0,7);vc.fill();
+  vc.font='10px JetBrains Mono';vc.textAlign='left';vc.fillStyle=col;
+  const lbl=tx(hit?'sinar kaki mengenai cermin':'sinar kaki tidak mengenai cermin');
+  if(narrow){vc.textAlign='center';vc.fillText(lbl,Pm.x,Pm.y+18)}else vc.fillText(lbl,Pm.x+10,Pm.y+4); // HP: label di kanan terpotong
+  vc.fillStyle='rgba(237,242,252,.8)';vc.textAlign='right';vc.fillText(tx('mata'),E.x-10,E.y+4);
+  vc.restore()}
 
  vc.font='10px JetBrains Mono';vc.textAlign='center';
  if(S.o.labels!==false){
@@ -242,7 +261,7 @@ function drawCurved(W,H,t,c1,c2,p){
  const xs=[bx,Rpt,Fpt,Vx,xb].filter(x=>isFinite(x));
  const axL=Math.max(70,Math.min(...xs)-55);
  const axR=Math.min(W-85,Math.max(...xs)+55+90);
- if(S.o.zone!==false){
+ if(S.o.zone!==false&&!hideF()){
   const zc=x=>clamp(x,axL+28,axR-28);
   vc.fillStyle=c1;vc.font='600 13px Outfit';vc.textAlign='center';vc.textBaseline='middle';
   if(!convex){
@@ -254,7 +273,7 @@ function drawCurved(W,H,t,c1,c2,p){
   vc.textBaseline='alphabetic';
  }
 
- if(S.o.fclabel){
+ if(S.o.fclabel&&!hideF()){
   vc.save();
   vc.fillStyle='#F7D046';vc.strokeStyle='rgba(50,52,66,.85)';vc.lineWidth=1.5;
   vc.beginPath();vc.arc(Fpt,cy,5.5,0,7);vc.fill();vc.stroke();

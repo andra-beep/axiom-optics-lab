@@ -8,6 +8,7 @@ import {icon} from './icons.js';
 import {t,tr} from './i18n.js';
 import {resetRun} from './engine.js';
 import {fitScene} from './scene.js';
+import {renderElkpd,hasElkpd,elkpdLeaveLab} from './elkpd.js';
 
 const OPTICAL_ART={
  reflection:`<svg viewBox="0 0 220 220" fill="none">
@@ -396,7 +397,7 @@ export function goHome(){
 // lapisan latar (nebula/ilustrasi) lebih lebar dari layar; overflow-x:hidden masih bisa tergeser lewat fokus/anchor → kunci ke 0
 $('home').addEventListener('scroll',e=>{if(e.target.scrollLeft)e.target.scrollLeft=0});
 // Halaman di dalam beranda (header sama): #/ = Eksperimen, #/ai, #/panduan, #/tentang
-const PAGES={'#/ai':'ai','#/panduan':'panduan','#/tentang':'tentang'};
+const PAGES={'#/ai':'ai','#/panduan':'panduan','#/tentang':'tentang','#/lkpd':'lkpd'};
 export function route(){
  if(location.hash==='#/lab')_showLab();else _showHome(PAGES[location.hash]||'exp');
 }
@@ -416,6 +417,8 @@ function _showHome(page='exp'){
  const home=$('home');
  if(home.dataset.page!==page){home.dataset.page=page;home.scrollTop=0}
  home.querySelectorAll('.nav-link[data-page]').forEach(a=>a.classList.toggle('on',a.dataset.page===page));
+ elkpdLeaveLab(); // mode khusus lab dari E-LKPD (cermin misterius, noise, pengamat) berakhir saat keluar lab
+ if(page==='lkpd')renderElkpd();
  if(page==='ai')setTimeout(()=>$('homeChat')?.querySelector('textarea')?.focus({preventScroll:true}),60);
  $('pDrawer')?.classList.remove('open');
  syncDrawerLayout();
@@ -443,6 +446,10 @@ export function chooseMode(m){
  S.appMode=m;store.set('mode',m);hideOvl('ovlMode');
  syncModePill();
  dispatchEvent(new Event('axiom:data-changed'));
+ // modul yang punya E-LKPD: mode terbimbing membuka halaman E-LKPD, bukan langsung lab
+ if(m==='guided'&&hasElkpd(curIdx)&&!$('lab').classList.contains('on')){
+  if(window.setModule&&S.mod!==curIdx)window.setModule(curIdx,true);
+  location.hash='#/lkpd';return}
  if(!$('lab').classList.contains('on'))enterLab();
  else toast(m==='guided'?'Mode Pembelajaran Terbimbing (LKPD) aktif':'Mode Eksperimen Bebas aktif');
 }

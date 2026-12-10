@@ -10,7 +10,8 @@ export const S={laser:'cyan',mod:0,exp:'DATAR',appMode:store.get('mode','free'),
   CELAH_GANDA:'default',LAPISAN_TIPIS:'default',CINCIN_NEWTON:'default'},
  p:JSON.parse(JSON.stringify(DEF)),
  o:{trail:true,dash:true,titik2:true,img:true,amb:true,labels:true,klabel:true,zone:true,fclabel:true,arcs:true,
-    refl:true,disp:false,inten:true,orders:true,multiord:false,waves:true,noise:false,rays:true,inset:true},
+    refl:true,disp:false,inten:true,orders:true,multiord:false,waves:true,noise:false,rays:true,inset:true,viewer:false},
+ mystery:null, // {exp,R,R0}: E-LKPD "cermin misterius" — R dipaksa & disembunyikan
  running:false,paused:false,finished:false,data:[],frame:0,speed:1,
  pts:store.get('pts',{}),ptsM:store.get('ptsM',{}),
  rows:store.get('rows_v2',{}),
@@ -26,7 +27,9 @@ EXPIDS.forEach(k=>{
  if(!S.histBy[k])S.histBy[k]=[];
 });
 
-export const P=()=>S.p[S.exp];
+export const hideF=()=>Boolean(S.mystery)&&S.exp===S.mystery.exp;
+// preset/reset tidak boleh membocorkan atau mengganti R cermin misterius
+export const P=()=>{const p=S.p[S.exp];if(hideF())p.R=S.mystery.R;return p};
 export function noisy(v){return S.o.noise?v*(1+(Math.random()-.5)*.04):v}
 export function l1(){return LASERS.find(x=>x.id===S.laser).c1}
 export function l2(){return LASERS.find(x=>x.id===S.laser).c2}

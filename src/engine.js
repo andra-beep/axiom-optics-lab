@@ -3,7 +3,9 @@
    ============================================================ */
 import {$,fmt,clamp,FDT,DUR,DEG,store,sfx,toast} from './core.js';
 import {EXPS,LKPD} from './config.js';
-import {S,P,noisy} from './state.js';
+import {S,P,noisy,hideF} from './state.js';
+import {datarFull} from './physics.js';
+import {hasElkpd} from './elkpd.js';
 import {icon} from './icons.js';
 import {t,tr} from './i18n.js';
 import {curvedCalc,physDatar,snellCalc,prismCalc,lensCalc,singleSlitCalc,gratingCalc,spectroCalc,youngCalc,thinFilmCalc,newtonCalc,lupCalc,LUP_STATE,microCalc,teleCalc,TELE_JENIS,obscuraCalc,OBS_KET} from './physics.js';
@@ -32,7 +34,7 @@ export function analyzeExp(){
  const p=P(),e=S.exp;let txt='',mis='',hit=null;
  if(e==='DATAR'){
   txt=t('Konstruksi bayangan cermin datar: bayangan bersifat MAYA, TEGAK, SAMA BESAR — jarak bayangan s′ = s = {a} m, tinggi h′ = h = {b} m, terletak simetris di belakang cermin. Satu baris data masuk Tabel Data.',{a:fmt(p.s,1),b:fmt(p.h,1)});
-  if(p.h*100>p.D)mis=t('Catatan: Tinggi benda ({h} m) melebihi panjang cermin ({d} cm) — perbesar Diameter cermin (D) di panel Parameter.',{h:fmt(p.h,1),d:p.D});
+  if(S.o.viewer)mis=datarFull(p)?t('Mata pengamat (puncak benda) melihat bayangan seluruh tubuhnya di cermin.'):t('Sebagian bayangan tubuh tidak terlihat oleh mata — sinar dari kaki memantul di bawah tepi cermin.');
  }
  else if(e==='SNELLIUS'){
   const c=snellCalc(p);
@@ -165,7 +167,7 @@ export function analyzeExp(){
   if(c.inf){txt=t('{a}: s = f = {b} m → s′ = ∞. Sinar-sinar pantul SEJAJAR — bayangan terbentuk di tak hingga.',{a:nm,b:fmt(p.R/2,2)});
    mis='Catatan: Sinar pantul paralel satu sama lain — prinsip reflektor senter.';}
   else{const nm2=t(c.real?'NYATA':'MAYA')+', '+t(c.tegak?'TEGAK':'TERBALIK')+', '+c.size+' ('+fmt(Math.abs(c.M),2)+'×)';
-   txt=t('{a}: s={b} m, f={c} m → s′ = {d} m ({e} cermin). M = −s′/s = {f}. Bayangan: {g}. h′ = {h} m.',{a:nm,b:fmt(p.s,1),c:fmt(c.fAbs,2),d:fmt(c.sPrime,2),e:c.real?t('di depan'):t('di belakang'),f:fmt(c.M,3),g:nm2,h:fmt(c.hp,2)});
+   txt=t('{a}: s={b} m, f={c} m → s′ = {d} m ({e} cermin). M = −s′/s = {f}. Bayangan: {g}. h′ = {h} m.',{a:nm,b:fmt(p.s,1),c:hideF()?'?':fmt(c.fAbs,2),d:fmt(c.sPrime,2),e:c.real?t('di depan'):t('di belakang'),f:fmt(c.M,3),g:nm2,h:fmt(c.hp,2)});
    if(e==='CEMBUNG')mis='Catatan: Cermin cembung selalu menghasilkan bayangan maya, tegak, diperkecil.';
    if(e==='CEKUNG'&&p.s<p.R/2)mis='Catatan: s < f membuat sinar pantul divergen sehingga terbentuk bayangan maya tegak diperbesar.';
    if(S.o.noise)mis='Catatan: Mode noise aktif — titik rekaman mengandung ketidakpastian ±2%.';}}
@@ -181,6 +183,7 @@ export function finishRun(){
  sfx.finish();
  if(S.exp==='DATAR'){
   row={n:nextN,s:p.s,sp:p.s,h:p.h,hp:p.h,sifat:t('maya, tegak, sama besar')};
+  if(S.o.viewer)Object.assign(row,{v:true,D:p.D,utuh:datarFull(p)});
  }
  else if(S.exp==='SNELLIUS'){
   const c=snellCalc(p);
@@ -311,7 +314,7 @@ export function finishRun(){
    S.pts[S.exp].push({x:1/p.s,y:1/c.sPrime});
    if(S.ptsM[S.exp].length>80)S.ptsM[S.exp].shift();
    S.ptsM[S.exp].push({x:p.s,y:c.M});
-   row={n:nextN,s:p.s,sp:c.sPrime,M:c.M,
+   row={n:nextN,s:p.s,sp:c.sPrime,M:c.M,mys:hideF(),R:hideF()?undefined:p.R,
     sifat:t(c.real?'nyata':'maya')+', '+t(c.tegak?'tegak':'terbalik')+', '+c.size};
   }
   if(!c.inf&&S.o.noise){
@@ -320,7 +323,7 @@ export function finishRun(){
    S.pts[S.exp].push({x:1/p.s,y:1/spm});
    const err=Math.abs((spm-c.sPrime)/c.sPrime*100);
    r.txt+=t(' [noise] s′ terukur = {a} m → error {b}% terhadap teori.',{a:fmt(spm,2),b:fmt(err,1)});
-   row={n:nextN,s:p.s,sp:spm,M:c.M,
+   row={n:nextN,s:p.s,sp:spm,M:c.M,nz:true,mys:hideF(),R:hideF()?undefined:p.R,
     sifat:t(c.real?'nyata':'maya')+', '+t(c.tegak?'tegak':'terbalik')+', '+t('terukur')};
   }
   if(c.inf)toast('s = f → bayangan di tak hingga; titik data tak terdefinisi');
@@ -329,7 +332,7 @@ export function finishRun(){
   R.push(row);store.set('rows_v2',S.rows);
   dispatchEvent(new Event('axiom:data-changed'));
   const g=LKPD[S.exp];
-  if(S.appMode==='guided'&&g&&R.length===g.minRows){
+  if(S.appMode==='guided'&&g&&R.length===g.minRows&&!hasElkpd(S.mod)){ // modul ber-E-LKPD memakai langkah sendiri
    toast(t('Target {n} data LKPD tercapai — lanjutkan ke tahap analisis',{n:g.minRows}));
   }
  }
@@ -362,7 +365,8 @@ export function updateHUD(){
   cells+=`<div class="tchip g"><small>s′ = s</small><b style="color:var(--ok)">${fmt(p.s,1)} m</b></div>
    <div class="tchip g"><small>h′ = h</small><b style="color:var(--acc2)">${fmt(p.h,1)} m</b></div>
    <div class="tchip g"><small>SIFAT</small><b style="color:var(--warn)">MAYA·TEGAK</b></div>
-   <div class="tchip g"><small>DIAMETER</small><b style="color:var(--acc)">${p.D} cm</b></div>`}
+   <div class="tchip g"><small>${S.o.viewer?'PANJANG CERMIN':'DIAMETER'}</small><b style="color:var(--acc)">${p.D} cm</b></div>`+
+   (S.o.viewer?`<div class="tchip g"><small>TERLIHAT UTUH</small><b style="color:${datarFull(p)?'var(--ok)':'var(--bad)'}">${datarFull(p)?t('YA'):t('TIDAK')}</b></div>`:'')}
  else if(e==='SNELLIUS'){const c=snellCalc(p);
   cells+=`<div class="tchip g"><small>n₁ → n₂</small><b style="color:var(--ok)">${fmt(c.n1,2)} → ${fmt(c.n2,2)}</b></div>
    <div class="tchip g"><small>θ₁ DATANG</small><b style="color:var(--acc2)">${fmt(c.th1,0)}°</b></div>
@@ -436,7 +440,7 @@ export function updateHUD(){
    <div class="tchip g"><small>TERANG KE-1 (r_t1)</small><b style="color:var(--acc)">${fmt(c.rBright1_mm,2)} mm</b></div>`}
  else{const convex=e==='CEMBUNG';
   const c=curvedCalc(p,convex);
-  cells+=`<div class="tchip g"><small>f = R/2</small><b style="color:var(--ok)">${convex?'−':''}${fmt(p.R/2,2)} m</b></div>
+  cells+=`<div class="tchip g"><small>f = R/2</small><b style="color:var(--ok)">${hideF()?'?':(convex?'−':'')+fmt(p.R/2,2)} m</b></div>
    <div class="tchip g"><small>s BENDA</small><b style="color:var(--acc2)">${fmt(p.s,1)} m</b></div>`;
   if(c.inf)cells+=`<div class="tchip g"><small>s′</small><b style="color:var(--warn)">∞</b></div>
    <div class="tchip g"><small>SINAR PANTUL</small><b style="color:var(--warn)">SEJAJAR</b></div>`;

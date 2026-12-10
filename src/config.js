@@ -38,7 +38,7 @@ export const EXPS={
           {k:'h',l:'Tinggi benda h',min:.5,max:3,step:.1,u:'m',d:1.5},
           {k:'D',l:'Diameter cermin',min:60,max:220,step:10,u:'cm',d:120}],
   rays:'marginal',
-  overlays:[['Titik Kedua (oranye)','titik2'],['Perpanjangan maya (dashed)','dash'],['Bayangan maya','img'],['Label teks','labels']],
+  overlays:[['Titik Kedua (oranye)','titik2'],['Perpanjangan maya (dashed)','dash'],['Bayangan maya','img'],['Label teks','labels'],['Pengamat & tinggi cermin','viewer']],
   calc:{ins:[{k:'s',l:'s — jarak benda (m)',d:5},{k:'h',l:'h — tinggi benda (m)',d:1.5}],
    f:'s′ = s  ·  h′ = h  ·  bayangan: maya, tegak, sama besar',
    run:i=>[['Jarak bayangan s′',fmt(i.s,1)+' m (= s)'],['Tinggi bayangan h′',fmt(i.h,1)+' m (= h)'],['Sifat bayangan','maya, tegak, sama besar']]},

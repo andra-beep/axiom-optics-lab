@@ -3,12 +3,13 @@
    ============================================================ */
 import {$,fmt,sfx,store,toast,showOvl} from './core.js';
 import {EXPS,EXPIDS,MODULES,LASERS,DEF,LKPD} from './config.js';
-import {S} from './state.js';
+import {S,hideF} from './state.js';
 import {lupS} from './physics.js';
 import {icon} from './icons.js';
 import {t,tr} from './i18n.js';
 import {resetRun,updateHUD} from './engine.js';
 import {openPanel,renderCalc,renderAIHead,renderHist} from './panels.js';
+import {elkpdLabBox} from './elkpd.js';
 
 export function togglePop(id){const el=$(id),was=el.classList.contains('show');
  document.querySelectorAll('.pop').forEach(p=>p.classList.remove('show'));
@@ -77,7 +78,7 @@ function syncLup(){
  sl.disabled=p.ako!=='bebas';sl.value=p.s;$('pv_s').textContent=fmt(p.s,2)}
 
 export function renderParams(){
- const ps=EXPS[S.exp].params;
+ const ps=EXPS[S.exp].params.filter(p=>!(hideF()&&p.k==='R')); // cermin misterius: R disembunyikan
  $('paramList').innerHTML=ps.map(p=>{
   const dec=p.step<0.05?2:(p.step<1?1:0);
   return`<div class="prow"><label>${p.l} <b><span id="pv_${p.k}">${fmt(S.p[S.exp][p.k],dec)}</span> ${p.u}</b></label>
@@ -153,7 +154,7 @@ const PRESET_VALS={
 
 export function renderPresets(){
  const prs=EXPS[S.exp].presets;
- if(prs&&prs.length){
+ if(prs&&prs.length&&!hideF()){
   $('presetSec').style.display='block';
   $('presetRow').innerHTML=prs.map(([v,l,ic])=>{
    const on=(S.presetMap[S.exp]||'default')===v;
@@ -162,7 +163,7 @@ export function renderPresets(){
    S.presetMap[S.exp]=b.dataset.p;applyPreset(b.dataset.p)})}
  else $('presetSec').style.display='none';
  const hasChallenge=['CEKUNG','CEMBUNG','LENSA_CEMBUNG','LENSA_CEKUNG'].includes(S.exp);
- $('tanSec').style.display=hasChallenge?'block':'none'}
+ $('tanSec').style.display=hasChallenge&&!hideF()?'block':'none'}
 
 function applyPreset(v){
  const pv=PRESET_VALS[v];
@@ -194,6 +195,8 @@ export function renderLKPD(){
  }
  const box=$('lkpdBox');if(!box)return;
  if(S.appMode!=='guided'){box.style.display='none';return}
+ const ek=elkpdLabBox();
+ if(ek){box.style.display='block';box.classList.remove('min');box.innerHTML=ek;return}
  const guide=LKPD[S.exp];if(!guide){box.style.display='none';return}
  box.style.display='block';
  box.classList.toggle('min',!!S.lkpdMin);

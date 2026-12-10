@@ -5,7 +5,7 @@ import {$,fmt,clamp,DEG,store,sfx,toast} from './core.js';
 import {EXPS,EXPIDS,CONCEPT} from './config.js';
 import {mountChat} from './ai.js';
 import {LANG,t,tr} from './i18n.js';
-import {S,P} from './state.js';
+import {S,P,hideF} from './state.js';
 import {curvedCalc,snellCalc,prismCalc,lensCalc,wavelengthToHex,singleSlitCalc,gratingCalc,spectroCalc,youngCalc,thinFilmCalc,newtonCalc,lupCalc,LUP_STATE,microCalc,teleCalc,TELE_JENIS,obscuraCalc,OBS_KET} from './physics.js';
 
 if(!S.rows){S.rows=store.get('rows_v2',{})}
@@ -321,8 +321,8 @@ export function drawCharts(){
     <div class="stat"><small>M</small><b style="color:${cc.tegak?'var(--ok)':'var(--bad)'}">${fmt(cc.M,2)}×</b></div>
     <div class="stat"><small>BAYANGAN</small><b style="color:${cc.real?'var(--ok)':'var(--acc2)'}">${cc.real?'NYATA':'MAYA'}</b></div>`;
   const fT=convex?-p.R/2:p.R/2;
-  const yb=Math.max(Math.abs(1/fT)*1.4,.4);
-  scatterChart($('ch1'),'1/s','1/s′',2,yb*-1.2,yb*1.2,x=>1/fT-x,S.pts[e]);
+  const yb=hideF()?.6:Math.max(Math.abs(1/fT)*1.4,.4); // skala tetap agar sumbu tak membocorkan f
+  scatterChart($('ch1'),'1/s','1/s′',2,yb*-1.2,yb*1.2,hideF()?null:x=>1/fT-x,S.pts[e]);
   const F2=chartFrame($('ch2'));
   if(F2){const{c,W,H,L,R,T,B}=F2;c.clearRect(0,0,W,H);axes(c,W,H,L,R,T,B);
    const smax=30,Mlim=Math.max(Math.abs(cc.inf?5:cc.M)*2,5);
@@ -331,7 +331,7 @@ export function drawCharts(){
    c.setLineDash([2,5]);c.strokeStyle='rgba(255,255,255,.18)';
    c.beginPath();c.moveTo(L,Yc(0));c.lineTo(W-R,Yc(0));c.stroke();c.setLineDash([]);
    const fs=convex?-p.R/2:p.R/2;
-   c.strokeStyle='rgba(65,232,165,.55)';c.lineWidth=1.5;
+   c.strokeStyle=hideF()?'transparent':'rgba(65,232,165,.55)';c.lineWidth=1.5;
    c.beginPath();let st=false;
    for(let x=.5;x<=smax;x+=.12){
     if(Math.abs(x-fs)<.25){st=false;continue}
@@ -463,7 +463,7 @@ function aiReply(q){
   a=CONCEPT[e]}
  else a=`${t('Sedang memantau')} <b>${EXPS[e].short}</b>. ${CONCEPT[e].split('.')[0]}. ${t('Coba tanya: "rumus", "celah ganda", "lapisan tipis", "cincin newton", atau "kisi difraksi".')}`;
  return a+'<br><small>'+t('— asisten lokal · berbasis konsep eksperimen')+'</small>'}
-const aiContext=()=>EXPS[S.exp].name+' — '+EXPS[S.exp].params.map(pp=>`${pp.l} = ${fmt(P()[pp.k],pp.step<1?2:0)} ${pp.u}`).join(', ');
+const aiContext=()=>EXPS[S.exp].name+(hideF()?' (mode cermin misterius: siswa sedang menentukan f sendiri dari data — jangan sebutkan R atau f)':'')+' — '+EXPS[S.exp].params.filter(pp=>!(hideF()&&pp.k==='R')).map(pp=>`${pp.l} = ${fmt(P()[pp.k],pp.step<1?2:0)} ${pp.u}`).join(', ');
 const labChat=mountChat($('labChat'),{
  placeholder:'Tanya apa saja…',
  chips:['Jelaskan percobaan ini','Hitung dengan nilai sekarang','Buatkan 3 soal latihan','Rumus pentingnya apa saja?'],
@@ -529,6 +529,7 @@ const HISTCOLS=tr({
    return t('Cincin Newton R = {a} m, λ = {b} nm, n = {c} → cincin gelap ke-1 di r₁ = {d} mm, ke-2 di r₂ = {e} mm.',{a:fmt(c.R,1),b:c.lam_nm,c:fmt(c.n,2),d:fmt(c.rDark1_mm,2),e:fmt(c.rDark2_mm,2)})}}});
 
 export function addHist(){
+ if(hideF())return; // riwayat mencatat R → bocor di mode cermin misterius
  const e=S.exp,hc=HISTCOLS[e];
  const snap={...P()};
  const res=hc&&hc.result?hc.result(snap):'';

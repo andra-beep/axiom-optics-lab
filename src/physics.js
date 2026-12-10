@@ -20,6 +20,10 @@ export function physDatar(p){
  const s=+(p.s||0),h=+(p.h||0);
  return{sPrime:s,hPrime:h,M:1,path:2*s,tns:2*s/C*1e9}}
 
+/* mode pengamat: mata di puncak benda, tepi atas cermin sejajar mata, panjang cermin D (cm).
+   Sinar dari kaki memantul di ketinggian h/2 → seluruh tubuh terlihat bila D ≥ h/2 (tak bergantung s). */
+export const datarFull=p=>p.D/100>=p.h/2-1e-9;
+
 /* nama medium optik berdasarkan indeks bias n */
 export function mediumName(n){
  if(Math.abs(n-1.0)<.03)return t('Udara');

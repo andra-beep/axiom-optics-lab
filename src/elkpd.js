@@ -1,0 +1,418 @@
+/* ============================================================
+   AXIOM | elkpd.js — E-LKPD Inkuiri Terbimbing per modul (halaman #/lkpd)
+   8 tahap: Identitas → Orientasi → Hipotesis → Eksperimen → Uji Hipotesis
+            → Kesimpulan & Refleksi → Evaluasi (dua tingkat) → Pengumpulan (PDF lewat cetak browser).
+   Setiap tugas diberi label sub-kecakapan berpikir kritis Facione (1990, The Delphi Report).
+   Isi soal ada di elkpd_data.js. Jawaban disimpan per modul di localStorage (elkpd_v2).
+   ============================================================ */
+import {$,store,sfx,fmt,toast} from './core.js';
+import {S} from './state.js';
+import {EXPS,MODULES} from './config.js';
+import {t} from './i18n.js';
+import {icon} from './icons.js';
+import {ELKPD} from './elkpd_data.js';
+
+const STAGES=['Identitas','Orientasi','Hipotesis','Eksperimen','Uji Hipotesis','Kesimpulan','Evaluasi','Pengumpulan'];
+const STAGE_TAG=['Mulai Pembelajaran','Tahap 1 — Mengamati Fenomena','Tahap 2 — Merumuskan Masalah dan Hipotesis','Tahap 3 — Melakukan Penyelidikan',
+ 'Tahap 4 — Menguji Hipotesis','Tahap 5 — Menyimpulkan dan Refleksi','Tahap 6 — Evaluasi','Pengumpulan'];
+// Facione (1990) Tabel 3 & 4 — kecakapan inti dan sub-kecakapan
+const FAC={'1':'Interpretasi','2':'Analisis','3':'Evaluasi','4':'Inferensi','5':'Eksplanasi','6':'Regulasi diri',
+ '1.1':'Kategorisasi','1.2':'Memaknai signifikansi','1.3':'Memperjelas makna',
+ '2.1':'Memeriksa gagasan','2.2':'Mendeteksi argumen','2.3':'Menganalisis argumen',
+ '3.1':'Menilai klaim','3.2':'Menilai argumen',
+ '4.1':'Mempertanyakan bukti','4.2':'Menduga alternatif','4.3':'Menarik kesimpulan',
+ '5.1':'Menyatakan hasil','5.2':'Membenarkan prosedur','5.3':'Menyajikan argumen',
+ '6.1':'Pemeriksaan diri','6.2':'Koreksi diri'};
+const MYS_R=[5,6,7,9,10,11,12]; // R cermin misterius (m), tepat di grid slider; 8 = nilai awal, sengaja tidak dipakai
+
+export const hasElkpd=mod=>Boolean(ELKPD[mod]);
+const all=store.get('elkpd_v2',{});
+function st(mod=S.mod){
+ if(all[mod]&&all[mod].mysR==null)all[mod].mysR=MYS_R[Math.floor(Math.random()*MYS_R.length)]; // simpanan tanpa R misterius
+ return all[mod]||(all[mod]={stage:0,id:{nama:'',kelas:'',kelompok:'',sekolah:''},
+  obs:'',sort:{},meaning:'',diag:[],prob:'',hypo:'',vb:'',vt:'',vk:'',locked:false,base:{},
+  mysR:MYS_R[Math.floor(Math.random()*MYS_R.length)],pre:{},post:{},fTries:[],
+  tested:false,results:[],claimPart:null,stance:null,evidence:'',reason:'',
+  concl:[],reflDiag:'',hypRev:'',eva:[],evr:[],checked:false,score:null,byInd:{},printed:false});
+}
+const save=()=>store.set('elkpd_v2',all);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const filled=v=>Boolean(String(v??'').trim());
+const inds=list=>`<div class="lk-inds">${list.map(c=>`<span class="lk-ind" title="Facione (1990) · ${t(FAC[c[0]])}"><b>${c}</b>${t(FAC[c])}</span>`).join('')}</div>`;
+
+/* ---------- data eksperimen sejak rancangan dikunci ---------- */
+function rowsSince(s,exp){
+ const R=S.rows[exp]||[],b=s.base[exp]||0;
+ return b>R.length?R:R.slice(b); // tabel data dihapus → hitung dari awal lagi
+}
+const actRows=(s,a)=>rowsSince(s,a.exp).filter(a.filter);
+const hit=(st,r)=>st.test?st.test(r):Object.entries(st.at).every(([k,v])=>Math.abs((r[k]??NaN)-v)<1e-9);
+// jumlah langkah plan yang sudah terpenuhi, berurutan; data di luar langkah tetap tercatat tapi tidak memajukan langkah
+function planDone(s,a){let i=0;for(const r of actRows(s,a))if(i<a.plan.length&&hit(a.plan[i],r))i++;return i}
+const planOk=(s,a)=>planDone(s,a)>=a.plan.length;
+const actDone=(s,a)=>filled(s.pre[a.id])&&planOk(s,a)&&filled(s.post[a.id])&&(!a.fit||s.fTries.length>0);
+const fTrue=s=>s.mysR/2;
+
+/* ---------- syarat selesai tiap tahap ---------- */
+function done(i,s,d){
+ switch(i){
+  case 0:return Object.values(s.id).every(filled);
+  case 1:return filled(s.obs)&&filled(s.meaning)&&d.orient.sort.items.every((_,k)=>s.sort['m'+k]&&s.sort['t'+k])&&d.diag.every((_,k)=>s.diag[k]!=null);
+  case 2:return s.locked;
+  case 3:return s.locked&&d.acts.every(a=>actDone(s,a));
+  case 4:return s.tested&&s.claimPart!=null&&s.stance!=null&&filled(s.evidence)&&filled(s.reason);
+  case 5:return d.concl.every((_,k)=>filled(s.concl[k]))&&filled(s.reflDiag)&&filled(s.hypRev);
+  case 6:return s.checked;
+  case 7:return s.printed;
+ }
+}
+const open=(i,s,d)=>STAGES.slice(0,i).every((_,j)=>done(j,s,d));
+
+/* ---------- mode khusus lab yang dinyalakan E-LKPD ---------- */
+let labFlags={};
+export function elkpdLeaveLab(){
+ if(S.mystery){S.p[S.mystery.exp].R=S.mystery.R0;S.mystery=null}
+ if(labFlags.viewer)S.o.viewer=false;
+ if(labFlags.noise)S.o.noise=false;
+ labFlags={};
+}
+function toLab(exp,flag){
+ const s=st();
+ elkpdLeaveLab();
+ S.appMode='guided';store.set('mode','guided');
+ if(flag==='viewer'){S.o.viewer=true;labFlags.viewer=true}
+ if(flag==='noise'){S.o.noise=true;labFlags.noise=true}
+ if(flag==='mystery')S.mystery={exp,R:s.mysR,R0:S.p[exp].R};
+ window.setExp(exp,true);location.hash='#/lab';
+}
+
+// pindah kegiatan langsung dari kotak E-LKPD di lab
+export function elkpdGoAct(id){
+ const d=ELKPD[S.mod];if(!d)return;
+ const a=d.acts.find(x=>x.id===id),s=st();
+ if(!s.locked){toast(t('Kunci rancangan penyelidikan di E-LKPD terlebih dahulu.'));return}
+ if(!filled(s.pre[a.id])){toast(t('Tulis dulu {p} Kegiatan {k} di E-LKPD.',{p:t(a.preLabel).toLowerCase(),k:a.id}));return}
+ toLab(a.exp,a.flag);
+}
+
+/* ---------- KOTAK E-LKPD DI LAB (tahap eksperimen) ---------- */
+export function elkpdLabBox(){
+ const d=ELKPD[S.mod];if(!d)return null;
+ const s=st(),allOk=d.acts.every(a=>planOk(s,a));
+ const lines=d.acts.map(a=>{const n=planDone(s,a),ok=n>=a.plan.length;
+  return `<button class="lkTask ${ok?'ok':''} ${a.exp===S.exp?'cur':''}" onclick="elkpdGoAct('${a.id}')"><span class="lk-dot ${ok?'ok':''}"></span><b>${t('Kegiatan {k}',{k:a.id})} · ${esc(t(EXPS[a.exp].name))}</b><i>${n}/${a.plan.length}</i></button>`}).join('');
+ // langkah aktif untuk kegiatan yang sedang dibuka di lab
+ const cur=d.acts.find(a=>a.exp===S.exp&&(a.flag!=='mystery'||S.mystery)&&(a.flag!=='viewer'||S.o.viewer)&&(a.flag!=='noise'||S.o.noise));
+ let step='';
+ if(cur&&s.locked){const i=planDone(s,cur);
+  step=i<cur.plan.length?`<div class="lkStep"><span>${t('Langkah {i} dari {n}',{i:i+1,n:cur.plan.length})}</span><b>${esc(t(cur.plan[i].txt))}</b><small>${cur.plan[i].test?t('Lalu tekan Catat Data.'):t('Atur slider ke nilai ini, lalu tekan Catat Data.')}</small></div>`
+   :`<div class="lkStep ok"><b>✓ ${t('Semua langkah Kegiatan {k} selesai. Kembali ke E-LKPD untuk menyimpulkan.',{k:cur.id})}</b></div>`}
+ const note=S.mystery?t('Mode cermin misterius: R disembunyikan. Catat data s dan s′, lalu temukan f dari grafik.')
+  :S.o.viewer&&S.exp==='DATAR'?t('Mode Pengamat aktif: ubah D, h, dan s, lalu catat data.')
+  :S.o.noise?t('Mode noise ±2% aktif: data mengandung ketidakpastian pengukuran.'):'';
+ return `<div class="lkHead"><span class="lkTag">${t('E-LKPD · TAHAP EKSPERIMEN')}</span>
+   <span class="lkBadge ${allOk?'done':''}">${allOk?t('DATA LENGKAP'):t('Catat Data')}</span></div>
+  ${s.locked?'':`<div class="lkText">${t('Lengkapi dan kunci rancangan penyelidikan (Hipotesis) di E-LKPD terlebih dahulu agar datamu terhitung.')}</div>`}
+  ${note?`<div class="lkText">${note}</div>`:''}
+  ${step}<div class="lkTasks">${lines}</div>
+  <div class="lkActions"><button class="pri" onclick="location.hash='#/lkpd'">${t('Kembali ke E-LKPD')}</button></div>`;
+}
+
+/* ---------- HALAMAN ---------- */
+const STEP_NO=i=>i===0?t('Mulai'):i===7?t('Akhir'):t('Tahap {n}',{n:i});
+const LEAD=['Sebelum memulai penyelidikan, lengkapi identitasmu dan pahami tujuan pembelajaran yang akan dicapai.',
+ 'Amati fenomena sehari-hari berikut, kelompokkan, lalu periksa pemahaman awalmu.',
+ 'Rumuskan masalah, hipotesis, dan variabel. Laboratorium terbuka setelah rancangan dikunci.',
+ 'Setiap kegiatan terdiri atas tiga langkah: tulis prediksi atau rencanamu, kumpulkan data di laboratorium (data tercatat otomatis), lalu simpulkan hasilnya.',
+ 'Uji pemahamanmu lewat misi di laboratorium, lalu nilai klaim seorang teman berdasarkan data.',
+ 'Jawab setiap pertanyaan dengan pola Klaim – Bukti – Penalaran, lalu renungkan kembali pemahaman awalmu.',
+ 'Setiap soal terdiri atas dua tingkat: pilih jawaban, lalu pilih alasan yang paling tepat. Soal dinilai benar jika jawaban dan alasannya benar.',
+ 'Semua tahap sudah lengkap. Unduh E-LKPD sebagai PDF (pilih "Simpan sebagai PDF" di jendela cetak), lalu kirimkan file tersebut kepada gurumu.'];
+const TITLE=['Selamat Datang','Orientasi Masalah','Rancang Penyelidikanmu','Laboratorium Virtual','Analisis Hasil Eksperimen','Kesimpulan & Refleksi','Penilaian Hasil Belajar','Kumpulkan E-LKPD'];
+
+export function renderElkpd(){
+ const root=$('lkpdRoot');if(!root)return;
+ const d=ELKPD[S.mod],m=MODULES[S.mod];
+ if(!d){
+  root.innerHTML=`<div class="lk-hero"><div class="lk-chip">${t('E-LKPD Interaktif')}</div><h1>${esc(m.name)}</h1>
+   <p>${t('E-LKPD untuk modul ini sedang disusun. Sementara itu, gunakan panduan LKPD singkat di dalam laboratorium.')}</p>
+   <div class="lk-row"><button class="lk-btn pri" onclick="location.hash='#/lab'">${t('Buka Laboratorium')}</button></div></div>`;
+  return;
+ }
+ const s=st();
+ if(!open(s.stage,s,d))s.stage=STAGES.findIndex((_,i)=>!done(i,s,d));
+ const pct=Math.round(STAGES.filter((_,i)=>done(i,s,d)).length/STAGES.length*100),i=s.stage;
+ root.innerHTML=`
+  <header class="lk-hero ${i?'slim':''}">
+   <div class="lk-chip">${icon('book',13)} ${t('E-LKPD Interaktif')} · ${t('Model Inkuiri Terbimbing')}</div>
+   <h1>${esc(t(d.title))}</h1>
+   <h2>${esc(t(d.subtitle))}</h2>
+   ${i?'':`<p>${esc(t(d.intro))}</p>`}
+  </header>
+  <div class="lk-shell">
+   <aside class="lk-side">
+    <div class="lk-prog"><div class="lk-prog-top"><span>${t('Progres kegiatan')}</span><b>${pct}%</b></div><div class="lk-bar"><i style="width:${pct}%"></i></div></div>
+    <nav class="lk-tabs">${STAGES.map((n,j)=>`<button class="lk-tab ${j===i?'on':''} ${done(j,s,d)?'ok':''}" data-go="${j}" ${open(j,s,d)?'':'disabled'}>
+     <span class="lk-num"><em>${j+1}</em>${icon('check',13)}${icon('lock',12)}</span><span class="lk-tab-tx"><small>${STEP_NO(j)}</small>${t(n)}</span></button>`).join('')}</nav>
+   </aside>
+   <section class="lk-card">
+    <div class="lk-head"><span class="lk-eyebrow">${t(STAGE_TAG[i])}</span><h3>${t(TITLE[i])}</h3><p class="lk-lead">${t(LEAD[i])}</p></div>
+    <div class="lk-body">${STAGE_VIEW[i](s,d)}</div>
+    <div class="lk-nav">
+     ${i?`<button class="lk-btn gho" data-act="prev">${icon('chevronLeft',16)} ${t('Kembali')}</button>`:''}
+     ${i<7?`<button class="lk-btn pri" data-act="next">${t('Lanjut ke {s}',{s:t(STAGES[i+1])})} ${icon('chevronRight',16)}</button>`:''}
+    </div>
+    <div class="lk-msg" id="lkMsg"></div>
+   </section>
+  </div>`;
+ bind(root,s,d);
+ const tabs=root.querySelector('.lk-tabs'),on=tabs.querySelector('.on');
+ if(tabs.scrollWidth>tabs.clientWidth)tabs.scrollLeft=on.offsetLeft-(tabs.clientWidth-on.offsetWidth)/2;
+}
+
+const area=(k,val,ph,dis,rows=3)=>`<textarea class="lk-in" data-k="${k}" rows="${rows}" ${dis?'disabled':''} placeholder="${esc(ph||t('Isi jawabanmu di sini…'))}">${esc(val)}</textarea>`;
+const CER_PH='Klaim: …\nBukti (data no. …): …\nPenalaran: …';
+const KEYS='ABCDE';
+// radio pilihan ganda; checked = tandai benar/salah setelah diperiksa
+function radios(key,opts,sel,ok,checked){
+ return `<div class="lk-opts">${opts.map((o,j)=>{const mark=checked?(j===ok?'right':j===sel?'wrong':''):'';
+  return `<label class="lk-opt ${sel===j?'sel':''} ${mark}"><input type="radio" name="${key}" data-k="${key}" value="${j}" ${sel===j?'checked':''} ${checked?'disabled':''}><span class="lk-key">${KEYS[j]}</span><span class="lk-opt-tx">${esc(t(o))}</span></label>`}).join('')}</div>`;
+}
+// kartu bagian bernomor otomatis (CSS counter); ind = label Facione
+const sec=(title,body,ind,cls='')=>`<section class="lk-sec ${cls}"><header class="lk-sec-h"><h4>${title}</h4>${ind?inds(ind):''}</header>${body}</section>`;
+// soal bernomor; no = 1, 'a', dst.
+const qa=(no,q,body,ind)=>`<div class="lk-q"><span class="lk-qno">${no}</span><div class="lk-qb">${ind?inds(ind):''}<p class="lk-qt">${q}</p>${body}</div></div>`;
+const mcq=(key,q,i,sel,checked)=>qa(i+1,esc(t(q.q)),radios(key+'.'+i,q.o,sel,q.ok,checked));
+const field=(label,inner,hint)=>`<label class="lk-field"><span>${label}</span>${inner}${hint?`<small>${hint}</small>`:''}</label>`;
+
+const STAGE_VIEW=[
+ // 0 Identitas
+ (s,d)=>`${sec(t('Identitas Peserta Didik'),`<div class="lk-grid4">${[['nama','Nama Peserta Didik'],['kelas','Kelas'],['kelompok','Kelompok'],['sekolah','Asal Sekolah']].map(([k,l])=>
+   field(t(l),`<input class="lk-in" data-k="id.${k}" value="${esc(s.id[k])}" placeholder="${esc(t(l))}">`)).join('')}</div>`)}
+  <div class="lk-grid2">
+   ${sec(t('Informasi Pembelajaran'),`<dl class="lk-dl">${d.info.map(([a,b])=>`<div><dt>${esc(t(a))}</dt><dd>${esc(t(b))}</dd></div>`).join('')}</dl>`)}
+   ${sec(t('Tujuan Pembelajaran'),`<p class="lk-p">${t('Setelah menyelesaikan seluruh aktivitas, kamu diharapkan mampu:')}</p><ul class="lk-goals">${d.goals.map(g=>`<li>${icon('target',14)}<span>${esc(t(g))}</span></li>`).join('')}</ul>`)}
+  </div>
+  ${sec(t('Petunjuk Penggunaan'),`<ol class="lk-howto">${['Lengkapi identitas diri terlebih dahulu agar seluruh aktivitas tercatat di laporan.',
+   'Amati fenomena yang disajikan dan jawab pertanyaan sebelum melakukan eksperimen.',
+   'Rumuskan masalah dan hipotesis berdasarkan pengamatan dan pengetahuan awalmu.',
+   'Pada setiap kegiatan, tulis prediksi atau rencanamu dulu, lalu kumpulkan data di laboratorium dan simpulkan hasilnya.',
+   'Gunakan data sebagai bukti setiap kali kamu menjawab, menilai klaim, atau menyimpulkan.',
+   'Kerjakan evaluasi, lalu unduh PDF E-LKPD dan kumpulkan kepada gurumu.'].map((x,j)=>`<li><b>${j+1}</b><span>${t(x)}</span></li>`).join('')}</ol>`)}`,
+ // 1 Orientasi
+ (s,d)=>{const o=d.orient,so=o.sort;
+  const sel=(k,list)=>`<select class="lk-in" data-k="sort.${k}"><option value="">${t('Pilih…')}</option>${list.map(v=>`<option value="${esc(v)}" ${s.sort[k]===v?'selected':''}>${esc(t(v))}</option>`).join('')}</select>`;
+  return `${sec(esc(t(o.title)),`<div class="lk-story">${o.text.map(p=>`<p>${esc(t(p))}</p>`).join('')}</div>
+   ${o.videos.map(u=>{const id=(u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/)||[])[1];
+    return id?`<div class="lk-video"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="Video" allowfullscreen loading="lazy"></iframe></div>`:''}).join('')}
+   <div class="lk-callout">${icon('help',18)}<div><b>${esc(t(o.question))}</b><span>${esc(t(o.prompt))}</span></div></div>
+   ${area('obs',s.obs)}`)}
+  ${sec(esc(t(so.q)),`<div class="lk-sort"><div class="lk-sort-h"><span>${t('Fenomena')}</span><span>${t('Jenis cermin')}</span><span>${t('Sifat bayangan')}</span></div>
+   ${so.items.map((it,k)=>`<div class="lk-sort-r"><b>${esc(t(it))}</b>${sel('m'+k,so.mirrors)}${sel('t'+k,so.traits)}</div>`).join('')}</div>`,so.ind)}
+  ${sec(esc(t(o.meaning.q)),area('meaning',s.meaning),o.meaning.ind)}
+  ${sec(t('Diagnostik Konsepsi Awal'),`<div class="lk-note">${icon('compass',15)}<span>${t('Jawablah berdasarkan pengetahuan awalmu. Jawaban ini membantu mengetahui pemahaman awal sebelum penyelidikan, jadi tidak dinilai.')}</span></div>
+   ${d.diag.map((q,i)=>mcq('diag',q,i,s.diag[i],false)).join('')}`)}`},
+ // 2 Hipotesis
+ (s,d)=>{const dis=s.locked?'disabled':'';
+  const sel=(k,list)=>`<select class="lk-in" data-k="${k}" ${dis}><option value="">${t('Pilih…')}</option>${list.map(v=>`<option value="${esc(v)}" ${s[k]===v?'selected':''}>${esc(t(v))}</option>`).join('')}</select>`;
+  return `${sec(t('Rumusan Masalah & Hipotesis'),`<div class="lk-grid2">
+    ${field(t('Rumusan masalah'),`<textarea class="lk-in" data-k="prob" rows="4" ${dis} placeholder="${esc(t(d.hyp.problemHint))}">${esc(s.prob)}</textarea>`)}
+    ${field(t('Hipotesis'),`<textarea class="lk-in" data-k="hypo" rows="4" ${dis} placeholder="${esc(t(d.hyp.hypoHint))}">${esc(s.hypo)}</textarea>`)}</div>`,d.hyp.ind)}
+  ${sec(t('Variabel Penyelidikan'),`<div class="lk-grid3 lk-vars">
+    ${field(t('Variabel bebas'),sel('vb',d.hyp.indep),t('Yang sengaja kamu ubah'))}
+    ${field(t('Variabel terikat'),sel('vt',d.hyp.dep),t('Yang kamu ukur'))}
+    ${field(t('Variabel kontrol'),sel('vk',d.hyp.indep),t('Yang dibuat tetap'))}</div>`)}
+  <div class="lk-lockbar ${s.locked?'ok':''}">${icon(s.locked?'check':'lock',18)}<span>${s.locked?t('Rancangan terkunci. Laboratorium terbuka untuk tahap Eksperimen.'):t('Laboratorium terbuka setelah rancangan penyelidikan dikunci.')}</span>
+   ${s.locked?(done(3,s,d)?'':`<button class="lk-btn gho sm" data-act="unlock">${t('Perbaiki Rancangan')}</button>`):`<button class="lk-btn pri sm" data-act="lock">${t('Kunci Rancangan')}</button>`}</div>`},
+ // 3 Eksperimen
+ (s,d)=>d.acts.map(a=>{const R=actRows(s,a),ok=actDone(s,a),preOk=filled(s.pre[a.id]),n=planDone(s,a),N=a.plan.length,postOk=filled(s.post[a.id]);
+   const [kick,q]=t(a.title).split(' — ');
+   const status=ok?`<span class="lk-status ok">${icon('check',13)} ${t('Selesai')}</span>`:n||preOk?`<span class="lk-status run">${t('Sedang dikerjakan')}</span>`:`<span class="lk-status">${t('Belum mulai')}</span>`;
+   return `<article class="lk-act ${ok?'ok':''}">
+    <header class="lk-act-h"><span class="lk-act-id">${a.id}</span><div class="lk-act-tt"><small>${esc(kick)}</small><h4>${esc(q||kick)}</h4></div>${status}</header>
+    ${inds(a.ind)}
+    <ol class="lk-tl">
+     <li class="${preOk?'done':''}"><span class="lk-tl-n">${preOk?icon('check',13):1}</span><div class="lk-tl-b"><b>${esc(t(a.preLabel))}</b><p>${esc(t(a.pre))}</p>${area('pre.'+a.id,s.pre[a.id]||'')}</div></li>
+     <li class="${n>=N?'done':''}"><span class="lk-tl-n">${n>=N?icon('check',13):2}</span><div class="lk-tl-b"><b>${t('Kumpulkan data')}</b><p>${esc(t(a.steps))}</p>
+      <ul class="lk-plan">${a.plan.map((p,j)=>`<li class="${j<n?'ok':j===n?'cur':''}"><span class="lk-ck">${j<n?icon('check',11):j+1}</span><span>${esc(t(p.txt))}</span>${j===n&&preOk?`<em>${t('Berikutnya')}</em>`:''}</li>`).join('')}</ul>
+      <div class="lk-labbar"><div class="lk-mini"><span>${t('{n} dari {N} langkah',{n,N})}</span><div class="lk-bar"><i style="width:${n/N*100}%"></i></div></div>
+       <button class="lk-btn ${preOk?'pri':'gho'}" data-act-lab="${a.id}">${icon(preOk?'flask':'lock',15)} ${t('Buka di Laboratorium')}</button></div>
+      ${dataTable(a,R)}
+      ${a.fit?fitBox(s):''}</div></li>
+     <li class="${postOk?'done':''}"><span class="lk-tl-n">${postOk?icon('check',13):3}</span><div class="lk-tl-b"><b>${t('Kesimpulan')}</b><p>${esc(t(a.post))}</p>${area('post.'+a.id,s.post[a.id]||'',t(CER_PH),false,4)}</div></li>
+    </ol></article>`}).join(''),
+ // 4 Uji Hipotesis
+ (s,d)=>{const c=d.claim;
+  return `${sec(t('Misi Laboratorium'),`<p class="lk-p">${t('Gunakan laboratorium untuk memenuhi setiap misi di bawah, catat datanya, lalu tekan Yuk, kita uji! Misi dinilai dari data yang sudah kamu catat.')}</p>
+   <div class="lk-mis-grid">${d.missions.map((x,i)=>{const r=s.results[i];
+    return `<div class="lk-mis ${r===true?'ok':r===false?'bad':''}"><div class="lk-mis-top"><span class="lk-mis-no">${i+1}</span>${r===true?`<span class="lk-status ok">${icon('check',13)} ${t('Tercapai')}</span>`:r===false?`<span class="lk-status bad">${t('Belum tercapai')}</span>`:''}</div>
+     <h5>${esc(t(x.title))}</h5><code>${esc(t(x.goal))}</code><p>${esc(t(x.text))}</p>
+     <button class="lk-btn gho sm" data-mis="${i}">${icon('flask',14)} ${t('Buka di Laboratorium')}</button></div>`}).join('')}</div>
+   <div class="lk-center"><button class="lk-btn pri" data-act="test">${icon('target',16)} ${t('Yuk, kita uji!')}</button></div>`)}
+  ${sec(t('Jelaskan alasan ilmiah mengapa rancanganmu berhasil atau belum berhasil.'),area('reason',s.reason))}
+  ${sec(t('Menilai Klaim Teman'),`<figure class="lk-claim"><span class="lk-ava">${esc(c.who[0])}</span><div><figcaption>${esc(c.who)}</figcaption><blockquote>${esc(t(c.text))}</blockquote></div></figure>
+   ${qa('a',esc(t(c.part.q)),radios('claimPart',c.part.o,s.claimPart,c.part.ok,false))}
+   ${qa('b',esc(t(c.stanceQ)),radios('stance',c.stance,s.stance,c.ok,false))}
+   ${qa('c',esc(t(c.evidence)),area('evidence',s.evidence))}`,c.ind)}`},
+ // 5 Kesimpulan & refleksi
+ (s,d)=>`${sec(t('Kesimpulan Pembelajaran'),`<div class="lk-cer">${[['Klaim','Pernyataan jawabanmu.'],['Bukti','Data pendukung (sebutkan nomor data).'],['Penalaran','Konsep fisika yang menghubungkan bukti dengan klaim.']].map(([a,b])=>`<div><b>${t(a)}</b><span>${t(b)}</span></div>`).join('')}</div>
+   ${d.concl.map((q,i)=>qa(i+1,esc(t(q.q)),area('concl.'+i,s.concl[i]||'',t(CER_PH),false,4),q.ind)).join('')}`)}
+  ${sec(t('Refleksi Diri'),`<div class="lk-tbl"><table><tr><th>${t('Soal')}</th><th>${t('Jawaban awalmu')}</th><th>${t('Kunci')}</th></tr>
+   ${d.diag.map((q,i)=>{const ok=s.diag[i]===q.ok;return `<tr><td>${i+1}</td><td><span class="lk-pill ${ok?'ok':'bad'}">${ok?'✓':'✗'}</span> ${esc(t(q.o[s.diag[i]]??'—'))}</td><td>${esc(t(q.o[q.ok]))}</td></tr>`}).join('')}</table></div>
+   ${qa(1,esc(t(d.reflect.diagQ)),area('reflDiag',s.reflDiag))}
+   ${qa(2,esc(t(d.reflect.hypQ)),`<div class="lk-quote"><small>${t('Hipotesis awalmu')}</small>${esc(s.hypo)}</div>${area('hypRev',s.hypRev)}`)}`,d.reflect.ind)}`,
+ // 6 Evaluasi dua tingkat
+ (s,d)=>`${s.checked?scoreBox(s,d):''}
+  ${d.eval.map((q,i)=>`<div class="lk-sec lk-eval">${qa(i+1,esc(t(q.q)),`<div class="lk-tier">${t('Tingkat 1 · Jawaban')}</div>${radios('eva.'+i,q.o,s.eva[i],q.ok,s.checked)}
+   <div class="lk-tier">${t('Tingkat 2 · Alasan')}</div>${radios('evr.'+i,q.r,s.evr[i],q.rok,s.checked)}`,[q.ind])}</div>`).join('')}
+  ${s.checked?'':`<div class="lk-center"><button class="lk-btn pri" data-act="check">${icon('check',16)} ${t('Periksa Evaluasi')}</button></div>`}`,
+ // 7 Pengumpulan
+ (s,d)=>`<div class="lk-done">
+   <div class="lk-done-ic ${s.printed?'ok':''}">${icon(s.printed?'check':'download',28)}</div>
+   <ul class="lk-checklist">${STAGES.slice(0,7).map((n,j)=>`<li class="${done(j,s,d)?'ok':''}">${icon('check',13)} ${t(n)}</li>`).join('')}</ul>
+   ${s.score!=null?`<p class="lk-p">${t('Nilai evaluasi')}: <b class="lk-big">${s.score}</b></p>`:''}
+   <div class="lk-center"><button class="lk-btn pri" data-act="pdf">${icon('download',16)} ${t('Cetak / Unduh PDF')}</button>
+    <button class="lk-btn gho" data-act="reset">${icon('replay',15)} ${t('Mulai Ulang E-LKPD')}</button></div>
+   ${s.printed?`<span class="lk-ok">✓ ${t('PDF E-LKPD sudah dibuat.')}</span>`:''}</div>`
+];
+
+/* ---------- cermin misterius: siswa memasukkan f hasil analisisnya ---------- */
+function fitFeedback(s){
+ const last=s.fTries[s.fTries.length-1];if(!last)return'';
+ const wrong=s.fTries.filter(x=>!x.ok).length,reveal=last.ok||wrong>=3;
+ return `<p class="lk-fb ${last.ok?'ok':'bad'}">${last.ok?'✓ '+t('Tepat! Selisihnya tidak lebih dari 10%.'):'✗ '+t('Belum tepat (selisih lebih dari 10%). Periksa kembali data atau grafikmu, lalu coba lagi.')}</p>
+  ${reveal?`<p class="lk-p">${t('Jarak fokus sebenarnya f = {f} m (R = {r} m). Bandingkan dengan jawabanmu: {a}.',{f:fmt(fTrue(s),2),r:fmt(s.mysR,1),a:s.fTries.map(x=>fmt(x.v,2)+' m').join(', ')})}</p>`:''}`;
+}
+const fitBox=s=>`<div class="lk-fit"><b>${icon('target',15)} ${t('Jarak fokus hasil analisismu')}</b>
+  <div class="lk-fit-row"><div class="lk-unit"><input class="lk-in" id="lkFitIn" type="number" step="0.01" min="0" inputmode="decimal" placeholder="f"><span>m</span></div><button class="lk-btn pri sm" data-act="fit">${t('Periksa f')}</button></div>
+  ${fitFeedback(s)}</div>`;
+
+function scoreBox(s,d){
+ const E=Object.entries(s.byInd),right=E.filter(([,v])=>v).length;
+ return `<div class="lk-score"><div class="lk-ring" style="--p:${s.score}"><b>${s.score}</b><small>${t('Nilai')}</small></div>
+  <div class="lk-score-b"><h4>${t('{n} dari {N} soal benar',{n:right,N:E.length})}</h4>
+   <ul class="lk-bi">${E.map(([c,v])=>`<li><span class="lk-pill ${v?'ok':'bad'}">${v?'✓':'✗'}</span><b>${c}</b><span>${t(FAC[c[0]])} · ${t(FAC[c])}</span></li>`).join('')}</ul></div></div>`;
+}
+
+/* ---------- tabel data per kegiatan (No = nomor data di tabel lab) ---------- */
+function dataTable(a,R){
+ if(!R.length)return'';
+ let head,body;
+ if(a.exp==='DATAR'){head=['No','s (m)','h (m)','D (cm)','Terlihat utuh'];body=R.map(r=>[r.n,fmt(r.s,1),fmt(r.h,1),r.D,r.utuh?t('Ya'):t('Tidak')])}
+ else{head=['No',...(a.flag==='mystery'?[]:['R (m)']),'s (m)','s′ (m)','M','Sifat'];
+  body=R.map(r=>[r.n,...(a.flag==='mystery'?[]:[r.R!=null?fmt(r.R,1):'—']),fmt(r.s,2),fmt(r.sp,2),fmt(r.M,3),r.sifat])}
+ return `<div class="lk-tbl"><table><tr>${head.map(h=>`<th>${t(h)}</th>`).join('')}</tr>${body.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+}
+
+/* ---------- interaksi ---------- */
+function setPath(s,k,v){const p=k.split('.');if(p.length===1)s[k]=v;else s[p[0]][/^\d+$/.test(p[1])?+p[1]:p[1]]=v}
+// pesan juga muncul sebagai toast: kotak #lkMsg ada di bawah kartu dan sering di luar layar
+function msg(txt){const m=$('lkMsg');if(m){m.textContent=txt;m.classList.toggle('show',!!txt)}if(txt)toast(txt)}
+
+function bind(root,s,d){
+ root.querySelectorAll('[data-k]').forEach(el=>{
+  const ev=el.type==='radio'||el.tagName==='SELECT'?'change':'input';
+  el.addEventListener(ev,()=>{
+   const v=el.type==='radio'?+el.value:el.value;
+   setPath(s,el.dataset.k,v);s.printed=false;save();
+   if(el.type==='radio')root.querySelectorAll(`input[name="${el.name}"]`).forEach(o=>o.closest('.lk-opt').classList.toggle('sel',o===el));
+   refreshTabs(root,s,d);
+  });
+ });
+ root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+ root.querySelectorAll('[data-act-lab]').forEach(b=>b.onclick=()=>{
+  const a=d.acts.find(x=>x.id===b.dataset.actLab);
+  if(!filled(s.pre[a.id])){msg(t('Tuliskan dulu {p} sebelum membuka laboratorium.',{p:t(a.preLabel).toLowerCase()}));return}
+  toLab(a.exp,a.flag)});
+ root.querySelectorAll('[data-mis]').forEach(b=>b.onclick=()=>{const x=d.missions[+b.dataset.mis];toLab(x.exp,x.flag)});
+ root.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>ACT[b.dataset.act](s,d));
+}
+// perbarui progres & tab tanpa render ulang (agar fokus ketikan tidak hilang)
+function refreshTabs(root,s,d){
+ const pct=Math.round(STAGES.filter((_,i)=>done(i,s,d)).length/STAGES.length*100);
+ root.querySelector('.lk-prog b').textContent=pct+'%';root.querySelector('.lk-prog .lk-bar i').style.width=pct+'%';
+ root.querySelectorAll('.lk-tab').forEach((b,i)=>{b.disabled=!open(i,s,d);b.classList.toggle('ok',done(i,s,d))});
+}
+function go(i){
+ const d=ELKPD[S.mod],s=st();
+ if(i<0||i>7)return;
+ if(!open(i,s,d)){msg(t('Selesaikan tahap ini terlebih dahulu.'));return}
+ s.stage=i;save();sfx.click();renderElkpd();
+ $('home').scrollTop=0;document.querySelector('.pg-lkpd')?.scrollTo({top:0});
+}
+const ACT={
+ prev:s=>go(s.stage-1),
+ next:(s,d)=>{if(!done(s.stage,s,d)){msg(t(HINT[s.stage]));return}go(s.stage+1)},
+ lock:(s,d)=>{
+  if(!filled(s.prob)||!filled(s.hypo)||!s.vb||!s.vt||!s.vk){msg(t('Lengkapi rumusan masalah, hipotesis, dan ketiga variabel.'));return}
+  if(s.vb===s.vk){msg(t('Variabel bebas dan variabel kontrol tidak boleh sama.'));return}
+  [...d.acts,...d.missions].forEach(k=>{if(s.base[k.exp]==null)s.base[k.exp]=(S.rows[k.exp]||[]).length});
+  s.locked=true;save();sfx.click();renderElkpd();
+ },
+ unlock:s=>{s.locked=false;save();renderElkpd()},
+ fit:(s,d)=>{
+  const a=d.acts.find(x=>x.fit);
+  if(!planOk(s,a)){msg(t('Selesaikan dulu semua langkah pengambilan data Kegiatan {k}.',{k:a.id}));return}
+  const v=parseFloat(String($('lkFitIn').value).replace(',','.'));
+  if(!(v>0)){msg(t('Masukkan nilai f dalam meter, misalnya 3.5.'));return}
+  s.fTries.push({v,ok:Math.abs(v-fTrue(s))/fTrue(s)<=.1});s.printed=false;save();renderElkpd();
+ },
+ test:(s,d)=>{
+  s.results=d.missions.map(x=>rowsSince(s,x.exp).some(x.test));s.tested=true;save();renderElkpd();
+  const n=s.results.filter(Boolean).length;
+  msg(t('{n} dari {N} misi tercapai.',{n,N:d.missions.length}));
+ },
+ check:(s,d)=>{
+  if(d.eval.some((_,i)=>s.eva[i]==null||s.evr[i]==null)){msg(t('Jawab semua soal beserta alasannya terlebih dahulu.'));return}
+  s.byInd={};let right=0;
+  d.eval.forEach((q,i)=>{const ok=s.eva[i]===q.ok&&s.evr[i]===q.rok;s.byInd[q.ind]=ok;if(ok)right++});
+  s.score=Math.round(right/d.eval.length*100);s.checked=true;save();sfx.click();renderElkpd();
+ },
+ pdf:(s,d)=>{buildReport(s,d);s.printed=true;save();setTimeout(()=>{window.print();renderElkpd()},60)},
+ reset:()=>{
+  if(!confirm(t('Hapus semua jawaban E-LKPD modul ini dan mulai dari awal?')))return;
+  delete all[S.mod];save();renderElkpd();
+ }
+};
+const HINT=['Lengkapi seluruh identitas terlebih dahulu.','Lengkapi pengamatan, pengelompokan fenomena, makna bayangan maya, dan semua soal diagnostik.',
+ 'Kunci rancangan penyelidikan terlebih dahulu.','Selesaikan ketiga kegiatan: prediksi/rencana, semua langkah pengambilan data, kesimpulan, dan nilai f cermin misterius.',
+ 'Tekan Yuk, kita uji!, tuliskan alasan ilmiahmu, dan nilai klaim teman.','Jawab semua pertanyaan kesimpulan dan refleksi diri.','Periksa evaluasi terlebih dahulu.',''];
+
+/* ---------- laporan PDF (dicetak lewat jendela cetak browser) ---------- */
+function buildReport(s,d){
+ let el=$('lkpdPrint');if(!el){el=document.createElement('div');el.id='lkpdPrint';document.body.appendChild(el)}
+ const now=new Date().toLocaleString(document.documentElement.lang||'id');
+ const ans=v=>`<div class="rp-ans">${esc(v||'—').replace(/\n/g,'<br>')}</div>`;
+ const pick=(o,j)=>j==null?'—':esc(t(o[j]));
+ const tag=list=>`<span class="rp-ind">[${list.map(c=>t(FAC[c[0]])+' '+c).join('; ')}]</span>`;
+ const so=d.orient.sort,c=d.claim;
+ el.innerHTML=`
+  <h1>E-LKPD ${esc(t(d.title))}</h1><p class="rp-sub">${esc(t(d.subtitle))} · AXIOM ${t('Laboratorium Optik Virtual')}</p>
+  <table class="rp-id">${[['Nama Peserta Didik','nama'],['Kelas','kelas'],['Kelompok','kelompok'],['Asal Sekolah','sekolah']].map(([l,k])=>`<tr><th>${t(l)}</th><td>${esc(s.id[k])}</td></tr>`).join('')}
+   <tr><th>${t('Dicetak')}</th><td>${esc(now)}</td></tr></table>
+  <h2>1. ${t('Orientasi')}</h2><p><b>${esc(t(d.orient.question))}</b></p>${ans(s.obs)}
+  <p><b>${esc(t(so.q))}</b> ${tag(so.ind)}</p><table><tr><th>${t('Fenomena')}</th><th>${t('Jenis cermin')}</th><th>${t('Sifat bayangan')}</th></tr>
+   ${so.items.map((it,k)=>`<tr><td>${esc(t(it))}</td><td>${esc(t(s.sort['m'+k]||'—'))}</td><td>${esc(t(s.sort['t'+k]||'—'))}</td></tr>`).join('')}</table>
+  <p><b>${esc(t(d.orient.meaning.q))}</b> ${tag(d.orient.meaning.ind)}</p>${ans(s.meaning)}
+  <p><b>${t('Diagnostik Konsepsi Awal')}</b></p><ol>${d.diag.map((q,i)=>`<li>${esc(t(q.q))}<br><i>${t('Jawaban')}: ${pick(q.o,s.diag[i])}</i></li>`).join('')}</ol>
+  <h2>2. ${t('Hipotesis')} ${tag(d.hyp.ind)}</h2><p><b>${t('Rumusan masalah')}</b></p>${ans(s.prob)}<p><b>${t('Hipotesis')}</b></p>${ans(s.hypo)}
+  <p>${t('Variabel bebas')}: <b>${esc(t(s.vb))}</b> · ${t('Variabel terikat')}: <b>${esc(t(s.vt))}</b> · ${t('Variabel kontrol')}: <b>${esc(t(s.vk))}</b></p>
+  <h2>3. ${t('Eksperimen')}</h2>${d.acts.map(a=>`<h3>${esc(t(a.title))} ${tag(a.ind)}</h3>
+   <p><b>${esc(t(a.preLabel))}:</b> ${esc(t(a.pre))}</p>${ans(s.pre[a.id])}
+   ${dataTable(a,actRows(s,a))||'<p>—</p>'}
+   ${a.fit?`<p><b>${t('Jarak fokus hasil analisis')}:</b> ${s.fTries.map(x=>fmt(x.v,2)+' m '+(x.ok?'✓':'✗')).join(', ')||'—'} · ${t('nilai sebenarnya')} f = ${fmt(fTrue(s),2)} m</p>`:''}
+   <p><b>${t('Kesimpulan')}:</b> ${esc(t(a.post))}</p>${ans(s.post[a.id])}`).join('')}
+  <h2>4. ${t('Uji Hipotesis')}</h2><ul>${d.missions.map((x,i)=>`<li>${esc(t(x.title))} (${esc(t(x.goal))}): <b>${s.results[i]?t('tercapai'):t('belum tercapai')}</b></li>`).join('')}</ul>
+  <p><b>${t('Alasan ilmiah')}</b></p>${ans(s.reason)}
+  <p><b>${t('Menilai Klaim Teman')}</b> ${tag(c.ind)}<br>${esc(c.who)}: ${esc(t(c.text))}</p>
+  <p>a. ${esc(t(c.part.q))} <i>${pick(c.part.o,s.claimPart)} ${s.claimPart===c.part.ok?'✓':'✗'}</i><br>
+   b. ${esc(t(c.stanceQ))} <i>${pick(c.stance,s.stance)} ${s.stance===c.ok?'✓':'✗'}</i></p>${ans(s.evidence)}
+  <h2>5. ${t('Kesimpulan')}</h2>${d.concl.map((q,i)=>`<p><b>${i+1}. ${esc(t(q.q))}</b> ${tag(q.ind)}</p>${ans(s.concl[i])}`).join('')}
+  <p><b>${t('Refleksi Diri')}</b> ${tag(d.reflect.ind)}</p><p>${esc(t(d.reflect.diagQ))}</p>${ans(s.reflDiag)}
+  <p>${esc(t(d.reflect.hypQ))}</p>${ans(s.hypRev)}
+  <h2>6. ${t('Evaluasi')} — ${t('Nilai: {n}',{n:s.score??'—'})}</h2>
+  <table><tr><th>${t('Kecakapan')}</th><th>${t('Sub-kecakapan')}</th><th>${t('Hasil')}</th></tr>${Object.entries(s.byInd).map(([k,v])=>`<tr><td>${t(FAC[k[0]])}</td><td>${k} ${t(FAC[k])}</td><td>${v?'✓':'✗'}</td></tr>`).join('')}</table>
+  <ol>${d.eval.map((q,i)=>`<li>${esc(t(q.q))} ${tag([q.ind])}<br><i>${t('Jawaban')}: ${pick(q.o,s.eva[i])} ${s.eva[i]===q.ok?'✓':'✗'} · ${t('Alasan')}: ${pick(q.r,s.evr[i])} ${s.evr[i]===q.rok?'✓':'✗'}</i></li>`).join('')}</ol>`;
+}
+
+addEventListener('axiom:data-changed',()=>{if($('home')?.dataset.page==='lkpd')renderElkpd()});

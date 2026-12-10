@@ -36,10 +36,11 @@ buildCarousel();setTimeout(applyCar,80);
 route();
 
 /* ---------- JEMBATAN onclick HTML ---------- */
+import {elkpdGoAct} from './elkpd.js';
 Object.assign(window,{
  enterLab,enterActiveMod,askMode,chooseMode,toggleFS,goHome,toggleDrawerLab,togglePop,
  openPanel,closePanel,resetRun,playPause,stepFrame,
  showKeys,toggleRec,toggleSnd,showTutor,hideOvl,showOvl,
  startChallenge,checkChallenge,closeConsole,
  expGraph,expData,clrData,doCalc,expHist,clrHist,
- modEnter,moveMod,setExp,resetParams,toast,toggleLang,snapShot});
+ modEnter,moveMod,setExp,resetParams,toast,toggleLang,snapShot,elkpdGoAct});
