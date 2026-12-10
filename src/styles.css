@@ -491,6 +491,18 @@ table.ht td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.05);font-f
   .mod-card{width:clamp(130px,11vw,150px)}
 }
 /* ==================== E-LKPD (#/lkpd) ==================== */
+/* E-LKPD = ruang kerja sendiri: header beranda disembunyikan, diganti bilah .lk-top */
+#home[data-page="lkpd"] .hp-top{display:none}
+#home[data-page="lkpd"] .pg-lkpd{padding-top:0}
+.lk-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;margin:0 -2px;padding:14px 0 12px;
+  background:linear-gradient(rgba(6,10,21,.97) 75%,rgba(6,10,21,0));backdrop-filter:blur(6px)}
+.lk-back,.lk-lang{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 14px;border-radius:11px;cursor:pointer;
+  font:600 13.5px var(--fu);color:var(--tx);background:rgba(255,255,255,.04);border:1px solid var(--line2)}
+.lk-back:hover,.lk-lang:hover{border-color:var(--hm-pm);color:var(--hm-pm)}
+.lk-top-tt{flex:1;min-width:0;display:flex;align-items:center;gap:10px;color:var(--hm-pm)}
+.lk-top-tt span{display:flex;flex-direction:column;min-width:0;font:700 15px var(--fd);color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk-top-tt small{font:700 11px var(--fu);color:var(--hm-pm)}
+.lk-top-pct{font:700 13px var(--fm);padding:6px 10px;border-radius:9px;color:var(--ok);background:color-mix(in srgb,var(--ok) 11%,transparent)}
 .pg-lkpd{overflow-y:auto;justify-content:center;--lk-surf:rgba(13,19,36,.9);--lk-sub:rgba(255,255,255,.028);--lk-r:16px}
 .lk-wrap{width:min(1140px,100%);display:flex;flex-direction:column;gap:22px;padding-bottom:40px;font-family:var(--fu)}
 .lk-wrap svg{flex:none}
@@ -502,12 +514,10 @@ table.ht td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.05);font-f
 .lk-hero h1{font-family:var(--fd);font-size:clamp(30px,3.8vw,46px);font-weight:800;line-height:1.05;margin:8px 0 0;color:var(--tx);letter-spacing:-.01em}
 .lk-hero h2{font-family:var(--fd);font-size:clamp(15px,1.5vw,18px);font-weight:500;color:var(--mut);margin:0}
 .lk-hero p{font-size:14.5px;line-height:1.7;color:var(--mut);max-width:720px;margin:6px 0 0}
-.lk-hero.slim h1{font-size:clamp(22px,2.4vw,28px);margin-top:6px}
-.lk-hero.slim h2{font-size:14px}
 
 /* --- kerangka: stepper kiri + kartu kanan --- */
 .lk-shell{display:grid;grid-template-columns:248px minmax(0,1fr);gap:24px;align-items:start}
-.lk-side{position:sticky;top:0;z-index:3;display:flex;flex-direction:column;gap:14px;padding:16px;border-radius:var(--lk-r);
+.lk-side{position:sticky;top:72px;z-index:3;display:flex;flex-direction:column;gap:14px;padding:16px;border-radius:var(--lk-r);
   background:var(--lk-surf);border:1px solid var(--line);backdrop-filter:blur(12px)}
 .lk-prog-top{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--mut)}
 .lk-prog-top b{font-family:var(--fd);font-size:18px;color:var(--tx)}
@@ -806,7 +816,7 @@ select.lk-in option{background:#0c1222}
 @media (max-width:960px){
   .pg-lkpd{overflow:visible}
   .lk-shell{grid-template-columns:minmax(0,1fr)}
-  .lk-side{top:-1px;padding:12px;gap:10px;border-radius:14px;background:rgba(9,14,28,.96)}
+  .lk-side{top:66px;padding:12px;gap:10px;border-radius:14px;background:rgba(9,14,28,.96)}
   .lk-tabs{flex-direction:row;gap:4px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}
   .lk-tabs::-webkit-scrollbar{display:none}
   .lk-tab{flex:none;width:auto;padding:6px 12px 6px 6px;border-radius:999px;scroll-snap-align:center}
@@ -819,6 +829,9 @@ select.lk-in option{background:#0c1222}
 }
 @media (max-width:720px){
   .lk-wrap{gap:16px}
+  .lk-back span{display:none}
+  .lk-back,.lk-lang{padding:8px 11px}
+  .lk-top-pct{display:none}
   .lk-card{padding:18px 14px}
   .lk-head{padding-bottom:16px;margin-bottom:16px}
   .lk-sec,.lk-act{padding:16px 14px}
