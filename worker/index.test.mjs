@@ -106,3 +106,22 @@ test('mode feedback menolak keluaran model yang tidak lengkap', async () => {
   assert.equal((await worker.fetch(req({ mode: 'feedback', items: [fbItem()] }), env())).status, 502);
   assert.equal(cleanFeedback({ hasil: [] }, ['x']), null);
 });
+
+test('model yang menggantung (fetch dibatalkan) pindah ke model cadangan', async () => {
+  const urls = [];
+  globalThis.fetch = async (url, init) => {
+    urls.push(url);
+    assert.ok(init.signal, 'fetch harus membawa signal batas waktu');
+    if (urls.length === 1) throw new DOMException('aborted', 'AbortError');
+    return gem({ hasil: [{ id: 'post.A', tingkat: 'Mahir', kriteria: [true], baik: 'ok', perbaiki: [], pertanyaan: '?' }] });
+  };
+  const res = await worker.fetch(req({ mode: 'feedback', items: [fbItem()] }), env());
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).model, 'gemini-3.5-flash-lite');
+  assert.match(urls[1], /gemini-3\.5-flash-lite:generateContent/);
+});
+
+test('semua model menggantung menghasilkan 502, bukan crash', async () => {
+  globalThis.fetch = async () => { throw new DOMException('aborted', 'AbortError'); };
+  assert.equal((await worker.fetch(req({ messages: [user('a')] }), env())).status, 502);
+});

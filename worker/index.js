@@ -98,21 +98,32 @@ export function cleanFeedback(raw, ids) {
   return out.includes(null) ? null : out;
 }
 
-// Panggil Gemini; pindah ke model cadangan bila model pilihan sedang penuh (429/500/503).
+// Panggil Gemini; pindah ke model cadangan bila model pilihan sedang penuh (429/500/503)
+// atau tidak membalas dalam UPSTREAM_WAIT (model kadang menggantung tanpa kode error).
+const UPSTREAM_WAIT = 25000;
 async function gemini(env, model, method, body, config) {
   const models = model === BACKUP ? [BACKUP] : [model, BACKUP];
-  let res, used;
+  let res = new Response('timeout', { status: 504 }), used;
   for (used of models) {
-    res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${used}:${method}${method.includes('?') ? '&' : '?'}key=${env.GEMINI_API_KEY}`,
-      {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...body,
-          generationConfig: { ...config, ...(THINKING[used] && { thinkingConfig: { thinkingLevel: THINKING[used] } }) },
-        }),
-      },
-    );
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), UPSTREAM_WAIT);
+    try {
+      res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${used}:${method}${method.includes('?') ? '&' : '?'}key=${env.GEMINI_API_KEY}`,
+        {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal,
+          body: JSON.stringify({
+            ...body,
+            generationConfig: { ...config, ...(THINKING[used] && { thinkingConfig: { thinkingLevel: THINKING[used] } }) },
+          }),
+        },
+      );
+    } catch (err) {
+      console.log('gemini timeout', used, err && err.name);
+      res = new Response('timeout', { status: 504 });
+      continue;
+    } finally {
+      clearTimeout(timer); // batas hanya sampai header datang; aliran jawaban tidak diputus
+    }
     if (res.ok || ![429, 500, 503].includes(res.status)) break;
     console.log('gemini busy', used, res.status);
   }
