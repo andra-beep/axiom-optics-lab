@@ -384,9 +384,9 @@ async function review(s,d,keys,auto){
 const busy=(b,txt)=>{if(b){b.disabled=true;b.innerHTML=`<span class="lk-spin"></span> ${txt}`}};
 async function askOne(s,d,k,btn){
  const ans=getPath(s,k),last=fbList(s,k).at(-1);
- if(words(ans)<FB_MIN){msg(t('Tulis jawaban minimal {n} kata sebelum meminta umpan balik.',{n:FB_MIN}));return}
- if(last&&!last.local&&last.ans===ans){msg(t('Perbaiki dulu jawabanmu sebelum meminta umpan balik lagi.'));return}
- busy(btn,t('AI sedang membaca jawabanmu…'));
+ if(words(ans)<FB_MIN){msg(t('Tulis jawaban minimal {n} kata sebelum meminta analisis jawaban.',{n:FB_MIN}));return}
+ if(last&&!last.local&&last.ans===ans){msg(t('Perbaiki dulu jawabanmu sebelum meminta analisis lagi.'));return}
+ busy(btn,t('Menganalisis jawabanmu…'));
  await review(s,d,[k],false);renderElkpd();
 }
 // pemeriksaan otomatis sekali per tahap; hanya saran: tekan sekali lagi untuk lanjut
@@ -395,7 +395,7 @@ async function gate(s,d,btn){
  s.fbStage[i]=true;save();
  const keys=stageFb(d,i).filter(k=>{const a=getPath(s,k),l=fbList(s,k).filter(x=>!x.local).at(-1);return a.trim()&&!(l&&l.ans===a)});
  if(!keys.length)return true;
- busy(btn,t('AI memeriksa jawaban di tahap ini…'));
+ busy(btn,t('Memeriksa jawaban di tahap ini…'));
  await review(s,d,keys,true);renderElkpd();
  document.querySelector(`[data-fb="${keys[0]}"]`)?.scrollIntoView({behavior:'smooth',block:'center'});
  msg(t('Umpan balik muncul di bawah jawabanmu. Perbaiki bila perlu, lalu tekan tombol itu sekali lagi.'));
@@ -403,13 +403,13 @@ async function gate(s,d,btn){
 }
 const LV={'Mahir':'ok','Berkembang':'mid','Perlu bimbingan':'bad'};
 const fbCard=x=>`<div class="lk-fbk ${x.local?'loc':LV[x.lvl]||''}">
-  <div class="lk-fbk-h">${icon('ai',15)}<b>${x.local?t('Pemeriksaan otomatis (AI tidak tersedia)'):x.auto?t('Umpan balik AI · pemeriksaan tahap'):t('Umpan balik AI')}</b>${x.lvl?`<span class="lk-lv">${t(x.lvl)}</span>`:''}</div>
+  <div class="lk-fbk-h">${icon('check',15)}<b>${x.local?t('Pemeriksaan otomatis'):x.auto?t('Pemeriksaan tahap'):t('Analisis jawaban')}</b>${x.lvl?`<span class="lk-lv">${t(x.lvl)}</span>`:''}</div>
   ${x.baik?`<p class="fb-g"><i>✓</i>${esc(x.baik)}</p>`:''}${x.fix.map(f=>`<p class="fb-w"><i>△</i>${esc(f)}</p>`).join('')}${x.ask?`<p class="fb-q"><i>→</i>${esc(x.ask)}</p>`:''}
-  ${x.local?'':`<small>${t('Umpan balik ini saran, bukan nilai. AI bisa keliru, jadi cocokkan dengan datamu.')}</small>`}</div>`;
+  ${x.local?'':`<small>${t('Umpan balik ini saran, bukan nilai. Cocokkan dengan datamu.')}</small>`}</div>`;
 function fbBox(s,k,dis){
  const last=fbList(s,k).at(-1),left=fbLeft(s,k);
  return `<div class="lk-ai" data-fb="${k}">${last?fbCard(last):''}
-  ${dis?'':`<button class="lk-btn gho sm lk-ai-btn" data-fbk="${k}" ${left>0?'':'disabled'}>${icon('ai',14)} ${left>0?t('Minta umpan balik AI ({n} tersisa)',{n:left}):t('Jatah umpan balik AI sudah habis')}</button>`}</div>`;
+  ${dis?'':`<button class="lk-btn gho sm lk-ai-btn" data-fbk="${k}" ${left>0?'':'disabled'}>${icon('target',14)} ${left>0?t('Analisis jawaban ({n} tersisa)',{n:left}):t('Jatah analisis jawaban sudah habis')}</button>`}</div>`;
 }
 
 function setPath(s,k,v){const p=k.split('.');if(p.length===1)s[k]=v;else s[p[0]][/^\d+$/.test(p[1])?+p[1]:p[1]]=v}
@@ -492,7 +492,7 @@ function buildReport(s,d){
  let el=$('lkpdPrint');if(!el){el=document.createElement('div');el.id='lkpdPrint';document.body.appendChild(el)}
  const now=new Date().toLocaleString(document.documentElement.lang||'id');
  // jawaban akhir + riwayat umpan balik AI beserta jawaban saat itu (bukti revisi, indikator 6.2)
- const fbH=k=>fbList(s,k).map((x,j)=>`<div class="rp-fb"><b>${t('Umpan balik {n}',{n:j+1})} · ${x.local?t('pemeriksaan otomatis'):x.auto?t('AI, pemeriksaan tahap'):t('AI, diminta siswa')}${x.lvl?' · '+esc(t(x.lvl)):''}</b><br>
+ const fbH=k=>fbList(s,k).map((x,j)=>`<div class="rp-fb"><b>${t('Umpan balik {n}',{n:j+1})} · ${x.local?t('pemeriksaan otomatis'):x.auto?t('pemeriksaan tahap'):t('diminta siswa')}${x.lvl?' · '+esc(t(x.lvl)):''}</b><br>
    ${[x.baik&&'✓ '+x.baik,...x.fix.map(f=>'△ '+f),x.ask&&'→ '+x.ask].filter(Boolean).map(esc).join('<br>')}
    <i>${t('Jawaban saat itu')}: ${esc(x.ans)}</i></div>`).join('');
  const ans=(v,k)=>`<div class="rp-ans">${esc(v||'—').replace(/\n/g,'<br>')}</div>${k?fbH(k):''}`;
