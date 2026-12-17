@@ -5,7 +5,7 @@ import {$,fmt,clamp,DEG,store,sfx,toast} from './core.js';
 import {EXPS,EXPIDS,CONCEPT} from './config.js';
 import {mountChat} from './ai.js';
 import {LANG,t,tr} from './i18n.js';
-import {S,P,hideF} from './state.js';
+import {S,P,hideF,hidden,hideTc} from './state.js';
 import {curvedCalc,snellCalc,prismCalc,lensCalc,wavelengthToHex,singleSlitCalc,gratingCalc,spectroCalc,youngCalc,thinFilmCalc,newtonCalc,lupCalc,LUP_STATE,microCalc,teleCalc,TELE_JENIS,obscuraCalc,OBS_KET} from './physics.js';
 
 if(!S.rows){S.rows=store.get('rows_v2',{})}
@@ -75,14 +75,14 @@ export function drawCharts(){
  else if(e==='SNELLIUS'){
   const sc=snellCalc(p);
   $('gStats').innerHTML=
-   `<div class="stat"><small>n₁ / n₂</small><b style="color:var(--ok)">${fmt(sc.n1/sc.n2,2)}</b></div>
+   `<div class="stat"><small>n₁ / n₂</small><b style="color:var(--ok)">${hidden('n2')?'?':fmt(sc.n1/sc.n2,2)}</b></div>
     <div class="stat"><small>θ₂ BIAS</small><b style="color:${sc.tir?'var(--bad)':'var(--warn)'}">${sc.tir?'TIR':fmt(sc.th2,1)+'°'}</b></div>
-    <div class="stat"><small>θc KRITIS</small><b style="color:var(--acc2)">${sc.thC!==null?fmt(sc.thC,1)+'°':'—'}</b></div>`;
-  scatterChart($('ch1'),'sin θ₁','sin θ₂',1,0,1,x=>{const y=(sc.n1/sc.n2)*x;return y<=1?y:null},S.pts.SNELLIUS);
+    <div class="stat"><small>θc KRITIS</small><b style="color:var(--acc2)">${hideTc()?'?':sc.thC!==null?fmt(sc.thC,1)+'°':'—'}</b></div>`;
+  scatterChart($('ch1'),'sin θ₁','sin θ₂',1,0,1,hidden('n2')?null:x=>{const y=(sc.n1/sc.n2)*x;return y<=1?y:null},S.pts.SNELLIUS);
   const F2=chartFrame($('ch2'));
   if(F2){const{c,W,H}=F2;c.clearRect(0,0,W,H);
    c.fillStyle='rgba(148,166,195,.65)';c.textAlign='center';c.font='10px JetBrains Mono';
-   c.fillText(t('Gradien garis')+' = n₁/n₂ = '+fmt(sc.n1/sc.n2,3),W/2,H/2)}}
+   c.fillText(hidden('n2')?t('Gradien garis = n₁/n₂ — temukan dari datamu'):t('Gradien garis')+' = n₁/n₂ = '+fmt(sc.n1/sc.n2,3),W/2,H/2)}}
  else if(e==='PRISMA'){
   const pc=prismCalc(p);
   $('gStats').innerHTML=
@@ -352,7 +352,7 @@ export function expGraph(){
  const e=S.exp,R=S.rows[e]||[];if(!R.length)return toast(t('Belum ada data'));
  let rows=null;
  if(e==='DATAR')rows=[t('no;s_m;sp_m;h_m;hp_m;sifat'),...R.map(r=>`${r.n};${fmt(r.s,1)};${fmt(r.sp,1)};${fmt(r.h,1)};${fmt(r.hp,1)};${r.sifat}`)];
- else if(e==='SNELLIUS')rows=[t('no;n1;n2;theta1;theta2;keterangan'),...R.map(r=>`${r.n};${r.n1};${r.n2};${r.th1};${r.th2};${r.ket}`)];
+ else if(e==='SNELLIUS')rows=[t('no;n1;n2;theta1;theta2;keterangan'),...R.map(r=>`${r.n};${r.n1};${r.n2??'?'};${r.th1};${r.th2};${r.ket}`)];
  else if(e==='PRISMA')rows=[t('no;beta;n;theta1;theta2;deviasi'),...R.map(r=>`${r.n};${r.beta};${r.nKaca};${r.th1};${r.th2};${r.dev}`)];
  else if(e==='LUP')rows=[t('no;f_cm;s_cm;Sn_cm;jarak_bayangan_cm;M;keadaan_mata'),...R.map(r=>`${r.n};${fmt(r.f,1)};${fmt(r.s,2)};${fmt(r.Sn,0)};${r.x==null?'inf':fmt(r.x,1)};${fmt(r.M,2)};${r.mata}`)];
  else if(e==='OBSCURA')rows=[t('no;h_cm;s_cm;s_aksen_cm;h_aksen_cm;M;D_mm;buram_mm;ketajaman'),...R.map(r=>`${r.n};${fmt(r.h,0)};${fmt(r.s,0)};${fmt(r.sp,0)};${fmt(r.hp,2)};${fmt(r.M,3)};${fmt(r.D,1)};${fmt(r.B,2)};${r.ket}`)];
@@ -372,7 +372,7 @@ const DATACOLS=tr({
  DATAR:[['s (m)',r=>fmt(r.s,1)],["s′ (m)",r=>fmt(r.sp,1)],['h (m)',r=>fmt(r.h,1)],["h′ (m)",r=>fmt(r.hp,1)],['Sifat Bayangan',r=>r.sifat]],
  CEKUNG:[['s (m)',r=>fmt(r.s,1)],["s′ (m)",r=>fmt(r.sp,2)],['M',r=>fmt(r.M,3)],['Sifat Bayangan',r=>r.sifat]],
  CEMBUNG:[['s (m)',r=>fmt(r.s,1)],["s′ (m)",r=>fmt(r.sp,2)],['M',r=>fmt(r.M,3)],['Sifat Bayangan',r=>r.sifat]],
- SNELLIUS:[['n₁',r=>fmt(r.n1,2)],['n₂',r=>fmt(r.n2,2)],['θ₁ (°)',r=>r.th1],['θ₂',r=>r.th2],['Keterangan',r=>r.ket]],
+ SNELLIUS:[['n₁',r=>fmt(r.n1,2)],['n₂',r=>r.n2==null?'?':fmt(r.n2,2)],['θ₁ (°)',r=>r.th1],['θ₂',r=>r.th2],['Keterangan',r=>r.ket]],
  PRISMA:[['β (°)',r=>r.beta],['n',r=>fmt(r.nKaca,2)],['θ₁ (°)',r=>r.th1],['θ₂',r=>r.th2],['Deviasi δ',r=>r.dev]],
  LENSA_CEMBUNG:[['s (m)',r=>fmt(r.s,1)],["s′ (m)",r=>fmt(r.sp,2)],['M',r=>fmt(r.M,3)],['Sifat Bayangan',r=>r.sifat]],
  LENSA_CEKUNG:[['s (m)',r=>fmt(r.s,1)],["s′ (m)",r=>fmt(r.sp,2)],['M',r=>fmt(r.M,3)],['Sifat Bayangan',r=>r.sifat]],
@@ -463,7 +463,7 @@ function aiReply(q){
   a=CONCEPT[e]}
  else a=`${t('Sedang memantau')} <b>${EXPS[e].short}</b>. ${CONCEPT[e].split('.')[0]}. ${t('Coba tanya: "rumus", "celah ganda", "lapisan tipis", "cincin newton", atau "kisi difraksi".')}`;
  return a+'<br><small>'+t('— asisten lokal · berbasis konsep eksperimen')+'</small>'}
-const aiContext=()=>EXPS[S.exp].name+(hideF()?' (mode cermin misterius: siswa sedang menentukan f sendiri dari data — jangan sebutkan R atau f)':'')+' — '+EXPS[S.exp].params.filter(pp=>!(hideF()&&pp.k==='R')).map(pp=>`${pp.l} = ${fmt(P()[pp.k],pp.step<1?2:0)} ${pp.u}`).join(', ');
+const aiContext=()=>EXPS[S.exp].name+(hideF()?' (mode misterius: siswa sedang menentukan sendiri nilai yang disembunyikan dari data — jangan sebutkan nilai itu atau besaran turunannya)':'')+(hideTc()&&!hideF()?' (siswa sedang menemukan sudut kritis dari data — jangan sebutkan nilainya)':'')+' — '+EXPS[S.exp].params.filter(pp=>!hidden(pp.k)).map(pp=>`${pp.l} = ${fmt(P()[pp.k],pp.step<1?2:0)} ${pp.u}`).join(', ');
 const labChat=mountChat($('labChat'),{
  placeholder:'Tanya apa saja…',
  chips:['Jelaskan percobaan ini','Hitung dengan nilai sekarang','Buatkan 3 soal latihan','Rumus pentingnya apa saja?'],

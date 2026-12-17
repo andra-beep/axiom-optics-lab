@@ -100,11 +100,14 @@ export function cleanFeedback(raw, ids) {
 
 // Panggil Gemini; pindah ke model cadangan bila model pilihan sedang penuh (429/500/503)
 // atau tidak membalas dalam UPSTREAM_WAIT (model kadang menggantung tanpa kode error).
-const UPSTREAM_WAIT = 25000;
+const UPSTREAM_WAIT = 25000, RETRY_WAIT = 1500;
 async function gemini(env, model, method, body, config) {
-  const models = model === BACKUP ? [BACKUP] : [model, BACKUP];
+  // model cadangan dicoba ulang sekali setelah jeda: penolakan sesaat (kuota per menit, 5xx) sering hilang sendiri
+  const models = model === BACKUP ? [BACKUP, BACKUP] : [model, BACKUP];
   let res = new Response('timeout', { status: 504 }), used;
-  for (used of models) {
+  for (const [i, m] of models.entries()) {
+    used = m;
+    if (i && used === models[i - 1]) await new Promise(r => setTimeout(r, RETRY_WAIT));
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), UPSTREAM_WAIT);
     try {
       res = await fetch(

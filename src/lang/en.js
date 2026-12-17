@@ -1101,4 +1101,9 @@ export default {
  "Cermin Cekung":"Concave Mirror",
  "Lensa Cekung":"Concave Lens",
  "Lensa Cembung":"Convex Lens",
+ /* mode bahan misterius & sudut kritis tersembunyi (E-LKPD Modul 02) */
+ "Gradien garis = n₁/n₂ — temukan dari datamu":"Line gradient = n₁/n₂ — find it from your data",
+ "MEDIUM 2 · BAHAN MISTERIUS (n₂ = ?)":"MEDIUM 2 · MYSTERY MATERIAL (n₂ = ?)",
+ "Pemantulan Internal Total (TIR): pada sudut datang θ₁ = {a}°, tidak ada sinar bias yang keluar ke medium 2 — seluruh berkas dipantulkan sempurna.":"Total Internal Reflection (TIR): at incidence angle θ₁ = {a}°, no refracted ray leaves into medium 2 — the whole beam is perfectly reflected.",
+ "Sudut kritis disembunyikan: temukan sendiri batasnya dari datamu.":"The critical angle is hidden: find the limit yourself from your data.",
 };

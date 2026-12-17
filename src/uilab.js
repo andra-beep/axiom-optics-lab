@@ -3,7 +3,7 @@
    ============================================================ */
 import {$,fmt,sfx,store,toast,showOvl} from './core.js';
 import {EXPS,EXPIDS,MODULES,LASERS,DEF,LKPD} from './config.js';
-import {S,hideF} from './state.js';
+import {S,hideF,hidden} from './state.js';
 import {lupS} from './physics.js';
 import {icon} from './icons.js';
 import {t,tr} from './i18n.js';
@@ -78,7 +78,7 @@ function syncLup(){
  sl.disabled=p.ako!=='bebas';sl.value=p.s;$('pv_s').textContent=fmt(p.s,2)}
 
 export function renderParams(){
- const ps=EXPS[S.exp].params.filter(p=>!(hideF()&&p.k==='R')); // cermin misterius: R disembunyikan
+ const ps=EXPS[S.exp].params.filter(p=>!hidden(p.k)); // mode misterius: parameternya disembunyikan
  $('paramList').innerHTML=ps.map(p=>{
   const dec=p.step<0.05?2:(p.step<1?1:0);
   return`<div class="prow"><label>${p.l} <b><span id="pv_${p.k}">${fmt(S.p[S.exp][p.k],dec)}</span> ${p.u}</b></label>

@@ -125,3 +125,11 @@ test('semua model menggantung menghasilkan 502, bukan crash', async () => {
   globalThis.fetch = async () => { throw new DOMException('aborted', 'AbortError'); };
   assert.equal((await worker.fetch(req({ messages: [user('a')] }), env())).status, 502);
 });
+
+test('model cadangan dicoba ulang sekali saat ditolak sesaat', async () => {
+  let n = 0;
+  globalThis.fetch = async () => (++n === 1 ? new Response('busy', { status: 503 }) : sse('ok'));
+  const res = await worker.fetch(req({ messages: [user('a')] }), env());
+  assert.equal(await res.text(), 'ok');
+  assert.equal(n, 2);
+});

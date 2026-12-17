@@ -2,7 +2,7 @@
    AXIOM | scene.js — render canvas semua eksperimen (Modul 01 & 02)
    ============================================================ */
 import {$,fmt,clamp,DEG} from './core.js';
-import {S,P,l1,l2,hideF} from './state.js';
+import {S,P,l1,l2,hideF,hidden,hideTc} from './state.js';
 import {t as tx} from './i18n.js'; // t = waktu animasi di fungsi gambar
 import {curvedCalc,mediumName,snellCalc,prismCalc,lensCalc,lupCalc,microCalc,teleCalc,TELE_JENIS,obscuraCalc,OBS_KET} from './physics.js';
 import {curFrame} from './engine.js';
@@ -513,7 +513,7 @@ function drawSnellius(W,H,t,c1,c2,p){
  vc.fillText('Garis Normal',OX,OY-normH-8);
 
  /* Garis referensi sudut kritis jika n1 > n2 */
- if(sc.thC!==null){
+ if(sc.thC!==null&&!hideTc()){
   const rc=sc.thC*DEG,Lc=normH*.92;
   vc.setLineDash([3,5]);vc.strokeStyle='rgba(255,196,107,.45)';vc.lineWidth=1.3;
   vc.beginPath();vc.moveTo(OX,OY);vc.lineTo(OX-Math.sin(rc)*Lc,OY-Math.cos(rc)*Lc);vc.stroke();
@@ -582,7 +582,7 @@ function drawSnellius(W,H,t,c1,c2,p){
   vc.font='600 11px JetBrains Mono';vc.textAlign='left';
   vc.fillStyle='rgba(237,242,252,.85)';
   vc.fillText(`MEDIUM 1 · ${mediumName(sc.n1)} (n₁ = ${fmt(sc.n1,2)})`,96,OY-22);
-  vc.fillText(`MEDIUM 2 · ${mediumName(sc.n2)} (n₂ = ${fmt(sc.n2,2)})`,96,OY+30)}
+  vc.fillText(hidden('n2')?tx('MEDIUM 2 · BAHAN MISTERIUS (n₂ = ?)'):`MEDIUM 2 · ${mediumName(sc.n2)} (n₂ = ${fmt(sc.n2,2)})`,96,OY+30)}
 
  /* Partikel foton bergerak */
  if(S.o.amb!==false){

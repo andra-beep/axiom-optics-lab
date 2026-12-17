@@ -27,9 +27,13 @@ EXPIDS.forEach(k=>{
  if(!S.histBy[k])S.histBy[k]=[];
 });
 
+// mode misterius E-LKPD: S.mystery={exp,k,v,v0} — parameter k dipaksa bernilai v dan disembunyikan
 export const hideF=()=>Boolean(S.mystery)&&S.exp===S.mystery.exp;
-// preset/reset tidak boleh membocorkan atau mengganti R cermin misterius
-export const P=()=>{const p=S.p[S.exp];if(hideF())p.R=S.mystery.R;return p};
+export const hidden=k=>hideF()&&S.mystery.k===k;
+// sudut kritis disembunyikan saat n₂ misterius (θc membocorkan n₂) atau saat siswa harus menemukannya (S.o.hideTc)
+export const hideTc=()=>S.exp==='SNELLIUS'&&(hidden('n2')||Boolean(S.o.hideTc));
+// preset/reset tidak boleh membocorkan atau mengganti nilai misterius
+export const P=()=>{const p=S.p[S.exp];if(hideF())p[S.mystery.k]=S.mystery.v;return p};
 export function noisy(v){return S.o.noise?v*(1+(Math.random()-.5)*.04):v}
 export function l1(){return LASERS.find(x=>x.id===S.laser).c1}
 export function l2(){return LASERS.find(x=>x.id===S.laser).c2}

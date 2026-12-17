@@ -3,7 +3,7 @@
    ============================================================ */
 import {$,fmt,clamp,FDT,DUR,DEG,store,sfx,toast} from './core.js';
 import {EXPS,LKPD} from './config.js';
-import {S,P,noisy,hideF} from './state.js';
+import {S,P,noisy,hideF,hidden,hideTc} from './state.js';
 import {datarFull} from './physics.js';
 import {hasElkpd} from './elkpd.js';
 import {icon} from './icons.js';
@@ -38,13 +38,16 @@ export function analyzeExp(){
  }
  else if(e==='SNELLIUS'){
   const c=snellCalc(p);
-  if(c.tir){
+  if(c.tir&&hideTc()){
+   txt=t('Pemantulan Internal Total (TIR): pada sudut datang θ₁ = {a}°, tidak ada sinar bias yang keluar ke medium 2 — seluruh berkas dipantulkan sempurna.',{a:fmt(c.th1,0)});
+   mis='Sudut kritis disembunyikan: temukan sendiri batasnya dari datamu.';
+  }else if(c.tir){
    txt=t('Pemantulan Internal Total (TIR): karena n₁ ({a}) > n₂ ({b}) dan sudut datang θ₁ = {c}° melebihi sudut kritis θc = {d}°, tidak ada sinar bias yang keluar ke medium 2 — seluruh berkas dipantulkan sempurna dengan θᵣ = {e}°.',{a:fmt(c.n1,2),b:fmt(c.n2,2),c:fmt(c.th1,0),d:fmt(c.thC,2),e:fmt(c.th1,0)});
    mis='Aplikasi nyata: prinsip pemantulan internal total ini digunakan pada kabel serat optik dan berlian.';
   }else{
    const arah=t(c.n2>c.n1?'mendekati garis normal (medium lebih rapat)':c.n2<c.n1?'menjauhi garis normal (medium kurang rapat)':'lurus tanpa pembelokan (n₁ = n₂)');
    txt=t('Hukum Snellius: n₁ sin {a}° = n₂ sin θ₂ → diperoleh sudut bias θ₂ = {b}°. Sinar dibiaskan {c}.',{a:fmt(c.th1,0),b:fmt(c.th2,2),c:arah});
-   if(c.thC!==null)mis=t('Catatan: Sudut kritis batas medium ini adalah θc = {a}°. Naikkan θ₁ di atas {b}° untuk mengamati TIR.',{a:fmt(c.thC,2),b:fmt(c.thC,1)});
+   if(c.thC!==null&&!hideTc())mis=t('Catatan: Sudut kritis batas medium ini adalah θc = {a}°. Naikkan θ₁ di atas {b}° untuk mengamati TIR.',{a:fmt(c.thC,2),b:fmt(c.thC,1)});
   }
  }
  else if(e==='PRISMA'){
@@ -191,7 +194,8 @@ export function finishRun(){
    if(S.pts.SNELLIUS.length>80)S.pts.SNELLIUS.shift();
    S.pts.SNELLIUS.push({x:Math.sin(c.th1*DEG),y:Math.sin(c.th2*DEG)});
   }
-  row={n:nextN,n1:c.n1,n2:c.n2,th1:c.th1,th2:c.tir?'TIR':fmt(c.th2,2)+'°',
+  // t2 = θ₂ angka (null bila TIR) untuk E-LKPD; n₂ tidak disimpan di mode misterius
+  row={n:nextN,n1:c.n1,n2:hidden('n2')?undefined:c.n2,mys:hidden('n2'),t2:c.tir?null:c.th2,th1:c.th1,th2:c.tir?'TIR':fmt(c.th2,2)+'°',
    ket:t(c.tir?'Pemantulan Total':(c.n2>c.n1?'Mendekati normal':'Menjauhi normal'))};
  }
  else if(S.exp==='PRISMA'){
@@ -210,7 +214,7 @@ export function finishRun(){
    S.pts[S.exp].push({x:1/p.s,y:1/c.sPrime});
    if(S.ptsM[S.exp].length>80)S.ptsM[S.exp].shift();
    S.ptsM[S.exp].push({x:p.s,y:c.M});
-   row={n:nextN,s:p.s,sp:c.sPrime,M:c.M,
+   row={n:nextN,f:p.f,s:p.s,sp:c.sPrime,M:c.M,
     sifat:t(c.real?'nyata':'maya')+', '+t(c.tegak?'tegak':'terbalik')+', '+c.size};
   }
   if(!c.inf&&S.o.noise){
@@ -219,7 +223,7 @@ export function finishRun(){
    S.pts[S.exp].push({x:1/p.s,y:1/spm});
    const err=Math.abs((spm-c.sPrime)/c.sPrime*100);
    r.txt+=t(' [noise] s′ terukur = {a} m → error {b}% terhadap teori.',{a:fmt(spm,2),b:fmt(err,1)});
-   row={n:nextN,s:p.s,sp:spm,M:c.M,
+   row={n:nextN,f:p.f,s:p.s,sp:spm,M:c.M,nz:true,
     sifat:t(c.real?'nyata':'maya')+', '+t(c.tegak?'tegak':'terbalik')+', '+t('terukur')};
   }
   if(c.inf)toast('s = f → bayangan di tak hingga; titik data tak terdefinisi');
@@ -368,10 +372,10 @@ export function updateHUD(){
    <div class="tchip g"><small>${S.o.viewer?'PANJANG CERMIN':'DIAMETER'}</small><b style="color:var(--acc)">${p.D} cm</b></div>`+
    (S.o.viewer?`<div class="tchip g"><small>TERLIHAT UTUH</small><b style="color:${datarFull(p)?'var(--ok)':'var(--bad)'}">${datarFull(p)?t('YA'):t('TIDAK')}</b></div>`:'')}
  else if(e==='SNELLIUS'){const c=snellCalc(p);
-  cells+=`<div class="tchip g"><small>n₁ → n₂</small><b style="color:var(--ok)">${fmt(c.n1,2)} → ${fmt(c.n2,2)}</b></div>
+  cells+=`<div class="tchip g"><small>n₁ → n₂</small><b style="color:var(--ok)">${fmt(c.n1,2)} → ${hidden('n2')?'?':fmt(c.n2,2)}</b></div>
    <div class="tchip g"><small>θ₁ DATANG</small><b style="color:var(--acc2)">${fmt(c.th1,0)}°</b></div>
    <div class="tchip g"><small>θ₂ BIAS</small><b style="color:${c.tir?'var(--bad)':'var(--warn)'}">${c.tir?'TIR':fmt(c.th2,1)+'°'}</b></div>
-   <div class="tchip g"><small>SUDUT KRITIS θc</small><b style="color:var(--acc)">${c.thC!==null?fmt(c.thC,1)+'°':'—'}</b></div>`}
+   <div class="tchip g"><small>SUDUT KRITIS θc</small><b style="color:var(--acc)">${hideTc()?'?':c.thC!==null?fmt(c.thC,1)+'°':'—'}</b></div>`}
  else if(e==='PRISMA'){const c=prismCalc(p);
   cells+=`<div class="tchip g"><small>PRISMA (β · n)</small><b style="color:var(--ok)">${c.beta}° · ${fmt(c.n,2)}</b></div>
    <div class="tchip g"><small>θ₁ → θ₂</small><b style="color:var(--acc2)">${fmt(c.th1,0)}° → ${c.tir?'TIR':fmt(c.th2,1)+'°'}</b></div>
