@@ -80,7 +80,7 @@ test('parseFeedback menolak input tidak valid', () => {
   assert.equal(parseFeedback({ items: [{ ...fbItem(), answer: 'x'.repeat(3001) }] }), null);
   assert.equal(parseFeedback({ items: [{ ...fbItem(), data: 5 }] }), null);
   assert.equal(parseFeedback({ model: 'gemini-x', items: [fbItem()] }), null);
-  assert.equal(parseFeedback({ items: [fbItem()] }).model, 'gemini-3.8-flash');
+  assert.equal(parseFeedback({ items: [fbItem()] }).model, 'gemini-3.5-flash-lite');
 });
 
 test('mode feedback mengirim skema JSON dan mengembalikan hasil yang sudah dibersihkan', async () => {
@@ -89,7 +89,7 @@ test('mode feedback mengirim skema JSON dan mengembalikan hasil yang sudah diber
     sent = { url, body: JSON.parse(init.body) };
     return gem({ hasil: [{ id: 'post.A', tingkat: 'Berkembang', kriteria: [true, 0], baik: 'Klaim jelas.', perbaiki: ['a', 'b', 'c'], pertanyaan: 'Data mana?' }] });
   };
-  const res = await worker.fetch(req({ mode: 'feedback', lang: 'en', items: [fbItem()] }), env());
+  const res = await worker.fetch(req({ mode: 'feedback', model: 'gemini-3.8-flash', lang: 'en', items: [fbItem()] }), env());
   assert.equal(res.status, 200);
   const out = await res.json();
   assert.equal(out.model, 'gemini-3.8-flash');
@@ -115,7 +115,7 @@ test('model yang menggantung (fetch dibatalkan) pindah ke model cadangan', async
     if (urls.length === 1) throw new DOMException('aborted', 'AbortError');
     return gem({ hasil: [{ id: 'post.A', tingkat: 'Mahir', kriteria: [true], baik: 'ok', perbaiki: [], pertanyaan: '?' }] });
   };
-  const res = await worker.fetch(req({ mode: 'feedback', items: [fbItem()] }), env());
+  const res = await worker.fetch(req({ mode: 'feedback', model: 'gemini-3.8-flash', items: [fbItem()] }), env());
   assert.equal(res.status, 200);
   assert.equal((await res.json()).model, 'gemini-3.5-flash-lite');
   assert.match(urls[1], /gemini-3\.5-flash-lite:generateContent/);

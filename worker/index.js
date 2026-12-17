@@ -14,8 +14,8 @@ const ALLOWED_ORIGINS = [
 ];
 const MAX_TURNS = 12, MAX_USER = 4000, MAX_MODEL = 40000, MAX_CONTEXT = 1000, MAX_IMAGE = 4_000_000;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-// Mode umpan balik E-LKPD: model bawaan lebih teliti daripada flash-lite; batas per isian.
-const FB_MODEL = 'gemini-3.8-flash', FB_ITEMS = 6;
+// Mode umpan balik E-LKPD: flash-lite cepat dan konsisten (satu model untuk data penelitian); batas per isian.
+const FB_MODEL = 'gemini-3.5-flash-lite', FB_ITEMS = 6;
 const FB_MAX = { q: 1500, rubric: 3000, answer: 3000, prev: 1500, data: 3000 };
 export const LEVELS = ['Mahir', 'Berkembang', 'Perlu bimbingan'];
 
