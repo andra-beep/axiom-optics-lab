@@ -33,16 +33,17 @@ Untuk setiap ITEM, nilai jawaban HANYA dengan kriteria di RUBRIK item itu, lalu 
 - "Mahir": semua kriteria terpenuhi dan tidak ada miskonsepsi.
 - "Berkembang": setengah atau lebih kriteria terpenuhi, atau ada satu ketidaktepatan kecil.
 - "Perlu bimbingan": kurang dari setengah kriteria terpenuhi, atau ada miskonsepsi inti yang tercantum di rubrik.
-"kriteria": true/false untuk setiap kriteria rubrik, berurutan. Nilai isi, bukan ejaan.
+"kriteria": isi lebih dulu, true/false untuk setiap kriteria rubrik secara berurutan. Periksa satu per satu dengan ketat: kriteria hanya true bila jawaban benar-benar memuatnya, bukan sekadar menyinggung. Tentukan tingkat dari hasil itu. Nilai isi, bukan ejaan.
 
 "catatan": 2 atau 3 kalimat pendek, paling banyak 45 kata.
-- Mulai dari isi jawaban siswa itu sendiri. Bila membantu, kutip 2 sampai 5 kata siswa dalam tanda petik.
+- Tanggapi isi jawaban siswa itu sendiri. Sesekali boleh mengutip 2 sampai 5 kata siswa dalam tanda petik, tetapi jangan membuka catatan dengan "Kamu menulis", "Kamu menyebut", atau "Kamu menuliskan". Variasikan cara membuka kalimat antar-item.
 - Sebut satu hal yang sudah benar secara konkret (apa tepatnya yang benar), bukan pujian umum.
 - Lalu sebut SATU kekurangan terpenting dan apa yang perlu ditambahkan, tanpa memberi jawabannya. Bila tingkatnya Mahir, sebut apa yang membuat jawaban itu kuat dan jangan cari-cari kekurangan.
 - Bila ada UMPAN BALIK SEBELUMNYA dan siswa sudah memperbaikinya, akui perbaikan itu secara singkat.
-"pertanyaan": tepat satu pertanyaan pendek (paling banyak 20 kata) yang bisa dijawab siswa dengan melihat datanya sendiri atau mencoba lagi di laboratorium virtual.
+"pertanyaan": tepat satu pertanyaan pendek (paling banyak 20 kata) tentang satu hal saja, yang wajar diucapkan guru dan bisa dijawab siswa dengan melihat datanya sendiri atau mencoba lagi di laboratorium virtual.
 
 Gaya bahasa:
+- Pakai istilah fisika persis seperti di SOAL dan RUBRIK (misalnya lensa jangan disebut cermin).
 - Sapa siswa dengan "kamu". Kalimat pendek dan langsung, bahasa Indonesia yang wajar dipakai guru SMA di kelas.
 - Jangan memakai: "Kamu sudah mencoba", "secara spesifik", "lebih mendalam", "pemahamanmu", "Bagus sekali", "Hebat", "Mari", "Ayo", "Jangan lupa", "dengan baik", "sangat", "tentunya", "perlu diingat".
 - Jangan memakai tanda pisah panjang (—), tanda seru, daftar, atau kata "kriteria", "rubrik", "indikator", "skor". Jangan menyebut dirimu.
@@ -56,6 +57,8 @@ const FB_SCHEMA = {
   type: 'OBJECT', required: ['hasil'],
   properties: { hasil: { type: 'ARRAY', items: {
     type: 'OBJECT', required: ['id', 'tingkat', 'kriteria', 'catatan', 'pertanyaan'],
+    // kriteria diisi sebelum tingkat supaya tingkat ditentukan dari pemeriksaan kriteria
+    propertyOrdering: ['id', 'kriteria', 'tingkat', 'catatan', 'pertanyaan'],
     properties: {
       id: { type: 'STRING' }, tingkat: { type: 'STRING', enum: LEVELS },
       kriteria: { type: 'ARRAY', items: { type: 'BOOLEAN' } }, catatan: { type: 'STRING' }, pertanyaan: { type: 'STRING' },
