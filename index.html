@@ -26,11 +26,11 @@
   <small>LABORATORIUM OPTIK VIRTUAL</small>
 </div>
 <script>
-/* Sekali per sesi: muat ulang dan ganti bahasa tidak mengulang splash. Ketuk / tekan tombol = lewati. */
+/* Tampil setiap halaman dimuat, kecuali setelah ganti bahasa (tanda dari setLang di i18n.js). Ketuk / tekan tombol = lewati. */
 (function(){
- var s=document.getElementById('splash'),seen;
- try{seen=sessionStorage.getItem('splash');sessionStorage.setItem('splash','1')}catch(e){}
- if(seen||matchMedia('(prefers-reduced-motion: reduce)').matches){s.remove();return}
+ var s=document.getElementById('splash'),no;
+ try{no=sessionStorage.getItem('noSplash');sessionStorage.removeItem('noSplash')}catch(e){}
+ if(no||matchMedia('(prefers-reduced-motion: reduce)').matches){s.remove();return}
  function skip(){s.classList.add('out')}
  function end(e){if(e.target===s){s.remove();removeEventListener('keydown',skip)}}
  s.addEventListener('pointerdown',skip);addEventListener('keydown',skip);s.addEventListener('animationend',end);

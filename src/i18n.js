@@ -30,7 +30,7 @@ export function tr(o){
   else if(v&&typeof v==='object')tr(v)}
  return o}
 
-export function setLang(l){if(l===LANG)return;store.set('lang',l);location.reload()}
+export function setLang(l){if(l===LANG)return;store.set('lang',l);try{sessionStorage.setItem('noSplash','1')}catch(e){}location.reload()}
 
 if(D){
  document.documentElement.lang=LANG;
