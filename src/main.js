@@ -4,10 +4,10 @@
 import './styles.css';
 import {LANG,LANGS,t,setLang} from './i18n.js'; // pertama: pemasang terjemahan otomatis
 
-import {$,store,sndOn,toast,showOvl,hideOvl,toggleFS,showKeys,toggleSnd} from './core.js';
+import {$,store,syncSndBtns,toast,showOvl,hideOvl,toggleFS,showKeys,toggleSnd} from './core.js';
 import {S} from './state.js';
 import {LASERS} from './config.js';
-import {icon,hydrateIcons} from './icons.js';
+import {hydrateIcons} from './icons.js';
 import {buildCarousel,applyCar,modEnter,enterActiveMod,enterLab,goHome,chooseMode,askMode,route,moveMod} from './home.js';
 import {resetRun,playPause,stepFrame,updateHUD,loop,closeConsole} from './engine.js';
 import {togglePop,toggleDrawerLab,renderExpList,renderLaserList,applyLaser,renderParams,renderOverlays,renderPresets,renderLKPD,setExp,showTutor,resetParams} from './uilab.js';
@@ -31,7 +31,7 @@ mountChat($('homeChat'),{
 document.querySelectorAll('.lang-code').forEach(e=>e.textContent=LANG.toUpperCase());
 // satu klik = pindah ke bahasa berikutnya (ID ↔ EN)
 const toggleLang=()=>setLang(LANGS[(LANGS.findIndex(l=>l[0]===LANG)+1)%LANGS.length][0]);
-if(!sndOn)$('btnSnd').innerHTML=icon('volumeOff',17);
+syncSndBtns();
 updateHUD();requestAnimationFrame(loop);
 buildCarousel();setTimeout(applyCar,80);
 route();

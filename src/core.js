@@ -43,5 +43,8 @@ export const sfx={click:()=>beep(720,.06,'triangle',.07),
  hit:()=>{beep(880,.1,'sine',.13);beep(1175,.16,'sine',.13,.09)},
  good:()=>{beep(659,.12,'sine',.13);beep(988,.2,'sine',.13,.1)},
  param:()=>beep(960,.04,'square',.035)};
-export function toggleSnd(){sndOn=!sndOn;store.set('snd',sndOn);
- $('btnSnd').innerHTML=icon(sndOn?'volumeOn':'volumeOff',17);if(sndOn)sfx.click()}
+export function syncSndBtns(){
+ $('btnSnd').innerHTML=icon(sndOn?'volumeOn':'volumeOff',17);
+ $('hpSnd').innerHTML=icon(sndOn?'volumeOn':'volumeOff',16);$('hpSnd').setAttribute('aria-pressed',sndOn)}
+export function toggleSnd(){sndOn=!sndOn;store.set('snd',sndOn);syncSndBtns();
+ dispatchEvent(new Event('axiom:sound'));if(sndOn)sfx.click()}

@@ -9,8 +9,9 @@ import {t,tr} from './i18n.js';
 import {resetRun} from './engine.js';
 import {fitScene} from './scene.js';
 import {renderElkpd,hasElkpd,elkpdLeaveLab} from './elkpd.js';
+import {syncMusic} from './music.js';
 
-const OPTICAL_ART={
+export const OPTICAL_ART={
  reflection:`<svg viewBox="0 0 220 220" fill="none">
   <line x1="20" y1="110" x2="198" y2="110" stroke="rgba(255,255,255,.22)" stroke-width="1" stroke-dasharray="4 4"/>
   <path d="M168 38 Q194 110 168 182" stroke="#E8F9FF" stroke-width="4" stroke-linecap="round"/>
@@ -420,6 +421,7 @@ function show(page){
 function _showLab(){
  closeAllLayers();
  $('home').classList.remove('on');$('lab').classList.add('on');
+ syncMusic();
  $('pDrawer')?.classList.remove('open');
  syncDrawerLayout();
  syncLabIndicators();
@@ -438,6 +440,7 @@ function _showHome(page='exp'){
  $('pDrawer')?.classList.remove('open');
  syncDrawerLayout();
  $('lab').classList.remove('on');$('home').classList.add('on');
+ syncMusic();
  if(typeof S.mod==='number'&&S.mod!==curIdx&&MODULES[S.mod]){
   curIdx=S.mod;
   renderShowcase(true,1);

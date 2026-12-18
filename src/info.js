@@ -5,12 +5,24 @@
 import {$} from './core.js';
 import {MODULES,EXPS,EXPIDS} from './config.js';
 import {icon} from './icons.js';
+import {OPTICAL_ART} from './home.js';
 
-$('docMods').innerHTML=MODULES.map((m,i)=>`<article class="doc-mod" style="--mc-pm:${m.pm}">
-  <header><span class="doc-mod-ic">${icon(m.icon,18)}</span><h3><small>${String(i+1).padStart(2,'0')}</small>${m.name}</h3>
-   <button class="doc-go" onclick="modEnter(${i})">Mulai modul ini</button></header>
+const num=i=>String(i+1).padStart(2,'0');
+$('docMods').innerHTML=MODULES.map((m,i)=>`<article class="doc-mod" style="--cc:${m.pm}">
+  <span class="doc-mod-art" aria-hidden="true">${OPTICAL_ART[m.orb]}</span>
+  <h3><small>${num(i)}</small>${m.name}</h3>
   <p>${m.desc}</p>
-  <ul>${EXPIDS.filter(id=>EXPS[id].mod===i).map(id=>`<li>${EXPS[id].name}</li>`).join('')}</ul></article>`).join('');
+  <ul>${EXPIDS.filter(id=>EXPS[id].mod===i).map(id=>`<li>${EXPS[id].name}</li>`).join('')}</ul>
+  <button class="doc-go" onclick="modEnter(${i})">Mulai modul ini</button></article>`).join('');
+
+// Tentang: lima modul sebagai deretan kartu kecil
+$('ab-apa').insertAdjacentHTML('beforeend',`<div class="doc-strip">${MODULES.map((m,i)=>`<button style="--cc:${m.pm}" onclick="modEnter(${i})">
+  <span aria-hidden="true">${OPTICAL_ART[m.orb]}</span><small>${num(i)}</small><b>${m.name}</b></button>`).join('')}</div>`);
+
+// ikon kartu, urut sesuai kartu di index.html
+const CARD_ICONS={'gd-mode':['flask','book'],'gd-data':['chart','calc','ai','table'],
+ 'ab-sasaran':['flask','compass','chart'],'ab-fitur':['sliders','table','calc','book','check','ai']};
+for(const id in CARD_ICONS)$(id).querySelectorAll('.doc-card').forEach((c,i)=>c.insertAdjacentHTML('afterbegin',`<span class="doc-ic">${icon(CARD_ICONS[id][i],20)}</span>`));
 
 // Daftar isi dari judul bagian. Pakai tombol, bukan tautan #id: hash dipakai routing.
 document.querySelectorAll('.doc').forEach(doc=>{
@@ -22,7 +34,7 @@ document.querySelectorAll('.doc').forEach(doc=>{
   nav.scrollLeft=b.offsetLeft-(nav.clientWidth-b.offsetWidth)/2; // HP: daftar isi mendatar
  });
  secs.forEach(s=>{
-  const b=document.createElement('button');b.textContent=s.querySelector('h2').textContent;
+  const b=document.createElement('button');b.textContent=s.querySelector('h2').textContent;b.style.setProperty('--sc',getComputedStyle(s).getPropertyValue('--sc'));
   // scrollIntoView ikut menggeser #home (overflow:hidden) dan menyembunyikan header di laptop
   b.onclick=()=>{const box=scroller(),gap=box===home?nav.offsetHeight+18:8;
    box.scrollTo({top:box.scrollTop+s.getBoundingClientRect().top-box.getBoundingClientRect().top-gap,

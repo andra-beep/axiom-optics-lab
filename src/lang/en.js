@@ -202,7 +202,7 @@ export default {
  "Dispersi prisma":"Prism dispersion",
  "Diunduh: {f}":"Downloaded: {f}",
  "EKSPERIMEN":"EXPERIMENT",
- "Efek Audio":"Sound Effects",
+ "Efek Audio":"Sound Effects","Musik dan efek suara":"Music and sound effects",
  "Eksperimen Bebas":"Free Experiment",
  "Eksperimen celah ganda Thomas Young membuktikan sifat gelombang cahaya. Dua berkas koheren dari celah S₁ dan S₂ yang terpisah sejauh d saling berinterferensi di layar membentuk pita terang-gelap berjarak seragam Δy = λL/d.":"Thomas Young's double-slit experiment proves the wave nature of light. Two coherent beams from slits S₁ and S₂, separated by d, interfere on the screen and form bright and dark bands with uniform spacing Δy = λL/d.",
  "Eksperimen: {e}":"Experiment: {e}",
