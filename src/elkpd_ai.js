@@ -1,7 +1,7 @@
 /* ============================================================
    AXIOM | elkpd_ai.js — umpan balik AI formatif untuk isian terbuka E-LKPD
    Rubrik per isian ada di elkpd_data.js (rubric). Worker (mode 'feedback') mengembalikan
-   JSON {model, hasil:[{id,tingkat,kriteria,baik,perbaiki,pertanyaan}]}.
+   JSON {model, hasil:[{id,tingkat,kriteria,catatan,pertanyaan}]}.
    Bila AI gagal/tidak ada, localCheck memberi daftar periksa berbasis aturan (tanpa tingkat).
    ============================================================ */
 import {AI_URL} from './config.js';

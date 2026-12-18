@@ -87,14 +87,14 @@ test('mode feedback mengirim skema JSON dan mengembalikan hasil yang sudah diber
   let sent;
   globalThis.fetch = async (url, init) => {
     sent = { url, body: JSON.parse(init.body) };
-    return gem({ hasil: [{ id: 'post.A', tingkat: 'Berkembang', kriteria: [true, 0], baik: 'Klaim jelas.', perbaiki: ['a', 'b', 'c'], pertanyaan: 'Data mana?' }] });
+    return gem({ hasil: [{ id: 'post.A', tingkat: 'Berkembang', kriteria: [true, 0], catatan: ' Klaimmu jelas. ', pertanyaan: 'Data mana?' }] });
   };
   const res = await worker.fetch(req({ mode: 'feedback', model: 'gemini-3.8-flash', lang: 'en', items: [fbItem()] }), env());
   assert.equal(res.status, 200);
   const out = await res.json();
   assert.equal(out.model, 'gemini-3.8-flash');
   assert.deepEqual(out.hasil[0].kriteria, [true, false]);
-  assert.equal(out.hasil[0].perbaiki.length, 2);
+  assert.equal(out.hasil[0].catatan, 'Klaimmu jelas.');
   assert.match(sent.url, /gemini-3\.8-flash:generateContent\?key=k$/);
   assert.equal(sent.body.generationConfig.responseMimeType, 'application/json');
   assert.match(sent.body.systemInstruction.parts[0].text, /bahasa Inggris/);
@@ -113,7 +113,7 @@ test('model yang menggantung (fetch dibatalkan) pindah ke model cadangan', async
     urls.push(url);
     assert.ok(init.signal, 'fetch harus membawa signal batas waktu');
     if (urls.length === 1) throw new DOMException('aborted', 'AbortError');
-    return gem({ hasil: [{ id: 'post.A', tingkat: 'Mahir', kriteria: [true], baik: 'ok', perbaiki: [], pertanyaan: '?' }] });
+    return gem({ hasil: [{ id: 'post.A', tingkat: 'Mahir', kriteria: [true], catatan: 'ok', pertanyaan: '?' }] });
   };
   const res = await worker.fetch(req({ mode: 'feedback', model: 'gemini-3.8-flash', items: [fbItem()] }), env());
   assert.equal(res.status, 200);

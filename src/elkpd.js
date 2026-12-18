@@ -378,7 +378,9 @@ function fbData(s,d,k){
 }
 // nomor data yang benar-benar ada (untuk pemeriksa cadangan)
 const validNs=(s,d)=>[...new Set(Object.keys(S.rows).flatMap(e=>(S.rows[e]||[]).map(r=>r.n)))];
-const prevText=(s,k)=>{const l=fbList(s,k).filter(x=>!x.local).at(-1);return l?[l.baik,...l.fix,l.ask].filter(Boolean).join(' ').slice(0,1500):''};
+// catatan umpan balik; entri lama (sebelum 2026-12-18) menyimpan baik + daftar perbaikan
+const fbText=x=>x.note??[x.baik,...(x.fix||[])].filter(Boolean).join(' ');
+const prevText=(s,k)=>{const l=fbList(s,k).filter(x=>!x.local).at(-1);return l?[fbText(l),l.ask].filter(Boolean).join(' ').slice(0,1500):''};
 
 async function review(s,d,keys,auto){
  const items=keys.map(k=>({id:k,q:itemQ(d,k),rubric:rubricText(d.rubric[k]),answer:getPath(s,k).slice(0,3000),
@@ -388,7 +390,7 @@ async function review(s,d,keys,auto){
  const at=Date.now();
  items.forEach(it=>{
   const h=res?.hasil?.find(x=>x.id===it.id);
-  (s.fb[it.id]||(s.fb[it.id]=[])).push(h?{at,ans:it.answer,auto,lvl:h.tingkat,crit:h.kriteria,baik:h.baik,fix:h.perbaiki,ask:h.pertanyaan,model:res.model}
+  (s.fb[it.id]||(s.fb[it.id]=[])).push(h?{at,ans:it.answer,auto,lvl:h.tingkat,crit:h.kriteria,note:h.catatan??[h.baik,...(h.perbaiki||[])].filter(Boolean).join(' '),ask:h.pertanyaan,model:res.model}
    :{at,ans:it.answer,auto,local:true,...localCheck(d.rubric[it.id],it.answer,validNs(s,d))});
  });
  s.printed=false;save();
@@ -422,9 +424,9 @@ async function finalize(s,d,btn){
 }
 const LV={'Mahir':'ok','Berkembang':'mid','Perlu bimbingan':'bad'};
 const fbCard=x=>`<div class="lk-fbk ${x.local?'loc':LV[x.lvl]||''}">
-  <div class="lk-fbk-h">${icon('check',15)}<b>${x.local?t('Pemeriksaan otomatis'):x.auto?t('Pemeriksaan tahap'):t('Analisis jawaban')}</b>${x.lvl?`<span class="lk-lv">${t(x.lvl)} · ${t('Skor {n}/3',{n:SKOR[x.lvl]})}</span>`:''}</div>
-  ${x.baik?`<p class="fb-g"><i>✓</i>${esc(x.baik)}</p>`:''}${x.fix.map(f=>`<p class="fb-w"><i>△</i>${esc(f)}</p>`).join('')}${x.ask?`<p class="fb-q"><i>→</i>${esc(x.ask)}</p>`:''}
-  ${x.local?`<small>${t('Jawaban ini belum dinilai. Penilaian akan dicoba lagi saat E-LKPD dikumpulkan.')}</small>`:`<small>${t('Perbaiki jawabanmu bila perlu. Skor yang dicatat adalah skor jawaban yang kamu kumpulkan.')}</small>`}</div>`;
+  <div class="lk-fbk-h">${x.local?t('Belum dinilai'):`${t(x.lvl)} · ${t('skor {n}/3',{n:SKOR[x.lvl]})}`}</div>
+  <p>${esc(x.local&&x.fix.length?t('Penilaian belum bisa dilakukan sekarang. Sementara itu, periksa hal berikut:')+' '+x.fix.join(' '):fbText(x))}</p>
+  ${x.ask?`<p class="lk-fbk-q">${esc(x.ask)}</p>`:''}</div>`;
 function fbBox(s,k,dis){
  const last=fbList(s,k).at(-1),left=fbLeft(s,k);
  return `<div class="lk-ai" data-fb="${k}">${last?fbCard(last):''}
@@ -513,7 +515,7 @@ function buildReport(s,d){
  const now=new Date().toLocaleString(document.documentElement.lang||'id');
  // jawaban akhir + riwayat umpan balik AI beserta jawaban saat itu (bukti revisi, indikator 6.2)
  const fbH=k=>fbList(s,k).map((x,j)=>`<div class="rp-fb"><b>${t('Umpan balik {n}',{n:j+1})} · ${x.local?t('pemeriksaan otomatis'):x.auto?t('pemeriksaan tahap'):t('diminta siswa')}${x.lvl?' · '+esc(t(x.lvl)):''}</b><br>
-   ${[x.baik&&'✓ '+x.baik,...x.fix.map(f=>'△ '+f),x.ask&&'→ '+x.ask].filter(Boolean).map(esc).join('<br>')}
+   ${[fbText(x),x.ask].filter(Boolean).map(esc).join('<br>')}
    <i>${t('Jawaban saat itu')}: ${esc(x.ans)}</i></div>`).join('');
  const ans=(v,k)=>`<div class="rp-ans">${esc(v||'—').replace(/\n/g,'<br>')}</div>${k?fbH(k):''}`;
  const pick=(o,j)=>j==null?'—':esc(t(o[j]));
@@ -573,7 +575,7 @@ function exportCSV(s,d){
  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',m=MODULES[S.mod],now=new Date().toISOString();
  const head=['modul','nama','kelas','kelompok','sekolah','waktu','kode','isian','tahap','indikator','jawaban','skor_awal','skor_akhir','tingkat_akhir','analisis_diminta','umpan_balik_akhir','nilai_evaluasi'];
  const rows=scoreRows(s,d).map(r=>[t(d.title),s.id.nama,s.id.kelas,s.id.kelompok,s.id.sekolah,now,r.code,r.label,r.stage,r.ind.join(' '),r.ans,
-  r.first,r.final,r.final!=null?t(r.lvl):'',r.asked,r.fb&&!r.fb.local?[r.fb.baik,...r.fb.fix,r.fb.ask].filter(Boolean).join(' | '):'',s.score].map(q).join(';'));
+  r.first,r.final,r.final!=null?t(r.lvl):'',r.asked,r.fb&&!r.fb.local?[fbText(r.fb),r.fb.ask].filter(Boolean).join(' '):'',s.score].map(q).join(';'));
  const nm=String(s.id.nama||'siswa').trim().replace(/[^\w-]+/g,'_');
  dlCSV(`elkpd_modul${String(S.mod+1).padStart(2,'0')}_${nm}.csv`,[head.join(';'),...rows]);
 }
