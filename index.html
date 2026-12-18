@@ -103,23 +103,235 @@
   </section>
 
   <section class="hp-page pg-text" data-pg="panduan" aria-label="Panduan">
-    <div class="hero-tag">Panduan</div>
-    <h1>Panduan Praktikum AXIOM</h1>
-    <p class="pg-body" data-i18n="html.guide"><b>1. Pilih Modul & Mode Belajar:</b> Klik <i>Mulai Bereksperimen</i> lalu pilih <b>Eksperimen Bebas</b> untuk eksplorasi mandiri atau <b>Terbimbing (LKPD)</b> untuk panduan inkuiri langkah demi langkah.<br><br><b>2. Atur Parameter Optik:</b> Ubah sudut datang, kelengkungan cermin, jarak benda, atau panjang gelombang laser pada panel parameter di sisi kiri meja optik.<br><br><b>3. Catat & Analisis Data:</b> Klik tombol <b>Catat Data</b> di bagian bawah untuk menyimpan titik pengukuran ke tabel maupun grafik, lalu unduh sebagai <code>.csv</code>.</p>
-    <div class="hero-actions">
-      <button class="hero-cta" onclick="enterActiveMod()"><span>Mulai Sekarang</span><span data-icon="arrowRight" data-icon-size="16"></span></button>
-      <button class="hero-sec" onclick="showOvl('ovlHelp')"><span>Bantuan & Pintasan</span></button>
+    <div class="doc">
+      <nav class="doc-nav" aria-label="Daftar isi"></nav>
+      <div class="doc-main">
+        <h1>Panduan Praktikum AXIOM</h1>
+        <p class="doc-lead">Cara memakai laboratorium, mengambil dan mengolah data, serta menyelesaikan E-LKPD sampai terkumpul.</p>
+        <section class="doc-sec" id="gd-mulai" data-i18n="html.gd-mulai">
+          <h2>Memulai Praktikum</h2>
+          <p>Semua percobaan berjalan langsung di peramban, baik di laptop maupun di HP. Tidak perlu memasang aplikasi atau membuat akun.</p>
+          <ol class="doc-steps">
+          <li><b>Pilih modul</b><p>Di halaman Eksperimen, geser kartu modul atau tekan salah satunya. Modul yang aktif tampil besar di layar.</p></li>
+          <li><b>Tekan Mulai Bereksperimen</b><p>Jendela Pilih Mode Belajar akan terbuka.</p></li>
+          <li><b>Pilih mode belajar</b><p>Eksperimen Bebas membuka laboratorium. Pembelajaran Terbimbing membuka E-LKPD modul tersebut.</p></li>
+          <li><b>Lakukan percobaan</b><p>Ubah satu parameter, amati perubahannya di meja optik, lalu tekan Catat Data.</p></li>
+          <li><b>Olah dan simpulkan</b><p>Baca grafik dan tabel di panel kanan, bandingkan dengan teori, lalu tuliskan kesimpulanmu.</p></li>
+          </ol>
+        </section>
+        <section class="doc-sec" id="gd-modul">
+          <div data-i18n="html.gd-modul">
+          <h2>Modul dan Percobaan</h2>
+          <p>AXIOM memuat 5 modul dengan 17 percobaan. Modul 01 sampai 03 membahas optika geometri, Modul 04 dan 05 membahas optika fisis. Tekan tombol pada modul untuk langsung memulainya.</p>
+          </div>
+          <div id="docMods"></div>
+        </section>
+        <section class="doc-sec" id="gd-mode" data-i18n="html.gd-mode">
+          <h2>Dua Mode Belajar</h2>
+          <div class="doc-cards">
+          <div class="doc-card"><h3>Eksperimen Bebas</h3><p>Kamu menentukan sendiri percobaan, parameter, dan urutannya. Cocok untuk menjelajahi konsep, demonstrasi guru di kelas, atau mengulang materi.</p></div>
+          <div class="doc-card"><h3>Pembelajaran Terbimbing</h3><p>Kamu mengikuti E-LKPD bertahap: mengamati fenomena, menyusun hipotesis, mengambil data, lalu menyimpulkan. Cocok untuk kegiatan praktikum yang hasilnya dikumpulkan kepada guru.</p></div>
+          </div>
+          <p>Di dalam laboratorium, mode dapat diganti lewat tombol Bebas / LKPD di bilah kiri.</p>
+        </section>
+        <section class="doc-sec" id="gd-lab" data-i18n="html.gd-lab">
+          <h2>Memakai Laboratorium</h2>
+          <p>Meja optik memenuhi layar. Kendali percobaan ada di bilah kiri, alat analisis di bilah kanan, dan tombol pencatatan di bagian bawah.</p>
+          <dl class="doc-dl">
+          <div><dt>Percobaan</dt><dd>Berpindah ke percobaan lain dalam modul yang sama, atau ke modul lain.</dd></div>
+          <div><dt>Parameter</dt><dd>Membuka panel slider variabel, misalnya jarak benda, sudut datang, atau lebar celah. Diagram dan hasil pengukuran berubah saat slider digeser.</dd></div>
+          <div><dt>Preset Aplikasi</dt><dd>Pengaturan siap pakai yang meniru penerapan nyata, misalnya Spion, Reflektor, Kamera, atau Kacamata Miopi. Tersedia pada sebagian percobaan.</dd></div>
+          <div><dt>Mode Sinar dan Mode Pengamatan</dt><dd>Mode Sinar mengatur sinar yang digambar pada cermin dan lensa. Mode Pengamatan mengatur akomodasi mata pada lup, mikroskop, dan teropong.</dd></div>
+          <div><dt>Tampilan Diagram</dt><dd>Menyalakan atau mematikan lapisan bantu, seperti label, busur sudut, bayangan, perpanjangan sinar maya, dan kurva intensitas.</dd></div>
+          <div><dt>Laser</dt><dd>Mengganti warna berkas dan antarmuka. Tombol ini tidak mengubah perhitungan; panjang gelombang percobaan diatur lewat slider λ.</dd></div>
+          <div><dt>Hasil Pengukuran</dt><dd>Kartu di kanan bawah yang menampilkan nilai besaran secara langsung.</dd></div>
+          <div><dt>Catat Data</dt><dd>Menyimpan pengukuran saat ini ke tabel, lalu menampilkan analisis otomatis singkat.</dd></div>
+          <div><dt>Tangkapan dan rekaman layar</dt><dd>Menyimpan meja optik sebagai gambar .png atau video .webm untuk lampiran laporan.</dd></div>
+          </dl>
+          <p class="doc-note">Ubah satu variabel saja setiap kali mengambil data dan jaga variabel lain tetap. Dengan cara itu, penyebab perubahan hasilnya jelas.</p>
+        </section>
+        <section class="doc-sec" id="gd-data" data-i18n="html.gd-data">
+          <h2>Mengolah Data</h2>
+          <p>Bilah kanan membuka panel analisis dengan empat tab.</p>
+          <div class="doc-cards">
+          <div class="doc-card"><h3>Grafik</h3><p>Menggambar hubungan antarvariabel dari data yang kamu catat, misalnya 1/s′ terhadap 1/s atau sin θ₂ terhadap sin θ₁.</p></div>
+          <div class="doc-card"><h3>Solver</h3><p>Menghitung besaran dari nilai yang kamu masukkan. Gunakan untuk memeriksa hitunganmu sendiri, setelah kamu mencobanya.</p></div>
+          <div class="doc-card"><h3>AXIOM AI</h3><p>Menjawab pertanyaan tentang percobaan yang sedang dibuka. Periksa kembali jawabannya, karena AI dapat keliru.</p></div>
+          <div class="doc-card"><h3>Data</h3><p>Menampilkan tabel data pengamatan dan riwayat percobaan. Tabel dapat dihapus untuk memulai pengambilan data baru.</p></div>
+          </div>
+          <p>Tombol Export (.csv) mengunduh data dengan pemisah titik koma, sehingga dapat dibuka di Excel atau Google Spreadsheet. Tabel menyimpan sekitar 60 data terakhir untuk setiap percobaan; unduh dahulu bila datamu lebih banyak.</p>
+        </section>
+        <section class="doc-sec" id="gd-elkpd" data-i18n="html.gd-elkpd">
+          <h2>Alur E-LKPD</h2>
+          <p>E-LKPD terdiri atas delapan tahap yang terbuka berurutan. Tahap berikutnya terbuka setelah tahap sebelumnya lengkap. Jawaban tersimpan otomatis, jadi kamu dapat berhenti dan melanjutkannya di peramban yang sama.</p>
+          <ol class="doc-steps">
+          <li><b>Identitas</b><p>Isi nama, kelas, kelompok, dan asal sekolah. Baca juga tujuan pembelajarannya.</p></li>
+          <li><b>Orientasi</b><p>Amati fenomena sehari-hari, kelompokkan contohnya, lalu jawab soal pemahaman awal. Soal ini tidak dinilai.</p></li>
+          <li><b>Hipotesis</b><p>Tuliskan rumusan masalah, hipotesis, serta variabel bebas, terikat, dan kontrol. Tekan Kunci Rancangan agar data percobaanmu mulai dihitung.</p></li>
+          <li><b>Eksperimen</b><p>Kerjakan Kegiatan A, B, dan C. Setiap kegiatan berisi prediksi atau rencana, pengambilan data di laboratorium, dan kesimpulan.</p></li>
+          <li><b>Uji Hipotesis</b><p>Selesaikan misi laboratorium, jelaskan alasan ilmiahnya, lalu nilai pendapat seorang teman berdasarkan datamu.</p></li>
+          <li><b>Kesimpulan</b><p>Jawab dengan pola Klaim, Bukti, dan Penalaran. Setelah itu, tinjau kembali pemahaman awal dan hipotesismu.</p></li>
+          <li><b>Evaluasi</b><p>Kerjakan soal dua tingkat. Soal dinilai benar jika jawaban dan alasannya sama-sama benar.</p></li>
+          <li><b>Pengumpulan</b><p>Tekan Cetak / Unduh PDF, pilih Simpan sebagai PDF pada jendela cetak, lalu kirimkan file tersebut kepada gurumu.</p></li>
+          </ol>
+          <p class="doc-note">Buka laboratorium lewat tombol Buka di Laboratorium pada setiap kegiatan. Tombol itu menyiapkan percobaan dan mode khusus yang dibutuhkan.</p>
+        </section>
+        <section class="doc-sec" id="gd-khusus" data-i18n="html.gd-khusus">
+          <h2>Mode Khusus di E-LKPD</h2>
+          <p>Beberapa kegiatan mengubah perilaku laboratorium supaya jawabannya harus dicari dari data. Mode ini berakhir saat kamu keluar dari laboratorium.</p>
+          <h3>Nilai misterius</h3>
+          <p>Satu besaran disembunyikan dan nilainya dipilih secara acak, sehingga tiap siswa dapat memperoleh nilai yang berbeda. Tentukan nilainya dari tabel dan grafik, lalu masukkan hasilnya di E-LKPD. Setelah tiga jawaban yang belum tepat, nilai sebenarnya ditampilkan.</p>
+          <div class="doc-tbl"><table>
+          <tr><th>Modul</th><th>Percobaan</th><th>Yang dicari</th><th>Batas selisih</th></tr>
+          <tr><td>01</td><td>Cermin cekung</td><td>Jarak fokus f</td><td>10%</td></tr>
+          <tr><td>02</td><td>Hukum Snellius</td><td>Indeks bias n₂</td><td>3%</td></tr>
+          <tr><td>03</td><td>Mikroskop</td><td>Fokus objektif fob</td><td>3%</td></tr>
+          <tr><td>04</td><td>Kisi difraksi</td><td>Panjang gelombang λ</td><td>3%</td></tr>
+          <tr><td>05</td><td>Cincin Newton</td><td>Indeks bias cairan n</td><td>3%</td></tr>
+          </table></div>
+          <h3>Noise ±2%</h3>
+          <p>Pada Kegiatan C, hasil ukur menyimpang secara acak hingga 2% dari nilai teori, seperti pengukuran nyata. Ulangi pengukuran, bandingkan dengan teori, lalu putuskan apakah datamu layak dipercaya.</p>
+          <h3>Pengamat dan sudut kritis tersembunyi</h3>
+          <p>Pada Modul 01, mode pengamat dipakai untuk mencari panjang minimum cermin datar. Pada Modul 02, sudut kritis disembunyikan agar kamu menemukan sendiri batas pemantulan internal total.</p>
+        </section>
+        <section class="doc-sec" id="gd-ai" data-i18n="html.gd-ai">
+          <h2>Umpan Balik AI</h2>
+          <p>Setiap isian terbuka di E-LKPD dinilai berdasarkan rubrik, lalu diberi catatan singkat. Umpan balik hanya berupa saran; kamu tetap dapat melanjutkan ke tahap berikutnya.</p>
+          <dl class="doc-dl">
+          <div><dt>Mahir (skor 3)</dt><dd>Semua kriteria terpenuhi dan tidak ada miskonsepsi.</dd></div>
+          <div><dt>Berkembang (skor 2)</dt><dd>Setengah kriteria atau lebih terpenuhi, atau ada satu ketidaktepatan kecil.</dd></div>
+          <div><dt>Perlu bimbingan (skor 1)</dt><dd>Kurang dari setengah kriteria terpenuhi, atau ada miskonsepsi inti.</dd></div>
+          </dl>
+          <ul>
+          <li>Tombol Analisis jawaban dapat dipakai paling banyak dua kali untuk setiap isian, dengan jawaban minimal 15 kata.</li>
+          <li>Pemeriksaan otomatis berjalan sekali pada setiap tahap isian, saat kamu menekan Lanjut atau Kunci Rancangan.</li>
+          <li>Saat kamu mencetak PDF atau mengunduh skor, jawaban yang belum dinilai akan dinilai lebih dahulu. Proses ini membutuhkan internet.</li>
+          <li>Jika layanan AI sibuk, isian ditandai Belum dinilai dan kamu mendapat daftar periksa sederhana. Coba lagi beberapa menit kemudian.</li>
+          </ul>
+        </section>
+        <section class="doc-sec" id="gd-guru" data-i18n="html.gd-guru">
+          <h2>Tips untuk Guru</h2>
+          <ul>
+          <li>Setiap E-LKPD dirancang untuk 2 × 45 menit. Kerjakan satu modul lebih dahulu agar Anda mengetahui bagian yang perlu waktu lebih banyak.</li>
+          <li>Gunakan Eksperimen Bebas di layar proyektor untuk membuka pelajaran, lalu minta siswa melanjutkan dengan E-LKPD di perangkat masing-masing.</li>
+          <li>Jawaban tersimpan di peramban, bukan di akun. Ingatkan siswa untuk memakai perangkat yang sama dan tidak menghapus data peramban sebelum mengumpulkan PDF.</li>
+          <li>Jika satu perangkat dipakai bergantian, minta siswa mengunduh PDF terlebih dahulu, lalu tekan Mulai Ulang E-LKPD pada tahap Pengumpulan.</li>
+          <li>PDF memuat jawaban, tabel data, riwayat umpan balik, nilai evaluasi, dan rekap skor per sub-kecakapan berpikir kritis.</li>
+          <li>Tombol Unduh Data Skor (CSV) menghasilkan satu baris per isian, sehingga file dari banyak siswa mudah digabungkan di Excel.</li>
+          <li>Skor dari AI adalah penilaian awal. Baca kembali jawaban siswa sebelum memakainya sebagai nilai.</li>
+          </ul>
+        </section>
+        <div class="hero-actions">
+          <button class="hero-cta" onclick="enterActiveMod()"><span>Mulai Sekarang</span><span data-icon="arrowRight" data-icon-size="16"></span></button>
+          <button class="hero-sec" onclick="showOvl('ovlHelp')"><span>Bantuan & Pintasan</span></button>
+        </div>
+      </div>
     </div>
   </section>
 
   <section class="hp-page pg-lkpd" data-pg="lkpd" aria-label="E-LKPD"><div id="lkpdRoot" class="lk-wrap"></div></section>
 
   <section class="hp-page pg-text" data-pg="tentang" aria-label="Tentang">
-    <div class="hero-tag">Tentang</div>
-    <h1>Tentang AXIOM</h1>
-    <p class="pg-body" data-i18n="html.about"><b>AXIOM</b> adalah laboratorium optik virtual interaktif berbasis web yang dirancang untuk memvisualisasikan perambatan sinar, pembentukan bayangan, dan fenomena gelombang cahaya secara waktu nyata.<br><br>Dilengkapi diagram sinar otomatis, kalkulator verifikasi rumus, tabel pencatatan data pengamatan, serta mode panduan inkuiri (LKPD) yang berjalan langsung di peramban tanpa instalasi.</p>
-    <div class="hero-actions">
-      <button class="hero-cta" onclick="location.hash='#/'"><span>Lihat Modul</span><span data-icon="arrowRight" data-icon-size="16"></span></button>
+    <div class="doc">
+      <nav class="doc-nav" aria-label="Daftar isi"></nav>
+      <div class="doc-main">
+        <h1>Tentang AXIOM</h1>
+        <p class="doc-lead">Laboratorium optik virtual untuk belajar fisika lewat penyelidikan: mengapa dibuat, untuk siapa, dan bagaimana cara kerjanya.</p>
+        <section class="doc-sec" id="ab-apa" data-i18n="html.ab-apa">
+          <h2>Apa Itu AXIOM</h2>
+          <p>AXIOM Optics Laboratory adalah laboratorium optik virtual berbasis web untuk pembelajaran fisika SMA. Siswa mengatur alat dan besaran fisika, mengamati jalannya cahaya, mencatat data, lalu menarik kesimpulan dari data itu.</p>
+          <p>AXIOM memuat 5 modul dan 17 percobaan: Pemantulan, Pembiasan, Alat Optik, Kisi Difraksi, dan Interferensi. Setiap modul dilengkapi E-LKPD dengan model Inkuiri Terbimbing.</p>
+        </section>
+        <section class="doc-sec" id="ab-latar" data-i18n="html.ab-latar">
+          <h2>Latar Belakang</h2>
+          <p>Banyak gagasan penting dalam optika sulit diamati secara langsung. Jalannya sinar, letak bayangan maya, dan muka gelombang tidak tampak oleh mata. Pada difraksi dan interferensi, pola yang terlihat bergantung pada panjang gelombang dan lebar celah yang ukurannya jauh di bawah satu milimeter.</p>
+          <p>Praktikum dengan alat nyata tetap penting, tetapi memerlukan sumber cahaya, celah atau kisi, ruang yang cukup gelap, dan waktu penyetelan. Beberapa besaran, seperti indeks bias bahan atau jarak fokus lensa, juga tidak dapat diubah sedikit demi sedikit pada alat yang sama.</p>
+          <p>Di sisi lain, praktikum yang hanya mengikuti langkah dan mencocokkan hasil dengan rumus memberi sedikit ruang untuk menalar. Siswa perlu kesempatan untuk menduga, menguji, meragukan data, dan memperbaiki pemahamannya. AXIOM dikembangkan untuk menggabungkan keduanya: percobaan optika yang mudah diulang dan kegiatan yang melatih berpikir kritis.</p>
+        </section>
+        <section class="doc-sec" id="ab-tujuan" data-i18n="html.ab-tujuan">
+          <h2>Tujuan</h2>
+          <p>AXIOM bertujuan menyediakan laboratorium optik virtual yang membantu siswa memahami konsep optika sekaligus melatih kemampuan berpikir kritis melalui penyelidikan. Secara khusus, AXIOM dikembangkan untuk:</p>
+          <ol class="doc-steps">
+          <li><b>Memvisualkan konsep</b><p>Menampilkan sinar, bayangan, dan pola gelombang yang berubah langsung mengikuti parameter.</p></li>
+          <li><b>Melatih penyelidikan</b><p>Membimbing siswa dari pertanyaan dan hipotesis hingga kesimpulan yang didukung data.</p></li>
+          <li><b>Mengembangkan berpikir kritis</b><p>Mengaitkan tugas di E-LKPD dengan sub-kecakapan berpikir kritis yang jelas rujukannya.</p></li>
+          <li><b>Memberi umpan balik segera</b><p>Membantu siswa memperbaiki jawaban selagi mengerjakan, tanpa menunggu seluruh tugas selesai.</p></li>
+          <li><b>Memperluas akses praktikum</b><p>Menyediakan percobaan optika yang dapat dibuka di laptop dan HP tanpa pemasangan.</p></li>
+          </ol>
+        </section>
+        <section class="doc-sec" id="ab-sasaran" data-i18n="html.ab-sasaran">
+          <h2>Sasaran Pengguna</h2>
+          <div class="doc-cards">
+          <div class="doc-card"><h3>Siswa SMA</h3><p>Melakukan praktikum di kelas atau di rumah, mengulang percobaan, dan menyusun laporan E-LKPD.</p></div>
+          <div class="doc-card"><h3>Guru fisika</h3><p>Mendemonstrasikan konsep, menugaskan praktikum terbimbing, dan membaca hasil belajar dari PDF atau CSV.</p></div>
+          <div class="doc-card"><h3>Peneliti pendidikan</h3><p>Memperoleh data skor jawaban awal dan akhir per tahap serta per sub-kecakapan berpikir kritis.</p></div>
+          </div>
+        </section>
+        <section class="doc-sec" id="ab-pedagogi" data-i18n="html.ab-pedagogi">
+          <h2>Pendekatan Pembelajaran</h2>
+          <h3>Inkuiri Terbimbing</h3>
+          <p>Siswa menyelidiki pertanyaan melalui tahap yang sudah disusun, tetapi dugaan, data, dan kesimpulannya berasal dari siswa sendiri. Urutannya adalah Orientasi, Hipotesis, Eksperimen, Uji Hipotesis, Kesimpulan, dan Evaluasi.</p>
+          <h3>Berpikir kritis menurut Facione (1990)</h3>
+          <p>Tugas di E-LKPD diberi label sub-kecakapan dari enam kecakapan inti berikut.</p>
+          <div class="doc-tbl"><table>
+          <tr><th>Kecakapan</th><th>Contoh tugas di AXIOM</th></tr>
+          <tr><td>Interpretasi</td><td>Mengelompokkan fenomena dan menjelaskan makna konsep dengan kata-kata sendiri</td></tr>
+          <tr><td>Analisis</td><td>Merumuskan masalah dan memeriksa bagian argumen seorang teman</td></tr>
+          <tr><td>Evaluasi</td><td>Menilai kelayakan data yang mengandung noise dan menilai klaim teman</td></tr>
+          <tr><td>Inferensi</td><td>Menyusun hipotesis dan menentukan nilai misterius dari data</td></tr>
+          <tr><td>Eksplanasi</td><td>Menulis kesimpulan dengan pola Klaim, Bukti, dan Penalaran</td></tr>
+          <tr><td>Regulasi diri</td><td>Meninjau pemahaman awal dan memperbaiki hipotesis</td></tr>
+          </table></div>
+          <p class="doc-ref">Facione, P. A. (1990). <i>Critical Thinking: A Statement of Expert Consensus for Purposes of Educational Assessment and Instruction (The Delphi Report)</i>. The California Academic Press.</p>
+        </section>
+        <section class="doc-sec" id="ab-fitur" data-i18n="html.ab-fitur">
+          <h2>Fitur Utama</h2>
+          <div class="doc-cards">
+          <div class="doc-card"><h3>Simulasi interaktif</h3><p>Diagram sinar dan pola gelombang digambar ulang setiap kali parameter berubah.</p></div>
+          <div class="doc-card"><h3>Pencatatan data</h3><p>Hasil ukur masuk ke tabel, digambar sebagai grafik, dan dapat diunduh sebagai CSV.</p></div>
+          <div class="doc-card"><h3>Solver</h3><p>Kalkulator rumus untuk setiap percobaan, sebagai pembanding hitungan siswa.</p></div>
+          <div class="doc-card"><h3>E-LKPD delapan tahap</h3><p>Lembar kerja digital dengan nilai misterius, data ber-noise, dan evaluasi dua tingkat.</p></div>
+          <div class="doc-card"><h3>Umpan balik AI</h3><p>Penilaian isian terbuka berdasarkan rubrik, lengkap dengan catatan dan pertanyaan pemandu.</p></div>
+          <div class="doc-card"><h3>AXIOM AI</h3><p>Asisten untuk bertanya tentang percobaan atau materi pelajaran, termasuk lewat foto soal.</p></div>
+          </div>
+          <p>Tampilan tersedia dalam Bahasa Indonesia dan Inggris. Isi E-LKPD saat ini berbahasa Indonesia.</p>
+        </section>
+        <section class="doc-sec" id="ab-teknologi" data-i18n="html.ab-teknologi">
+          <h2>Teknologi</h2>
+          <dl class="doc-dl">
+          <div><dt>Aplikasi web</dt><dd>HTML, CSS, dan JavaScript tanpa framework, dibangun dengan Vite. Situs bersifat statis dan disajikan lewat GitHub Pages.</dd></div>
+          <div><dt>Simulasi</dt><dd>Digambar dengan Canvas 2D. Perhitungan fisika berjalan di perangkat pengguna, bukan di server.</dd></div>
+          <div><dt>Penyimpanan</dt><dd>Data percobaan dan jawaban E-LKPD disimpan di peramban pengguna.</dd></div>
+          <div><dt>Kecerdasan buatan</dt><dd>Google Gemini, diakses melalui perantara Cloudflare Worker agar kunci layanan tidak tersimpan di situs.</dd></div>
+          <div><dt>Rumus</dt><dd>Rumus pada jawaban AI ditampilkan dengan KaTeX.</dd></div>
+          </dl>
+        </section>
+        <section class="doc-sec" id="ab-batas" data-i18n="html.ab-batas">
+          <h2>Data dan Keterbatasan</h2>
+          <ul>
+          <li>AXIOM tidak memakai akun. Nama, kelas, dan sekolah yang diisi di E-LKPD tetap di peramban dan hanya ikut dalam PDF atau CSV yang kamu unduh.</li>
+          <li>Saat AI dipakai, pertanyaan atau isi jawaban beserta data percobaan yang terkait dikirim ke layanan Google Gemini. Jangan menuliskan data pribadi di dalamnya.</li>
+          <li>Membuka situs, AXIOM AI, dan umpan balik E-LKPD membutuhkan internet.</li>
+          <li>Simulasi memakai model ideal yang lazim di SMA, seperti persamaan cermin dan lensa tipis. Alat nyata memiliki penyimpangan yang tidak semuanya ditampilkan.</li>
+          <li>Jawaban dan skor dari AI dapat keliru. Keputusan penilaian tetap berada pada guru.</li>
+          </ul>
+        </section>
+        <!-- Disembunyikan sampai data pengembang diisi (isi juga html.ab-pengembang di src/lang/en.js), lalu hapus tanda komentar ini.
+        <section class="doc-sec" id="ab-pengembang" data-i18n="html.ab-pengembang">
+          <h2>Pengembang</h2>
+          <p>AXIOM dikembangkan sebagai bagian dari tugas akhir.</p>
+          <dl class="doc-dl">
+          <div><dt>Nama lengkap</dt><dd><span class="doc-fill">[isi nama lengkap]</span></dd></div>
+          <div><dt>Program studi</dt><dd><span class="doc-fill">[isi program studi]</span></dd></div>
+          <div><dt>Institusi</dt><dd><span class="doc-fill">[isi nama institusi]</span></dd></div>
+          <div><dt>Dosen pembimbing</dt><dd><span class="doc-fill">[isi nama dosen pembimbing]</span></dd></div>
+          <div><dt>Kontak</dt><dd><span class="doc-fill">[isi kontak, bila ingin ditampilkan]</span></dd></div>
+          </dl>
+        </section> -->
+        <div class="hero-actions">
+          <button class="hero-cta" onclick="location.hash='#/'"><span>Lihat Modul</span><span data-icon="arrowRight" data-icon-size="16"></span></button>
+        </div>
+      </div>
     </div>
   </section>
 </div>

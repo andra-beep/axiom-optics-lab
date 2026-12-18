@@ -16,6 +16,7 @@ import {openPanel,closePanel,renderCalc,renderAIHead,renderDataTable,expGraph,ex
 import {mountChat} from './ai.js';
 import {toggleRec,snapShot} from './recorder.js';
 import './shortcuts.js';
+import './info.js';
 
 /* ---------- INIT ---------- */
 hydrateIcons();
