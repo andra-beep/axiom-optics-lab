@@ -128,14 +128,14 @@ export function elkpdLabBox(){
 
 /* ---------- HALAMAN ---------- */
 const STEP_NO=i=>i===0?t('Mulai'):i===7?t('Akhir'):t('Tahap {n}',{n:i});
-const LEAD=['Isi identitasmu dulu, lalu baca tujuan kegiatan ini.',
- 'Amati beberapa peristiwa sehari-hari, kelompokkan, lalu jawab soal pemahaman awal.',
- 'Tulis rumusan masalah, hipotesis, dan variabel penyelidikanmu. Laboratorium baru terbuka setelah rancangan dikunci.',
- 'Setiap kegiatan punya tiga bagian: tulis prediksi atau rencanamu, ambil data di laboratorium (data tercatat sendiri), lalu tulis kesimpulannya.',
- 'Selesaikan misi di laboratorium, lalu nilai pendapat seorang teman dengan datamu.',
- 'Jawab setiap pertanyaan dengan pola Klaim, Bukti, dan Penalaran. Setelah itu, lihat lagi pemahaman awalmu.',
- 'Setiap soal punya dua bagian: pilih jawaban, lalu pilih alasannya. Soal dihitung benar kalau jawaban dan alasannya sama-sama benar.',
- 'Semua tahap sudah selesai. Unduh E-LKPD sebagai PDF (pilih "Simpan sebagai PDF" di jendela cetak), lalu kirim filenya ke gurumu.'];
+const LEAD=['Lengkapi identitasmu, lalu baca tujuan pembelajaran pada kegiatan ini.',
+ 'Amati peristiwa sehari-hari berikut, kelompokkan, lalu jawab soal pemahaman awal.',
+ 'Tuliskan rumusan masalah, hipotesis, dan variabel penyelidikanmu. Laboratorium akan terbuka setelah rancangan dikunci.',
+ 'Setiap kegiatan terdiri atas tiga bagian: menuliskan prediksi atau rencana, mengambil data di laboratorium (data tercatat otomatis), dan menuliskan kesimpulan.',
+ 'Selesaikan misi di laboratorium, lalu nilai pendapat seorang teman berdasarkan datamu.',
+ 'Jawablah setiap pertanyaan dengan pola Klaim, Bukti, dan Penalaran. Setelah itu, tinjau kembali pemahaman awalmu.',
+ 'Setiap soal terdiri atas dua bagian: pilih jawaban, lalu pilih alasannya. Soal dinilai benar jika jawaban dan alasannya sama-sama benar.',
+ 'Semua tahap telah selesai. Unduh E-LKPD sebagai PDF (pilih "Simpan sebagai PDF" pada jendela cetak), lalu kirimkan file tersebut kepada gurumu.'];
 const TITLE=['Selamat Datang','Orientasi Masalah','Rancang Penyelidikanmu','Laboratorium Virtual','Analisis Hasil Eksperimen','Kesimpulan & Refleksi','Penilaian Hasil Belajar','Kumpulkan E-LKPD'];
 
 // bilah atas sendiri: E-LKPD tampil sebagai ruang kerja penuh, navigasi beranda disembunyikan
@@ -208,7 +208,7 @@ const STAGE_VIEW=[
    field(t(l),`<input class="lk-in" data-k="id.${k}" value="${esc(s.id[k])}" placeholder="${esc(t(l))}">`)).join('')}</div>`)}
   <div class="lk-grid2">
    ${sec(t('Informasi Pembelajaran'),`<dl class="lk-dl">${d.info.map(([a,b])=>`<div><dt>${esc(t(a))}</dt><dd>${esc(t(b))}</dd></div>`).join('')}</dl>`)}
-   ${sec(t('Tujuan Pembelajaran'),`<p class="lk-p">${t('Setelah kegiatan ini, kamu dapat:')}</p><ul class="lk-goals">${d.goals.map(g=>`<li>${icon('target',14)}<span>${esc(t(g))}</span></li>`).join('')}</ul>`)}
+   ${sec(t('Tujuan Pembelajaran'),`<p class="lk-p">${t('Setelah mengikuti kegiatan ini, kamu diharapkan dapat:')}</p><ul class="lk-goals">${d.goals.map(g=>`<li>${icon('target',14)}<span>${esc(t(g))}</span></li>`).join('')}</ul>`)}
   </div>
   ${sec(t('Petunjuk Penggunaan'),`<ol class="lk-howto">${['Lengkapi identitas diri terlebih dahulu agar seluruh aktivitas tercatat di laporan.',
    'Amati fenomena yang disajikan dan jawab pertanyaan sebelum melakukan eksperimen.',
@@ -227,7 +227,7 @@ const STAGE_VIEW=[
   ${sec(esc(t(so.q)),`<div class="lk-sort"><div class="lk-sort-h"><span>${t('Fenomena')}</span><span>${t(so.heads[0])}</span><span>${t(so.heads[1])}</span></div>
    ${so.items.map((it,k)=>`<div class="lk-sort-r"><b>${esc(t(it))}</b>${sel('m'+k,so.mirrors)}${sel('t'+k,so.traits)}</div>`).join('')}</div>`,so.ind)}
   ${sec(esc(t(o.meaning.q)),area('meaning',s.meaning)+fbBox(s,'meaning'),o.meaning.ind)}
-  ${sec(t('Diagnostik Konsepsi Awal'),`<div class="lk-note">${icon('compass',15)}<span>${t('Jawab sesuai yang kamu ketahui sekarang. Bagian ini tidak dinilai; gunanya untuk melihat pemahaman awalmu.')}</span></div>
+  ${sec(t('Diagnostik Konsepsi Awal'),`<div class="lk-note">${icon('compass',15)}<span>${t('Jawablah sesuai dengan pengetahuanmu saat ini. Bagian ini tidak dinilai; tujuannya untuk mengetahui pemahaman awalmu.')}</span></div>
    ${d.diag.map((q,i)=>mcq('diag',q,i,s.diag[i],false)).join('')}`)}`},
  // 2 Hipotesis
  (s,d)=>{const dis=s.locked?'disabled':'';
@@ -260,13 +260,13 @@ const STAGE_VIEW=[
     </ol></article>`}).join(''),
  // 4 Uji Hipotesis
  (s,d)=>{const c=d.claim;
-  return `${sec(t('Misi Laboratorium'),`<p class="lk-p">${t('Selesaikan setiap misi di laboratorium dan catat datanya, lalu tekan Yuk, kita uji! Misi dinilai dari data yang sudah kamu catat.')}</p>
+  return `${sec(t('Misi Laboratorium'),`<p class="lk-p">${t('Selesaikan setiap misi di laboratorium dan catat datanya, lalu tekan Yuk, kita uji! Misi dinilai berdasarkan data yang sudah kamu catat.')}</p>
    <div class="lk-mis-grid">${d.missions.map((x,i)=>{const r=s.results[i];
     return `<div class="lk-mis ${r===true?'ok':r===false?'bad':''}"><div class="lk-mis-top"><span class="lk-mis-no">${i+1}</span>${r===true?`<span class="lk-status ok">${icon('check',13)} ${t('Tercapai')}</span>`:r===false?`<span class="lk-status bad">${t('Belum tercapai')}</span>`:''}</div>
      <h5>${esc(t(x.title))}</h5><code>${esc(t(x.goal))}</code><p>${esc(t(x.text))}</p>
      <button class="lk-btn gho sm" data-mis="${i}">${icon('flask',14)} ${t('Buka di Laboratorium')}</button></div>`}).join('')}</div>
    <div class="lk-center"><button class="lk-btn pri" data-act="test">${icon('target',16)} ${t('Yuk, kita uji!')}</button></div>`)}
-  ${sec(t('Kenapa rancanganmu berhasil atau belum berhasil? Jelaskan alasan ilmiahnya.'),area('reason',s.reason)+fbBox(s,'reason'))}
+  ${sec(t('Mengapa rancanganmu berhasil atau belum berhasil? Jelaskan alasan ilmiahnya.'),area('reason',s.reason)+fbBox(s,'reason'))}
   ${sec(t('Menilai Klaim Teman'),`<figure class="lk-claim"><span class="lk-ava">${esc(c.who[0])}</span><div><figcaption>${esc(c.who)}</figcaption><blockquote>${esc(t(c.text))}</blockquote></div></figure>
    ${qa('a',esc(t(c.part.q)),radios('claimPart',c.part.o,s.claimPart,c.part.ok,false))}
    ${qa('b',esc(t(c.stanceQ)),radios('stance',c.stance,s.stance,c.ok,false))}
