@@ -200,11 +200,11 @@ export const EXPS={
  /* ==================== MODUL 04: KISI DIFRAKSI ==================== */
  CELAH_TUNGGAL:{mod:3,name:'Difraksi Celah Tunggal',short:'CELAH 1',icon:'diffract',photon:false,
   params:[{k:'a',l:'Lebar celah a',min:.02,max:.30,step:.01,u:'mm',d:.08},
-          {k:'lam',l:'Panjang gelombang λ',min:400,max:700,step:5,u:'nm',d:532},
+          {k:'lam',l:'Panjang gelombang λ',min:400,max:700,step:5,u:'nm',d:530},
           {k:'L',l:'Jarak celah ke layar L',min:.5,max:3.0,step:.1,u:'m',d:1.5}],
-  presets:[['default','Hijau 532nm','refract'],['merah','Merah 650nm','bolt'],['celah_sempit','Celah Sempit','target']],
+  presets:[['default','Hijau 530nm','refract'],['merah','Merah 650nm','bolt'],['celah_sempit','Celah Sempit','target']],
   overlays:[['Kurva intensitas I(y)','inten'],['Garis orde gelap p','orders'],['Label jarak & sudut','labels']],
-  calc:{ins:[{k:'a',l:'a — lebar celah (mm)',d:.08},{k:'lam',l:'λ — panjang gelombang (nm)',d:532},{k:'L',l:'L — jarak ke layar (m)',d:1.5}],
+  calc:{ins:[{k:'a',l:'a — lebar celah (mm)',d:.08},{k:'lam',l:'λ — panjang gelombang (nm)',d:530},{k:'L',l:'L — jarak ke layar (m)',d:1.5}],
    f:'a · sin θ = p · λ (pita gelap ke-p)  ·  Lebar terang pusat = 2 y₁',
    run:i=>{const c=singleSlitCalc(i);
     if(c.th1===null)return[['Sudut gelap ke-1 θ₁','Tidak terbentuk (λ ≥ a)'],['Pola layar','Difraksi melebar penuh (180°)']];
@@ -214,11 +214,11 @@ export const EXPS={
 
  KISI_DIFRAKSI:{mod:3,name:'Kisi Difraksi Monokromatik',short:'KISI',icon:'diffract',photon:false,
   params:[{k:'N',l:'Kerapatan kisi N',min:100,max:1000,step:50,u:'grs/mm',d:300},
-          {k:'lam',l:'Panjang gelombang λ',min:400,max:700,step:5,u:'nm',d:532},
+          {k:'lam',l:'Panjang gelombang λ',min:400,max:700,step:5,u:'nm',d:530},
           {k:'L',l:'Jarak kisi ke layar L',min:.5,max:3.0,step:.1,u:'m',d:1.2}],
   presets:[['default','300 grs/mm','diffract'],['kisi100','100 grs/mm','refract'],['kisi600','600 grs/mm','bolt'],['violet','Violet 405nm','target']],
   overlays:[['Kurva puncak intensitas','inten'],['Label orde m & sudut θₘ','labels'],['Busur sudut θ₁','arcs']],
-  calc:{ins:[{k:'N',l:'N — kerapatan kisi (garis/mm)',d:300},{k:'lam',l:'λ — panjang gelombang (nm)',d:532},{k:'L',l:'L — jarak ke layar (m)',d:1.2}],
+  calc:{ins:[{k:'N',l:'N — kerapatan kisi (garis/mm)',d:300},{k:'lam',l:'λ — panjang gelombang (nm)',d:530},{k:'L',l:'L — jarak ke layar (m)',d:1.2}],
    f:'d = 1 / N  ·  d · sin θₘ = m · λ  ·  yₘ = L · tan θₘ',
    run:i=>{const c=gratingCalc(i);
     const o1=c.orders[1];
@@ -244,11 +244,11 @@ export const EXPS={
  /* ==================== MODUL 05: INTERFERENSI CAHAYA ==================== */
  CELAH_GANDA:{mod:4,name:'Interferensi Celah Ganda Young',short:'YOUNG',icon:'interfere',photon:false,
   params:[{k:'d',l:'Jarak antar celah d',min:.05,max:.50,step:.01,u:'mm',d:.20},
-          {k:'lam',l:'Panjang gelombang λ',min:400,max:700,step:5,u:'nm',d:532},
+          {k:'lam',l:'Panjang gelombang λ',min:400,max:700,step:5,u:'nm',d:530},
           {k:'L',l:'Jarak celah ke layar L',min:.5,max:3.0,step:.1,u:'m',d:1.5}],
-  presets:[['default','Hijau 532nm','interfere'],['merah_yg','Merah 650nm','bolt'],['celah_rapat','Celah Rapat (d=0,1mm)','target']],
+  presets:[['default','Hijau 530nm','interfere'],['merah_yg','Merah 650nm','bolt'],['celah_rapat','Celah Rapat (d=0,1mm)','target']],
   overlays:[['Muka gelombang superposisi','waves'],['Kurva intensitas cos²','inten'],['Label frinji terang & gelap','labels']],
-  calc:{ins:[{k:'d',l:'d — jarak antar celah (mm)',d:.20},{k:'lam',l:'λ — panjang gelombang (nm)',d:532},{k:'L',l:'L — jarak ke layar (m)',d:1.5}],
+  calc:{ins:[{k:'d',l:'d — jarak antar celah (mm)',d:.20},{k:'lam',l:'λ — panjang gelombang (nm)',d:530},{k:'L',l:'L — jarak ke layar (m)',d:1.5}],
    f:'Δy = (λ · L) / d  ·  Terang: y = m·Δy  ·  Gelap: y = (m − ½)·Δy',
    run:i=>{const c=youngCalc(i);
     return[['Jarak antar frinji Δy',fmt(c.dy_mm,2)+' mm'],['Terang ke-1 (y₁)',fmt(c.dy_mm,2)+' mm (θ₁ = '+fmt(c.th1,3)+'°)'],
@@ -258,11 +258,11 @@ export const EXPS={
  LAPISAN_TIPIS:{mod:4,name:'Interferensi Lapisan Tipis',short:'THIN FILM',icon:'interfere',photon:false,
   params:[{k:'nf',l:'Indeks bias lapisan n',min:1.20,max:2.20,step:.01,u:'',d:1.33},
           {k:'d',l:'Ketebalan lapisan d',min:50,max:800,step:10,u:'nm',d:300},
-          {k:'lam',l:'Panjang gelombang λ',min:400,max:700,step:5,u:'nm',d:532},
-          {k:'i',l:'Sudut datang θ₁',min:0,max:60,step:2,u:'°',d:15}],
+          {k:'lam',l:'Panjang gelombang λ',min:400,max:700,step:5,u:'nm',d:530},
+          {k:'i',l:'Sudut datang θ₁',min:0,max:60,step:1,u:'°',d:15}],
   presets:[['default','Gelembung Sabun (n=1,33)','interfere'],['minyak','Lapisan Minyak (n=1,46)','refract'],['anti_refleksi','Anti-Refleksi MgF₂','target']],
   overlays:[['Gelombang pantul Sinar 1 & 2','waves'],['Busur sudut datang & bias','arcs'],['Label beda lintasan optik','labels']],
-  calc:{ins:[{k:'nf',l:'n — indeks bias lapisan',d:1.33},{k:'d',l:'d — tebal lapisan (nm)',d:300},{k:'lam',l:'λ — panjang gelombang (nm)',d:532},{k:'i',l:'θ₁ — sudut datang (°)',d:15}],
+  calc:{ins:[{k:'nf',l:'n — indeks bias lapisan',d:1.33},{k:'d',l:'d — tebal lapisan (nm)',d:300},{k:'lam',l:'λ — panjang gelombang (nm)',d:530},{k:'i',l:'θ₁ — sudut datang (°)',d:15}],
    f:'ΔL = 2 n d cos r  ·  Terang: 2nd cos r = (m + ½)λ  ·  Gelap: 2nd cos r = mλ',
    run:i=>{const c=thinFilmCalc(i);
     return[['Beda lintasan optik 2nd cos r',fmt(c.opd_nm,1)+' nm ('+fmt(c.orderRatio,2)+' λ)'],
@@ -272,11 +272,11 @@ export const EXPS={
 
  CINCIN_NEWTON:{mod:4,name:'Interferensi Cincin Newton',short:'NEWTON',icon:'interfere',photon:false,
   params:[{k:'R',l:'Radius lensa plan-konveks R',min:.5,max:4.0,step:.1,u:'m',d:1.5},
-          {k:'lam',l:'Panjang gelombang λ',min:400,max:700,step:5,u:'nm',d:532},
+          {k:'lam',l:'Panjang gelombang λ',min:400,max:700,step:5,u:'nm',d:530},
           {k:'n',l:'Indeks bias medium celah n',min:1.00,max:1.50,step:.01,u:'',d:1.00}],
   presets:[['default','Celah Udara (n=1,00)','interfere'],['celah_air','Celah Air (n=1,33)','refract'],['lensa_landai','Lensa Landai (R=3,0m)','target']],
   overlays:[['Garis ukur jari-jari rₘ','orders'],['Kurva intensitas radial I(r)','inten'],['Label orde cincin gelap','labels']],
-  calc:{ins:[{k:'R',l:'R — radius kelengkungan lensa (m)',d:1.5},{k:'lam',l:'λ — panjang gelombang (nm)',d:532},{k:'n',l:'n — indeks bias celah',d:1.00}],
+  calc:{ins:[{k:'R',l:'R — radius kelengkungan lensa (m)',d:1.5},{k:'lam',l:'λ — panjang gelombang (nm)',d:530},{k:'n',l:'n — indeks bias celah',d:1.00}],
    f:'r_gelap,m = √(m · λ · R / n)  ·  r_terang,m = √((m − ½) · λ · R / n)',
    run:i=>{const c=newtonCalc(i);
     return[['Jari-jari gelap ke-1 (r₁)',fmt(c.rDark1_mm,2)+' mm'],['Jari-jari gelap ke-2 (r₂)',fmt(c.rDark2_mm,2)+' mm'],
@@ -343,12 +343,12 @@ export const LKPD={
   {t:'3 · Analisis Kacamata Miopi',d:'Periksa panel Grafik & Data, pastikan s′ selalu negatif (maya di depan lensa) dan 0 < M < 1, lalu uji preset Kacamata Miopi.'}
  ]},
  CELAH_TUNGGAL:{minRows:3,steps:[
-  {t:'1 · Pengaruh Lebar Celah a',d:'Buka panel Parameter, geser lebar celah a dari 0.25 mm menuju 0.03 mm pada λ = 532 nm tetap. Amati melebarnya pita terang pusat pada layar.'},
+  {t:'1 · Pengaruh Lebar Celah a',d:'Buka panel Parameter, geser lebar celah a dari 0.25 mm menuju 0.03 mm pada λ = 530 nm tetap. Amati melebarnya pita terang pusat pada layar.'},
   {t:'2 · Pengumpulan Data (3 Variasi)',d:'Rekam minimal 3 variasi lebar celah a (mis. 0.05 mm, 0.10 mm, 0.20 mm) menggunakan tombol Catat Data.'},
   {t:'3 · Analisis Hubungan 1/a vs y₁',d:'Buka panel Grafik & Data untuk memverifikasi bahwa jarak pita gelap pertama y₁ berbanding terbalik dengan lebar celah a.'}
  ]},
  KISI_DIFRAKSI:{minRows:3,steps:[
-  {t:'1 · Identifikasi Konstanta Kisi',d:'Atur kerapatan kisi N = 300 garis/mm (d = 3,33 μm) dan λ = 532 nm. Amati posisi titik terang orde m = 0, ±1, ±2 pada layar.'},
+  {t:'1 · Identifikasi Konstanta Kisi',d:'Atur kerapatan kisi N = 300 garis/mm (d = 3,33 μm) dan λ = 530 nm. Amati posisi titik terang orde m = 0, ±1, ±2 pada layar.'},
   {t:'2 · Pengukuran Berbagai Kisi & Warna',d:'Uji dan tekan Catat Data pada N = 100, 300, dan 600 garis/mm (atau ganti panjang gelombang λ ke merah 650 nm dan biru 450 nm).'},
   {t:'3 · Verifikasi Hukum Kisi d·sinθ = mλ',d:'Buka panel Grafik untuk memeriksa kelinieran sin θₘ terhadap orde m, lalu bandingkan nilai λ dengan hasil kalkulator Solver.'}
  ]},
@@ -358,7 +358,7 @@ export const LKPD={
   {t:'3 · Analisis Tumpang Tindih Orde',d:'Periksa pada orde ke berapa spektrum merah orde m mulai bertumpuk dengan spektrum ungu orde m + 1.'}
  ]},
  CELAH_GANDA:{minRows:3,steps:[
-  {t:'1 · Eksplorasi Jarak Antar Celah d',d:'Buka panel Parameter, ubah jarak antar celah d dari 0.10 mm hingga 0.40 mm pada λ = 532 nm dan L = 1.5 m tetap. Amati perubahan kerapatan pita terang-gelap.'},
+  {t:'1 · Eksplorasi Jarak Antar Celah d',d:'Buka panel Parameter, ubah jarak antar celah d dari 0.10 mm hingga 0.40 mm pada λ = 530 nm dan L = 1.5 m tetap. Amati perubahan kerapatan pita terang-gelap.'},
   {t:'2 · Pengumpulan Data (3 Variasi)',d:'Catat minimal 3 variasi jarak celah d (atau variasi panjang gelombang λ) menggunakan tombol Catat Data.'},
   {t:'3 · Verifikasi Persamaan Δy = λL/d',d:'Buka panel Grafik & Data untuk memverifikasi kelinieran jarak frinji Δy terhadap 1/d.'}
  ]},
@@ -407,10 +407,10 @@ export const DEF={
  MIKROSKOP:{fob:1,fok:5,sob:1.2,Sn:25,h:.2,ako:'tanpa'},
  TEROPONG:{fob:50,fok:5,fp:2,Sn:25,alpha:1,jenis:'bintang',ako:'tanpa'},
  OBSCURA:{h:15,s:60,sp:15,D:1},
- CELAH_TUNGGAL:{a:.08,lam:532,L:1.5},
- KISI_DIFRAKSI:{N:300,lam:532,L:1.2},
+ CELAH_TUNGGAL:{a:.08,lam:530,L:1.5},
+ KISI_DIFRAKSI:{N:300,lam:530,L:1.2},
  SPEKTROMETER_KISI:{N:300,L:1.0,mOrd:1},
- CELAH_GANDA:{d:.20,lam:532,L:1.5},
- LAPISAN_TIPIS:{nf:1.33,d:300,lam:532,i:15,ns:1.00},
- CINCIN_NEWTON:{R:1.5,lam:532,n:1.00}
+ CELAH_GANDA:{d:.20,lam:530,L:1.5},
+ LAPISAN_TIPIS:{nf:1.33,d:300,lam:530,i:15,ns:1.00},
+ CINCIN_NEWTON:{R:1.5,lam:530,n:1.00}
 };

@@ -139,18 +139,18 @@ const PRESET_VALS={
  kamera:{f:6,s:18,h:2.0},
  miopi:{f:5,s:14,h:1.8},
  merah:{a:.08,lam:650,L:1.5},
- celah_sempit:{a:.03,lam:532,L:1.5},
- kisi100:{N:100,lam:532,L:1.2},
- kisi600:{N:600,lam:532,L:1.2},
+ celah_sempit:{a:.03,lam:530,L:1.5},
+ kisi100:{N:100,lam:530,L:1.2},
+ kisi600:{N:600,lam:530,L:1.2},
  violet:{N:300,lam:405,L:1.2},
  orde2:{N:300,L:1.0,mOrd:2},
  kisi600_sp:{N:600,L:1.0,mOrd:1},
  merah_yg:{d:.20,lam:650,L:1.5},
- celah_rapat:{d:.10,lam:532,L:1.5},
- minyak:{nf:1.46,d:360,lam:532,i:20,ns:1.00},
+ celah_rapat:{d:.10,lam:530,L:1.5},
+ minyak:{nf:1.46,d:360,lam:530,i:20,ns:1.00},
  anti_refleksi:{nf:1.38,d:100,lam:550,i:0,ns:1.52},
- celah_air:{R:1.5,lam:532,n:1.33},
- lensa_landai:{R:3.0,lam:532,n:1.00}};
+ celah_air:{R:1.5,lam:530,n:1.33},
+ lensa_landai:{R:3.0,lam:530,n:1.00}};
 
 export function renderPresets(){
  const prs=EXPS[S.exp].presets;
