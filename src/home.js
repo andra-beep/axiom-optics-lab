@@ -136,12 +136,6 @@ export function syncModePill(){
 }
 
 function syncLabIndicators(){
- const activeExp=document.querySelector('#expList .mi.on b');
- const sub=$('labSubTitle');
- if(activeExp&&sub){
-  const nextTitle=activeExp.textContent.trim();
-  if(sub.textContent!==nextTitle)sub.textContent=nextTitle;
- }
  const activeLaser=document.querySelector('#laserList .mi.on');
  const dot=$('topLaserDot'),lbl=$('topLaserLbl');
  if(activeLaser&&dot&&lbl){

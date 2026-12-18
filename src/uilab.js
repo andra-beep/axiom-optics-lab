@@ -30,8 +30,6 @@ export function setModule(modIdx,silent){
  }else{
   renderExpList();
  }
- const tag=$('drawerModTag');
- if(tag)tag.textContent=MODULES[idx].name.toUpperCase();
  if(!silent){
   toast(MODULES[idx].tag+' · '+MODULES[idx].name);
   sfx.param();
@@ -49,14 +47,7 @@ export function renderExpList(){
   return`<button class="mi ${id===S.exp?'on':''}" data-e="${id}">
    <span class="ic">${icon(e.icon,16)}</span><span><b>${e.name}</b>
    <small>${t('eksperimen {i} dari {n}',{i:idx+1,n:modExps.length})}</small></span><span class="dot"></span></button>`}).join('');
- [...$('expList').children].forEach(b=>b.onclick=()=>{setExp(b.dataset.e);togglePop('pMode')});
-
- $('soonList').innerHTML=MODULES.map((m,idx)=>({m,idx})).filter(({idx})=>idx!==curMod).map(({m,idx})=>`
-  <button class="mi" data-mod="${idx}" data-live="${m.live?'1':'0'}" data-soon="${m.name}">
-  <span class="ic">${icon(m.icon,16)}</span><span><b>${m.name}</b><small>${m.live?'klik untuk beralih modul':'segera hadir'}</small></span></button>`).join('');
- [...$('soonList').children].forEach(b=>b.onclick=()=>{
-  if(b.dataset.live==='1'){setModule(+b.dataset.mod);togglePop('pMode')}
-  else toast(t('Modul {m} sedang dibangun',{m:b.dataset.soon}))})}
+ [...$('expList').children].forEach(b=>b.onclick=()=>{setExp(b.dataset.e);togglePop('pMode')});}
 
 export function renderLaserList(){
  $('laserList').innerHTML=LASERS.map(e=>`
@@ -188,11 +179,6 @@ export function resetParams(){
  toast('Semua parameter dikembalikan ke nilai awal');sfx.param()}
 
 export function renderLKPD(){
- const bFree=$('btnModeFree'),bGuided=$('btnModeGuided');
- if(bFree&&bGuided){
-  bFree.classList.toggle('on',S.appMode!=='guided');
-  bGuided.classList.toggle('on',S.appMode==='guided');
- }
  const box=$('lkpdBox');if(!box)return;
  if(S.appMode!=='guided'){box.style.display='none';return}
  const ek=elkpdLabBox();
@@ -242,8 +228,6 @@ addEventListener('axiom:data-changed',renderLKPD);
 export function setExp(id,silent){
  S.exp=id;
  S.mod=EXPS[id]?.mod||0;
- const tag=$('drawerModTag');
- if(tag&&MODULES[S.mod])tag.textContent=MODULES[S.mod].name.toUpperCase();
  resetRun(true);
  renderExpList();renderParams();renderOverlays();renderPresets();renderCalc();renderAIHead();renderHist();renderLKPD();
  updateHUD();$('console').classList.remove('show');

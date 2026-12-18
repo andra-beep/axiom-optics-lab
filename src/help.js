@@ -81,14 +81,14 @@ function isi(i){
  if(i===2)return '<p class="mh-lead">Titik pada grafik adalah datamu. Garis adalah teori. Cocokkan keduanya, lalu periksa angkanya di tab Data.</p>'+tiap(k=>`<p>${ISI[k][1]}</p>`);
  if(i===4)return tiap(k=>`<p>${EXPS[k].tutorial}</p><p class="mh-try"><b>Coba:</b> <span>${ISI[k][2]}</span></p>`);
  const pre=gabung(ids.flatMap(k=>(EXPS[k].presets||[]).filter(p=>p[1]!==t('Bebas')).map(p=>p[1])));
- const baris=[['Percobaan','Pindah ke percobaan atau modul lain.'],['Parameter','Membuka slider dan pilihan tampilan. Reset Parameter mengembalikan nilai awal.'],
+ const baris=[['Percobaan','Pindah ke percobaan lain di modul ini.'],['Parameter','Membuka slider dan pilihan tampilan.'],
   S.mod<3&&['Mode Sinar','Memilih sinar yang digambar: Marginal, Principal, Many, atau None.'],
   S.mod===2&&['Mode Pengamatan','Mengatur akomodasi mata pada lup, mikroskop, dan teropong.'],
   pre&&['Preset Aplikasi',t('Pengaturan siap pakai: {x}.',{x:pre})],
   S.mod<2&&['Tebak Posisi Bayangan','Latihan menebak jarak benda dari sifat bayangan yang diminta.'],
   ['Tampilan Diagram',t('Menyalakan atau mematikan: {x}.',{x:gabung(ids.flatMap(k=>EXPS[k].overlays.map(o=>o[0])))})],
   ['Laser','Mengganti warna tampilan. Hasil hitungan tidak berubah.'],['Bebas / LKPD','Mengganti mode belajar.'],
-  ['Catat Data','Menyimpan hasil ukur ke tabel dan grafik.'],['Reset','Mengulang simulasi. Data tetap tersimpan.'],['Rekam dan kamera','Menyimpan video .webm atau gambar .png.'],
+  ['Catat Data','Menyimpan hasil ukur ke tabel dan grafik.'],['Reset','Memilih Reset Percobaan (ulangi simulasi) atau Reset Parameter (kembali ke nilai awal). Data tetap tersimpan.'],['Rekam dan kamera','Menyimpan video .webm atau gambar .png.'],
   ['Grafik','Menggambar data yang kamu catat.'],['Solver','Menghitung besaran dari nilai masukanmu.'],['Tanya AI','Menjawab pertanyaan tentang modul ini.'],['Data','Tabel data, riwayat, dan unduhan .csv.']].filter(Boolean);
  return `<dl class="mh-dl">${baris.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><button class="mbtn mh-keys">Pintasan keyboard</button>`}
 

@@ -162,7 +162,7 @@
           <h2>Memakai Laboratorium</h2>
           <p>Kendali percobaan ada di bilah kiri, alat analisis di bilah kanan, dan tombol pencatatan di bagian bawah.</p>
           <dl class="doc-dl">
-          <div><dt>Percobaan</dt><dd>Berpindah ke percobaan lain dalam modul yang sama, atau ke modul lain.</dd></div>
+          <div><dt>Percobaan</dt><dd>Berpindah ke percobaan lain dalam modul yang sama.</dd></div>
           <div><dt>Parameter</dt><dd>Membuka panel slider variabel, misalnya jarak benda, sudut datang, atau lebar celah.</dd></div>
           <div><dt>Preset Aplikasi</dt><dd>Pengaturan siap pakai yang meniru penerapan nyata, misalnya Spion, Reflektor, Kamera, atau Kacamata Miopi. Tersedia pada sebagian percobaan.</dd></div>
           <div><dt>Mode Sinar dan Mode Pengamatan</dt><dd>Mode Sinar mengatur sinar yang digambar pada cermin dan lensa. Mode Pengamatan mengatur akomodasi mata pada lup, mikroskop, dan teropong.</dd></div>
@@ -381,14 +381,6 @@
       <small>Beranda</small>
     </button>
     <div class="rail-sep"></div>
-    <button class="rail-btn" id="btnPickExp" onclick="event.stopPropagation();togglePop('pMode')" title="Pilih Topik Percobaan">
-      <span data-icon="bolt" data-icon-size="16"></span>
-      <small>Percobaan</small>
-    </button>
-    <button class="rail-btn" id="btnRailParam" onclick="toggleLeftDrawer()" title="Atur Parameter Eksperimen">
-      <span data-icon="sliders" data-icon-size="16"></span>
-      <small>Parameter</small>
-    </button>
     <button class="rail-btn" id="btnPickLaser" onclick="event.stopPropagation();togglePop('pLaser')" title="Ubah Panjang Gelombang Laser">
       <span class="laser-dot-wrap"><span class="laser-dot" id="topLaserDot"></span></span>
       <small id="topLaserLbl">Laser</small>
@@ -397,14 +389,20 @@
       <span data-icon="compass" data-icon-size="16"></span>
       <small id="labModeLbl">Bebas</small>
     </button>
+    <button class="rail-btn" id="btnPickExp" onclick="event.stopPropagation();togglePop('pMode')" title="Pilih Topik Percobaan">
+      <span data-icon="bolt" data-icon-size="16"></span>
+      <small>Percobaan</small>
+    </button>
+    <button class="rail-btn" id="btnRailParam" onclick="toggleLeftDrawer()" title="Atur Parameter Eksperimen">
+      <span data-icon="sliders" data-icon-size="16"></span>
+      <small>Parameter</small>
+    </button>
   </nav>
 
   <!-- Popover Percobaan & Laser (Di Samping Rail Kiri) -->
   <div id="pMode" class="g pop pop-left" onclick="event.stopPropagation()">
     <div class="pt">PILIH PERCOBAAN · PEMANTULAN CAHAYA</div>
     <div id="expList"></div>
-    <div class="pt">MODUL OPTIK LAINNYA</div>
-    <div id="soonList"></div>
   </div>
   <div id="pLaser" class="g pop pop-left pop-laser" onclick="event.stopPropagation()">
     <div class="pt">PANJANG GELOMBANG LASER</div>
@@ -468,10 +466,16 @@
       <span data-icon="table" data-icon-size="14"></span>
       <span>Catat Data</span>
     </button>
-    <button class="lab-sec-btn" onclick="resetRun()" title="Atur ulang posisi sinar (R)">
-      <span data-icon="replay" data-icon-size="13"></span>
-      <span>Reset</span>
-    </button>
+    <div class="reset-wrap">
+      <div id="pReset" class="g pop pop-up">
+        <button class="mi" onclick="togglePop('pReset');resetRun()"><span class="ic" data-icon="replay" data-icon-size="14"></span><span><b>Reset Percobaan</b><small>Ulangi simulasi</small></span></button>
+        <button class="mi" onclick="togglePop('pReset');resetParams()"><span class="ic" data-icon="sliders" data-icon-size="14"></span><span><b>Reset Parameter</b><small>Kembalikan nilai awal</small></span></button>
+      </div>
+      <button class="lab-sec-btn" onclick="event.stopPropagation();togglePop('pReset')" title="Pilih jenis reset" aria-haspopup="true">
+        <span data-icon="replay" data-icon-size="13"></span>
+        <span>Reset</span>
+      </button>
+    </div>
     <div class="dock-sep"></div>
     <button class="dbtn" id="btnRec" onclick="toggleRec()" title="Rekam Layar (.webm)" data-icon="record" data-icon-size="15"></button>
     <button class="dbtn" id="btnShot" onclick="snapShot()" title="Tangkapan Layar (.png)" data-icon="camera" data-icon-size="15"></button>
@@ -504,22 +508,7 @@
     <button class="x" onclick="closeLeftDrawer()" title="Tutup Panel" data-icon="close" data-icon-size="14"></button>
   </div>
 
-<!-- Info Topik Percobaan Aktif -->
-  <div class="drawer-exp-bar">
-    <div>
-      <small id="drawerModTag">PEMANTULAN CAHAYA</small>
-      <strong id="labSubTitle">Pemantulan Cermin Datar</strong>
-    </div>
-    <button class="exp-switch-btn" onclick="event.stopPropagation();togglePop('pMode')">Ganti</button>
-  </div>
-
   <div class="drawer-body">
-    <div class="sec-lbl">MODE PEMBELAJARAN</div>
-    <div class="presetRow" id="modeSwitchRow">
-      <button id="btnModeFree" onclick="chooseMode('free')">Bebas</button>
-      <button id="btnModeGuided" onclick="chooseMode('guided')">LKPD</button>
-    </div>
-
     <div id="presetSec" style="display:none">
       <div class="sec-lbl" style="margin-top:14px">PRESET APLIKASI</div>
       <div class="presetRow" id="presetRow"></div>
@@ -538,13 +527,6 @@
 
     <div class="sec-lbl" style="margin-top:14px">TAMPILAN DIAGRAM</div>
     <div id="ovlList"></div>
-
-    <div style="margin-top:16px">
-      <button class="mbtn ico-btn" style="width:100%" onclick="resetParams()">
-        <span data-icon="replay" data-icon-size="13"></span>
-        <span>Reset Parameter</span>
-      </button>
-    </div>
   </div>
 </aside>
 
