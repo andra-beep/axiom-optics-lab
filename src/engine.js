@@ -181,7 +181,7 @@ export function finishRun(){
  S.running=false;S.finished=true;$('btnPlay').innerHTML=icon('replay',18);
  const r=analyzeExp();
  let row=null;
- const p=P(),R=S.rows[S.exp];if(R.length>60)R.shift();
+ const p=P(),R=S.rows[S.exp];if(R.length>=300)R.shift(); // cukup longgar agar langkah E-LKPD yang sudah selesai tidak terbuang
  const nextN=(R.length?R[R.length-1].n:0)+1; // nomor tetap urut walau baris lama dibuang
  sfx.finish();
  if(S.exp==='DATAR'){

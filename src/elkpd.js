@@ -46,9 +46,11 @@ const filled=v=>Boolean(String(v??'').trim());
 const inds=list=>`<div class="lk-inds">${list.map(c=>`<span class="lk-ind" title="Facione (1990) · ${t(FAC[c[0]])}"><b>${c}</b>${t(FAC[c])}</span>`).join('')}</div>`;
 
 /* ---------- data eksperimen sejak rancangan dikunci ---------- */
+// base = nomor data terakhir (n) saat dikunci, bukan indeks: baris lama dibuang saat tabel penuh, nomornya tetap
+const lastN=exp=>S.rows[exp]?.at(-1)?.n??0;
 function rowsSince(s,exp){
  const R=S.rows[exp]||[],b=s.base[exp]||0;
- return b>R.length?R:R.slice(b); // tabel data dihapus → hitung dari awal lagi
+ return b>lastN(exp)?R:R.filter(r=>r.n>b); // b lebih besar = tabel pernah dihapus → hitung dari awal lagi
 }
 const actRows=(s,a)=>rowsSince(s,a.exp).filter(a.filter);
 const hit=(st,r)=>st.test?st.test(r):Object.entries(st.at).every(([k,v])=>Math.abs((r[k]??NaN)-v)<1e-9);
@@ -486,7 +488,7 @@ const ACT={
   if(!filled(s.prob)||!filled(s.hypo)||!s.vb||!s.vt||!s.vk){msg(t('Lengkapi rumusan masalah, hipotesis, dan ketiga variabel.'));return}
   if(s.vb===s.vk){msg(t('Variabel bebas dan variabel kontrol tidak boleh sama.'));return}
   if(!await gate(s,d,b))return;
-  [...d.acts,...d.missions].forEach(k=>{if(s.base[k.exp]==null)s.base[k.exp]=(S.rows[k.exp]||[]).length});
+  [...d.acts,...d.missions].forEach(k=>{if(s.base[k.exp]==null)s.base[k.exp]=lastN(k.exp)});
   s.locked=true;save();sfx.click();renderElkpd();
  },
  unlock:s=>{s.locked=false;save();renderElkpd()},
@@ -590,4 +592,7 @@ function exportCSV(s,d){
  dlCSV(`elkpd_modul${String(S.mod+1).padStart(2,'0')}_${nm}.csv`,[head.join(';'),...rows]);
 }
 
-addEventListener('axiom:data-changed',()=>{if($('home')?.dataset.page==='lkpd')renderElkpd()});
+addEventListener('axiom:data-changed',()=>{
+ // tabel dihapus: nomor data mulai lagi dari 1, jadi batas lama tidak berlaku
+ if(!S.rows[S.exp]?.length){for(const s of Object.values(all))if(s.base?.[S.exp])s.base[S.exp]=0;save()}
+ if($('home')?.dataset.page==='lkpd')renderElkpd()});
