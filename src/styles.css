@@ -491,6 +491,17 @@ table.ht td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.05);font-f
   box-shadow:0 10px 30px rgba(0,0,0,.5)}
 #toast.show{transform:translateX(-50%) translateY(0)}
 
+/* ================= TRANSISI ANTARHALAMAN (home.js show()) ================= */
+.hp-top{view-transition-name:site-top} /* header diam di tempat saat isi halaman berganti */
+::view-transition{pointer-events:none;background:var(--bg)}
+::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal}
+::view-transition-group(site-top){animation-duration:.3s}
+/* halaman baru mulai setelah yang lama hampir hilang, supaya teks keduanya tidak bertumpuk */
+::view-transition-old(root){animation:vtBlurOut .3s ease-in both}
+::view-transition-new(root){animation:vtFocus .6s .18s cubic-bezier(.2,.7,.2,1) both}
+@keyframes vtBlurOut{to{opacity:0;filter:blur(8px);transform:scale(1.015)}}
+@keyframes vtFocus{from{opacity:0;filter:blur(14px);transform:scale(.98)}}
+
 /* ================= RESPONSIVE TUNING ================= */
 @media (max-width:960px){
   #home.scr.on{overflow-y:auto;overflow-x:hidden;gap:22px;justify-content:flex-start}

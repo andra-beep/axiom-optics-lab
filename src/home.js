@@ -381,7 +381,7 @@ layerObserver.observe(document.body,{subtree:true,attributes:true,attributeFilte
 
 export function enterLab(){
  if(window.setModule&&S.mod!==curIdx)window.setModule(curIdx,true);
- _showLab();
+ show('lab');
  if(location.hash!=='#/lab')location.hash='#/lab';
 }
 
@@ -391,7 +391,7 @@ export function goHome(){
  if(location.hash==='#/lab'){
   location.hash='#/';
  }
- _showHome(PAGES[location.hash]||'exp');
+ show(PAGES[location.hash]||'exp');
 }
 
 // lapisan latar (nebula/ilustrasi) lebih lebar dari layar; overflow-x:hidden masih bisa tergeser lewat fokus/anchor → kunci ke 0
@@ -399,7 +399,22 @@ $('home').addEventListener('scroll',e=>{if(e.target.scrollLeft)e.target.scrollLe
 // Halaman di dalam beranda (header sama): #/ = Eksperimen, #/ai, #/panduan, #/tentang
 const PAGES={'#/ai':'ai','#/panduan':'panduan','#/tentang':'tentang','#/lkpd':'lkpd'};
 export function route(){
- if(location.hash==='#/lab')_showLab();else _showHome(PAGES[location.hash]||'exp');
+ show(location.hash==='#/lab'?'lab':PAGES[location.hash]||'exp');
+}
+
+/* ---------- TRANSISI ANTARHALAMAN (View Transitions API; gaya di styles.css) ----------
+   Halaman memudar lalu muncul dari kabur ke tajam seperti lensa mencari fokus.
+   Browser tanpa API ini, atau pengguna dengan "kurangi gerakan", berpindah langsung. */
+let shown=null,vt=null;
+function show(page){
+ const draw=()=>page==='lab'?_showLab():_showHome(page),from=shown;
+ // goHome/enterLab memanggil show() lalu hashchange memanggilnya lagi untuk halaman yang sama
+ if(page===from){if(!vt)draw();return}
+ shown=page;
+ if(!from||!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches){draw();return}
+ const cur=vt=document.startViewTransition(()=>{if(shown===page)draw()}); // halaman lain sudah diminta sebelum sempat tampil → lewati
+ cur.ready.catch(()=>{}); // transisi dilewati (tab tersembunyi / diganti transisi baru)
+ cur.finished.catch(()=>{}).then(()=>{if(vt===cur)vt=null});
 }
 
 function _showLab(){
