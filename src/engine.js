@@ -93,11 +93,11 @@ export function analyzeExp(){
  else if(e==='MIKROSKOP'){
   const c=microCalc(p);
   if(!c.ok){
-   txt=t('Benda diletakkan pada sob = {a} cm, tidak lebih jauh dari fokus objektif fob = {b} cm, sehingga objektif tidak membentuk bayangan nyata. Mikroskop tidak berfungsi.',{a:fmt(c.sob,1),b:fmt(c.fob,1)});
+   txt=t('Benda diletakkan pada sob = {a} cm, tidak lebih jauh dari fokus objektif fob = {b} cm, sehingga objektif tidak membentuk bayangan nyata. Mikroskop tidak berfungsi.',{a:fmt(c.sob,1),b:hidden('fob')?'?':fmt(c.fob,1)});
    mis='Catatan: Letakkan benda sedikit di luar fokus objektif (fob < sob < 2fob) agar bayangan objektif nyata dan diperbesar.';
   }else{
    txt=t('Objektif fob = {a} cm, sob = {b} cm → s′ob = {c} cm, Mob = {d}×. Okuler fok = {e} cm ({f}) → sok = {g} cm, Mok = {h}×. Panjang tabung d = {i} cm. Perbesaran total M = Mob × Mok = {j}×; bayangan akhir maya dan terbalik terhadap benda.',
-    {a:fmt(c.fob,1),b:fmt(c.sob,1),c:fmt(c.spob,2),d:fmt(c.Mob,2),e:fmt(c.fok,1),f:t(c.maks?'akomodasi maksimum':'tanpa akomodasi'),g:fmt(c.sok,2),h:fmt(c.Mok,2),i:fmt(c.d,2),j:fmt(c.M,1)});
+    {a:hidden('fob')?'?':fmt(c.fob,1),b:fmt(c.sob,1),c:fmt(c.spob,2),d:fmt(c.Mob,2),e:fmt(c.fok,1),f:t(c.maks?'akomodasi maksimum':'tanpa akomodasi'),g:fmt(c.sok,2),h:fmt(c.Mok,2),i:fmt(c.d,2),j:fmt(c.M,1)});
    const o=microCalc({...p,ako:c.maks?'tanpa':'maks'});
    mis=t('Bandingkan: pada {m} perbesaran menjadi {M}× dengan panjang tabung {d} cm.',{m:t(c.maks?'tanpa akomodasi':'akomodasi maksimum'),M:fmt(o.M,1),d:fmt(o.d,2)});
   }
@@ -244,14 +244,16 @@ export function finishRun(){
   else{
    if(S.pts.MIKROSKOP.length>80)S.pts.MIKROSKOP.shift();
    S.pts.MIKROSKOP.push({x:c.sob,y:c.Mob});
-   row={n:nextN,fob:c.fob,fok:c.fok,sob:c.sob,spob:c.spob,d:c.d,Mob:c.Mob,Mok:c.Mok,M:c.M,mode:t(c.maks?'akomodasi maksimum':'tanpa akomodasi')};
+   row={n:nextN,fob:hidden('fob')?undefined:c.fob,mys:hidden('fob'),fok:c.fok,sob:c.sob,spob:c.spob,d:c.d,Mob:c.Mob,Mok:c.Mok,M:c.M,mode:t(c.maks?'akomodasi maksimum':'tanpa akomodasi')};
   }
  }
  else if(S.exp==='OBSCURA'){
   const c=obscuraCalc(p);
   if(S.pts.OBSCURA.length>80)S.pts.OBSCURA.shift();
-  S.pts.OBSCURA.push({x:c.sp/c.s,y:Math.abs(c.hp)/c.h});
-  row={n:nextN,h:c.h,s:c.s,sp:c.sp,hp:Math.abs(c.hp),M:c.M,D:c.D,B:c.B,ket:t(OBS_KET[c.ket])};
+  const hpm=noisy(Math.abs(c.hp)); // mode noise E-LKPD: tinggi bayangan terukur ±2%
+  S.pts.OBSCURA.push({x:c.sp/c.s,y:hpm/c.h});
+  if(S.o.noise)r.txt+=t(' [noise] h′ terukur = {a} cm → error {b}% terhadap teori.',{a:fmt(hpm,2),b:fmt(Math.abs(hpm/Math.abs(c.hp)-1)*100,1)});
+  row={n:nextN,h:c.h,s:c.s,sp:c.sp,hp:hpm,nz:S.o.noise||undefined,M:c.M,D:c.D,B:c.B,ket:S.o.noise?t('terukur'):t(OBS_KET[c.ket])};
  }
  else if(S.exp==='TEROPONG'){
   const c=teleCalc(p);
@@ -396,7 +398,7 @@ export function updateHUD(){
    <div class="tchip g"><small>M = Sn/s</small><b style="color:var(--warn)">${c.Ma===null?'—':fmt(c.Ma,2)+'×'}</b></div>
    <div class="tchip g"><small>MATA</small><b style="color:${col}">${t({tanpa:'RILEKS',maks:'AKOMODASI MAKS',sebagian:'AKOMODASI',dekat:'KABUR',nyata:'BUKAN LUP'}[c.state])}</b></div>`}
  else if(e==='MIKROSKOP'){const c=microCalc(p);
-  cells+=`<div class="tchip g"><small>FOKUS fob · fok</small><b style="color:var(--ok)">${fmt(c.fob,1)} · ${fmt(c.fok,1)} cm</b></div>`;
+  cells+=`<div class="tchip g"><small>FOKUS fob · fok</small><b style="color:var(--ok)">${hidden('fob')?'?':fmt(c.fob,1)} · ${fmt(c.fok,1)} cm</b></div>`;
   if(!c.ok)cells+=`<div class="tchip g"><small>OBJEKTIF</small><b style="color:var(--bad)">${t('sob ≤ fob')}</b></div>`;
   else cells+=`<div class="tchip g"><small>PANJANG TABUNG d</small><b style="color:var(--acc2)">${fmt(c.d,2)} cm</b></div>
    <div class="tchip g"><small>Mob × Mok</small><b style="color:var(--warn)">${fmt(c.Mob,2)} × ${fmt(c.Mok,2)}</b></div>

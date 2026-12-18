@@ -1010,12 +1010,13 @@ function drawMicroscope(W,H,t,c1,c2,p){
  arrow(X(-c.sob),cy,X(-c.sob),Y(c.h),'rgba(237,242,252,.95)',2.6);
  if(S.o.labels!==false)lbl('Benda',X(-c.sob),Y(c.h)-10);
  if(!c.ok){
-  lens(ob,Math.max(34,c.h*scY+14),'Objektif');fDot(-c.fob,'Fob');fDot(c.fob,'Fob');
+  lens(ob,Math.max(34,c.h*scY+14),'Objektif');if(!hidden('fob')){fDot(-c.fob,'Fob');fDot(c.fob,'Fob')}
   lbl('sob ≤ fob → objektif tidak membentuk bayangan nyata; letakkan benda sedikit di luar Fob',W/2,cy-110,'rgba(255,196,107,.9)');
   return}
  const ok=X(c.d),A={x:-c.sob,y:c.h};
  const halfOb=Math.max(Math.abs(c.h),Math.abs(c.h1))*scY+14,halfOk=Math.max(...y2.map(Math.abs))*scY+14;
- fDot(-c.fob,'Fob');fDot(c.fob,'Fob');fDot(c.d-c.fok,'Fok');fDot(c.d+c.fok,'Fok');
+ if(!hidden('fob')){fDot(-c.fob,'Fob');fDot(c.fob,'Fob')} // E-LKPD: fob misterius
+ fDot(c.d-c.fok,'Fok');fDot(c.d+c.fok,'Fok');
  lens(ob,Math.max(halfOb,34),'Objektif');lens(ok,Math.max(halfOk,40),'Okuler');
  /* panjang tabung d */
  const dy=cy+Math.max(halfOk,halfOb,40)+34;

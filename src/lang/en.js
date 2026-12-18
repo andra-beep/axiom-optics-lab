@@ -744,6 +744,7 @@ export default {
  "Zona I–III":"Zones I–III",
  "Zona I–IV":"Zones I–IV",
  "[noise] s′ terukur = {a} m → error {b}% terhadap teori.":" [noise] measured s′ = {a} m → {b}% error from theory.",
+ "[noise] h′ terukur = {a} cm → error {b}% terhadap teori.":" [noise] measured h′ = {a} cm → {b}% error from theory.",
  "a · sin θ = p · λ (pita gelap ke-p)  ·  Lebar terang pusat = 2 y₁":"a · sin θ = p · λ (p-th dark band)  ·  Central bright width = 2 y₁",
  "a — lebar celah (mm)":"a — slit width (mm)",
  "bayanganmu terlalu BESAR":"your image is too LARGE",

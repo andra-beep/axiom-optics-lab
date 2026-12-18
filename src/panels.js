@@ -162,7 +162,7 @@ export function drawCharts(){
    `<div class="stat"><small>Mob</small><b style="color:var(--warn)">${c.ok?fmt(c.Mob,2)+'×':'—'}</b></div>
     <div class="stat"><small>Mok</small><b style="color:var(--acc2)">${fmt(c.ok?c.Mok:c.Sn/c.fok,2)}×</b></div>
     <div class="stat"><small>M TOTAL</small><b style="color:var(--ok)">${c.ok?fmt(c.M,1)+'×':'—'}</b></div>`;
-  scatterChart($('ch1'),'sob (cm)','Mob',3,0,10,x=>x>c.fob?c.fob/(x-c.fob):null,S.pts.MIKROSKOP);
+  scatterChart($('ch1'),'sob (cm)','Mob',3,0,10,hidden('fob')?null:x=>x>c.fob?c.fob/(x-c.fob):null,S.pts.MIKROSKOP);
   const F2=chartFrame($('ch2'));
   if(F2){const{c:g,W,H,L,R,T,B}=F2;g.clearRect(0,0,W,H);axes(g,W,H,L,R,T,B);
    const fmin=2,fmax=8,Mmax=c.Sn/fmin+1;
@@ -357,7 +357,7 @@ export function expGraph(){
  else if(e==='LUP')rows=[t('no;f_cm;s_cm;Sn_cm;jarak_bayangan_cm;M;keadaan_mata'),...R.map(r=>`${r.n};${fmt(r.f,1)};${fmt(r.s,2)};${fmt(r.Sn,0)};${r.x==null?'inf':fmt(r.x,1)};${fmt(r.M,2)};${r.mata}`)];
  else if(e==='OBSCURA')rows=[t('no;h_cm;s_cm;s_aksen_cm;h_aksen_cm;M;D_mm;buram_mm;ketajaman'),...R.map(r=>`${r.n};${fmt(r.h,0)};${fmt(r.s,0)};${fmt(r.sp,0)};${fmt(r.hp,2)};${fmt(r.M,3)};${fmt(r.D,1)};${fmt(r.B,2)};${r.ket}`)];
  else if(e==='TEROPONG')rows=[t('no;jenis;fob_cm;fok_cm;sok_cm;d_cm;M;mode;bayangan'),...R.map(r=>`${r.n};${r.jenis};${fmt(r.fob,0)};${fmt(r.fok,1)};${fmt(r.sok,2)};${fmt(r.d,2)};${fmt(r.M,1)};${r.mode};${r.bay}`)];
- else if(e==='MIKROSKOP')rows=[t('no;fob_cm;fok_cm;sob_cm;spob_cm;d_cm;Mob;Mok;M;mode'),...R.map(r=>`${r.n};${fmt(r.fob,1)};${fmt(r.fok,1)};${fmt(r.sob,1)};${fmt(r.spob,2)};${fmt(r.d,2)};${fmt(r.Mob,2)};${fmt(r.Mok,2)};${fmt(r.M,1)};${r.mode}`)];
+ else if(e==='MIKROSKOP')rows=[t('no;fob_cm;fok_cm;sob_cm;spob_cm;d_cm;Mob;Mok;M;mode'),...R.map(r=>`${r.n};${r.fob==null?'?':fmt(r.fob,1)};${fmt(r.fok,1)};${fmt(r.sob,1)};${fmt(r.spob,2)};${fmt(r.d,2)};${fmt(r.Mob,2)};${fmt(r.Mok,2)};${fmt(r.M,1)};${r.mode}`)];
  else if(e==='CELAH_TUNGGAL')rows=[t('no;a_mm;lam_nm;L_m;y1_mm;lebar_pusat_mm'),...R.map(r=>`${r.n};${r.a};${r.lam};${r.L};${r.y1};${r.lebar}`)];
  else if(e==='KISI_DIFRAKSI')rows=[t('no;N_grs_mm;d_um;lam_nm;theta1;y1'),...R.map(r=>`${r.n};${r.N};${r.d_um};${r.lam};${r.th1};${r.y1}`)];
  else if(e==='SPEKTROMETER_KISI')rows=[t('no;N_grs_mm;orde_m;theta_ungu;theta_merah;lebar_pita'),...R.map(r=>`${r.n};${r.N};${r.m};${r.thV};${r.thR};${r.dy}`)];

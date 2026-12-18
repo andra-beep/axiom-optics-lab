@@ -89,7 +89,7 @@ function toLab(exp,flag){
  if(flag==='viewer'){S.o.viewer=true;labFlags.viewer=true}
  if(flag==='noise'){S.o.noise=true;labFlags.noise=true}
  if(flag==='tc'){S.o.hideTc=true;labFlags.tc=true}
- if(flag==='mystery'){const k=ELKPD[S.mod].mystery.k;S.mystery={exp,k,v:s.mysR,v0:S.p[exp][k]}}
+ if(flag==='mystery'){const my=ELKPD[S.mod].mystery;S.mystery={exp,k:my.k,v:s.mysR,v0:S.p[exp][my.k]};Object.assign(S.p[exp],my.start)} // start: pengaturan awal yang pasti valid
  window.setExp(exp,true);location.hash='#/lab';
 }
 
@@ -318,6 +318,10 @@ const CURVED=[['R','R (m)',r=>r.R!=null?fmt(r.R,1):'—'],['s','s (m)',r=>fmt(r.
 const LENS=[['f','f (m)',r=>r.f!=null?fmt(r.f,1):'—'],['s','s (m)',r=>fmt(r.s,2)],['sp','s′ (m)',r=>fmt(r.sp,2)],['M','M',r=>fmt(r.M,3)],['sifat','Sifat',r=>r.sifat]];
 const TCOLS={DATAR:[['s','s (m)',r=>fmt(r.s,1)],['h','h (m)',r=>fmt(r.h,1)],['D','D (cm)',r=>r.D],['utuh','Terlihat utuh',r=>r.utuh?t('Ya'):t('Tidak')]],
  CEKUNG:CURVED,CEMBUNG:CURVED,LENSA_CEMBUNG:LENS,LENSA_CEKUNG:LENS,
+ LUP:[['f','f (cm)',r=>fmt(r.f,1)],['s','s (cm)',r=>fmt(r.s,2)],['x','Letak bayangan (cm)',r=>r.x==null?'∞':fmt(r.x,1)],['M','M',r=>fmt(r.M,2)+'×'],['mata','Keadaan mata',r=>r.mata]],
+ MIKROSKOP:[['fob','fob (cm)',r=>r.fob==null?'?':fmt(r.fob,1)],['sob','sob (cm)',r=>fmt(r.sob,1)],['spob','s′ob (cm)',r=>fmt(r.spob,2)],['Mob','Mob',r=>fmt(r.Mob,2)+'×'],['fok','fok (cm)',r=>fmt(r.fok,1)],['d','d (cm)',r=>fmt(r.d,2)],['M','M',r=>fmt(r.M,1)+'×']],
+ OBSCURA:[['h','h (cm)',r=>fmt(r.h,0)],['s','s (cm)',r=>fmt(r.s,0)],['sp','s′ (cm)',r=>fmt(r.sp,0)],['hp','h′ (cm)',r=>fmt(r.hp,2)],['ket','Ketajaman',r=>r.ket]],
+ TEROPONG:[['jenis','Jenis',r=>r.jenis],['fob','fob (cm)',r=>fmt(r.fob,0)],['fok','fok (cm)',r=>fmt(r.fok,1)],['d','d (cm)',r=>fmt(r.d,1)],['M','M',r=>fmt(r.M,1)+'×'],['bay','Bayangan',r=>r.bay]],
  SNELLIUS:[['n1','n₁',r=>fmt(r.n1,2)],['n2','n₂',r=>r.n2==null?'?':fmt(r.n2,2)],['th1','θ₁ (°)',r=>r.th1],['th2','θ₂',r=>r.th2],['ket','Keterangan',r=>r.ket]]};
 function tableRows(a,R){
  let head,body;
