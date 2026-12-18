@@ -83,11 +83,12 @@ export function mountChat(root,o){
   if(text)me.appendChild(document.createTextNode(text)); // teks pengguna tidak dirender sebagai HTML
   if(!AI_URL){bubble('',o.fallback(text));return}
 
-  hist.push(img?{role:'user',text,image:{mimeType:'image/jpeg',data:img.data}}:{role:'user',text});
+  const h=hist; // obrolan bisa berganti saat jawaban masih mengalir
+  h.push(img?{role:'user',text,image:{mimeType:'image/jpeg',data:img.data}}:{role:'user',text});
   const b=bubble('ai','<span class="dots"><i></i><i></i><i></i></span>');
   ctrl=new AbortController();setBusy(true);
   let out='',model=sel.value,stopped=false,fail=null,cut=false,raf=0;
-  const body=JSON.stringify({model:sel.value,context:o.context?o.context():'',messages:hist.slice(-11)}); // ganjil: selalu diawali pesan user
+  const body=JSON.stringify({model:sel.value,context:o.context?o.context():'',messages:h.slice(-11)}); // ganjil: selalu diawali pesan user
   // Server Gemini kadang memutus jawaban (worker mengirim '\u0000'); ulangi sekali dari awal.
   for(let attempt=0;attempt<2;attempt++){
    out='';cut=false;
@@ -108,12 +109,12 @@ export function mountChat(root,o){
   cancelAnimationFrame(raf);ctrl=null;setBusy(false); // render tertunda jangan menimpa hasil akhir
 
   if(!out.trim()){
-   hist.pop(); // giliran yang gagal tidak ikut riwayat
+   h.pop(); // giliran yang gagal tidak ikut riwayat
    b.innerHTML=stopped?'<small>'+t('Jawaban dihentikan.')+'</small>'
     :fail===429?t('Terlalu banyak pertanyaan dalam semenit. Tunggu sebentar, lalu coba lagi.')
     :o.fallback(text||'gambar');
    return}
-  hist.push({role:'model',text:out.slice(0,40000)});
+  h.push({role:'model',text:out.slice(0,40000)});
   b.innerHTML=renderMd(out)+(stopped?'<p><small>('+t('dihentikan')+')</small></p>':cut?'<p><small>('+t('Jawaban terputus karena server AI sedang sibuk.')+')</small></p>':'');
   const foot=document.createElement('div');foot.className='bub-foot';
   foot.innerHTML=`<small>AXIOM AI · ${modelLabel(model)}</small>${cut&&!stopped?`<button class="retry" title="${t('Kirim ulang pertanyaan')}">${t('Ulangi')}</button>`:''}<button class="copy" title="${t('Salin jawaban')}">${icon('copy',12)}<span>${t('Salin')}</span></button>`;
@@ -123,4 +124,11 @@ export function mountChat(root,o){
   b.appendChild(foot);
   if(nearBottom())msgs.scrollTop=1e9}
 
- return {focus:()=>ta.focus()}}
+ // satu obrolan per ruang (mis. per modul), supaya riwayat modul lain tidak ikut terkirim
+ const rooms={};let cur;
+ const room=(k,ph)=>{
+  if(k===cur)return;
+  if(ctrl)ctrl.abort();
+  rooms[cur]=[hist,[...msgs.childNodes]];cur=k;
+  const [h,n]=rooms[k]||[[],[]];hist=h;msgs.replaceChildren(...n);ta.placeholder=ph};
+ return {focus:()=>ta.focus(),room}}

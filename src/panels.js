@@ -1,8 +1,9 @@
 /* ============================================================
    AXIOM | panels.js — grafik, solver, AI, data & riwayat
    ============================================================ */
+import katex from 'katex';
 import {$,fmt,clamp,DEG,store,sfx,toast} from './core.js';
-import {EXPS,EXPIDS,CONCEPT} from './config.js';
+import {MODULES,EXPS,EXPIDS,CONCEPT} from './config.js';
 import {mountChat} from './ai.js';
 import {LANG,t,tr} from './i18n.js';
 import {S,P,hideF,hidden,hideTc} from './state.js';
@@ -409,61 +410,71 @@ export function clrData(){
 }
 
 /* ================= SOLVER ================= */
+// koma desimal 2{,}44 hanya untuk Bahasa Indonesia
+const tex=x=>katex.renderToString(LANG==='id'?x:x.replace('{,}','.'),{throwOnError:false});
+const eqRows=f=>f.map(([l,x])=>`<div class="eqRow"><small>${t(l)}</small>${tex(x)}</div>`).join('');
 export function renderCalc(){
  const c=EXPS[S.exp].calc;
- $('calcDesc').textContent=t('Solver {e} — masukkan nilai yang diketahui, besaran turunan dihitung otomatis.',{e:EXPS[S.exp].short});
+ $('calcForm').innerHTML=eqRows(c.f);
  $('calcInputs').innerHTML=c.ins.map(i=>`
-  <div class="calcIn"><label>${i.l}</label><input type="number" step="any" id="ci_${i.k}" value="${i.d}"></div>`).join('');
- $('calcForm').textContent='Σ  '+c.f;doCalc()}
+  <div class="calcIn"><label for="ci_${i.k}">${i.l} ${tex(i.x)}</label><span><input type="number" step="any" inputmode="decimal" id="ci_${i.k}" value="${i.d}"><em>${i.u}</em></span></div>`).join('');
+ doCalc()}
 export function doCalc(){
  const c=EXPS[S.exp].calc,inp={};
  c.ins.forEach(i=>inp[i.k]=+$('ci_'+i.k).value||0);
  // sudut datang & kekasaran boleh 0; besaran lain harus positif (hindari ∞/NaN di hasil)
  const bad=c.ins.find(i=>!isFinite(inp[i.k])||(['i'].includes(i.k)?inp[i.k]<0:inp[i.k]<=0));
  if(bad){$('calcOuts').innerHTML=`<div class="resRow"><small>${t('Input tidak valid')}</small><b style="color:var(--bad)">${bad.l} ${t('harus')} ${['i'].includes(bad.k)?'≥ 0':'> 0'}</b></div>`;return}
- $('calcOuts').innerHTML=c.run(inp,{preset:(S.presetMap&&S.presetMap[S.exp])||'default'}).map(([l,v])=>
-  `<div class="resRow"><small>${l}</small><b>${v}</b></div>`).join('')}
+ // baris tanpa nilai = subjudul kelompok
+ $('calcOuts').innerHTML=c.run(inp).map(([l,v,x])=>v===undefined?`<h4>${l}</h4>`
+  :`<div class="resRow"><small>${l} ${x?tex(x):''}</small><b${/\d|∞/.test(v)?' class="num"':''}>${v}</b></div>`).join('')}
 
 /* ================= AI ================= */
 export function renderAIHead(){
- $('aiCtx').innerHTML=`● MEMANTAU <b style="color:var(--acc)">${EXPS[S.exp].short}</b> — ${EXPS[S.exp].params.map(pp=>`${pp.k}=${fmt(P()[pp.k],pp.step<1?2:0)}${pp.u}`).join(' · ')}`}
+ const m=MODULES[S.mod];
+ $('aiCtx').innerHTML=`<b style="color:var(--acc)">${m.name}</b> · ${EXPS[S.exp].name}`;
+ labChat.room(S.mod,t('Tanya tentang {m}…',{m:m.name}))}
 function aiReply(q){
- const e=S.exp,lq=q.toLowerCase();let a;
+ const e=S.exp,lq=q.toLowerCase(),di=(...m)=>m.includes(S.mod);let a; // topik modul lain tidak dijawab
  if(lq.includes('rumus')||lq.includes('formula')){
-  a=`${t('Rumus kunci')} <b>${EXPS[e].short}</b>:<br><span style="font-family:var(--fm);color:var(--ok)">${EXPS[e].calc.f}</span>`}
- else if(lq.includes('young')||lq.includes('celah ganda')||lq.includes('double slit')||lq.includes('frinji')){
+  a=`${t('Rumus kunci')} <b>${EXPS[e].short}</b>:${eqRows(EXPS[e].calc.f)}`}
+ else if(di(4)&&(lq.includes('young')||lq.includes('celah ganda')||lq.includes('double slit')||lq.includes('frinji'))){
   a=t('Pada eksperimen <b>celah ganda Young</b>, jarak antar pita terang berdekatan memenuhi <b>Δy = λL / d</b>. Semakin rapat jarak celah <b>d</b> atau semakin jauh layar <b>L</b>, pita terang-gelap tampak semakin melebar.')}
- else if(lq.includes('lapisan')||lq.includes('thin film')||lq.includes('tipis')||lq.includes('sabun')||lq.includes('anti-refleksi')||lq.includes('fase')){
+ else if(di(4)&&(lq.includes('lapisan')||lq.includes('thin film')||lq.includes('tipis')||lq.includes('sabun')||lq.includes('anti-refleksi')||lq.includes('fase'))){
   a=t('Pada <b>lapisan tipis</b> di udara (n > 1), sinar pantul permukaan atas mengalami loncatan fase <b>π (½λ)</b>, sedangkan pantulan batas bawah tidak. Akibatnya syarat terang menjadi <b>2nd cos r = (m + ½)λ</b> dan syarat gelap menjadi <b>2nd cos r = mλ</b>. Pada lapisan anti-refleksi di atas kaca (n_kaca > n), kedua pantulan sama-sama terbalik fase sehingga syaratnya bertukar: tebal <b>d = λ/4n</b> menghasilkan gelap.')}
- else if(lq.includes('newton')||lq.includes('cincin')||lq.includes('ring')){
+ else if(di(4)&&(lq.includes('newton')||lq.includes('cincin')||lq.includes('ring'))){
   a=t('Pada <b>Cincin Newton</b>, pemantulan di pelat kaca datar bawah mengalami pembalikan fase <b>π</b> sehingga pusat kontak lensa (d = 0) selalu tampak <b>GELAP</b>. Jari-jari cincin gelap ke-m memenuhi <b>rₘ = √(mλR / n)</b>.')}
- else if(lq.includes('kisi')||lq.includes('grating')||lq.includes('difraksi')||lq.includes('orde')||lq.includes('konstanta')){
+ else if(di(3)&&(lq.includes('kisi')||lq.includes('grating')||lq.includes('difraksi')||lq.includes('orde')||lq.includes('konstanta'))){
   a=t('Pada kisi difraksi dengan kerapatan <b>N garis/mm</b>, jarak antar celah adalah <b>d = 1/N</b>. Garis terang ke-m terbentuk pada sudut <b>d sin θₘ = m λ</b>. Semakin besar N (celah makin rapat), sudut belok θₘ dan jarak antar titik terang di layar semakin lebar.')}
- else if(lq.includes('celah tunggal')||lq.includes('single slit')||lq.includes('fraunhofer')||lq.includes('gelap')){
+ else if(di(3)&&(lq.includes('celah tunggal')||lq.includes('single slit')||lq.includes('fraunhofer')||lq.includes('gelap'))){
   a=t('Pada difraksi celah tunggal selebar <b>a</b>, pita gelap ke-p memenuhi <b>a sin θ = p λ</b>. Lebar pita terang pusat (<b>2y₁ = 2λL/a</b>) berbanding terbalik dengan lebar celah a — makin sempit celah, makin melebar pola difraksinya.')}
- else if(lq.includes('spektro')||lq.includes('spektrum')||lq.includes('spectrum')||lq.includes('warna')||lq.includes('panjang gelombang')){
+ else if(di(3)&&(lq.includes('spektro')||lq.includes('spektrum')||lq.includes('spectrum')||lq.includes('warna')||lq.includes('panjang gelombang'))){
   a=t('Kisi difraksi menguraikan cahaya putih berdasarkan <b>sin θ = mλ/d</b>. Berbeda dari prisma, pada kisi difraksi cahaya <b>merah</b> (λ ≈ 680 nm) dibelokkan paling jauh dari pusat, sedangkan <b>ungu</b> (λ ≈ 400 nm) paling dekat.')}
- else if(lq.includes('snell')||lq.includes('bias')||lq.includes('kritis')||lq.includes('critical')||lq.includes('tir')||lq.includes('serat')){
+ else if(di(1)&&(lq.includes('snell')||lq.includes('bias')||lq.includes('kritis')||lq.includes('critical')||lq.includes('tir')||lq.includes('serat'))){
   a=t('Hukum Snellius: <b>n₁ sin θ₁ = n₂ sin θ₂</b>. Jika cahaya menuju medium lebih rapat (n₂ > n₁), sinar mendekati normal. Jika menuju medium kurang rapat (n₁ > n₂) dan sudut datang melebihi sudut kritis <b>θc = arcsin(n₂/n₁)</b>, terjadi <b>Pemantulan Internal Total (TIR)</b>.')}
- else if(lq.includes('prisma')||lq.includes('prism')||lq.includes('dispersi')||lq.includes('deviasi')){
+ else if(di(1)&&(lq.includes('prisma')||lq.includes('prism')||lq.includes('dispersi')||lq.includes('deviasi'))){
   a=t('Pada prisma bersudut pembias β, sinar membelok sebesar sudut deviasi <b>δ = θ₁ + θ₂ − β</b>. Karena indeks bias kaca berbeda untuk tiap panjang gelombang, cahaya putih terurai menjadi spektrum warna.')}
- else if(lq.includes('obscura')||lq.includes('lubang jarum')||lq.includes('pinhole')){
+ else if(di(2)&&(lq.includes('obscura')||lq.includes('lubang jarum')||lq.includes('pinhole'))){
   a=t('<b>Kamera obscura</b> membentuk bayangan nyata dan terbalik karena cahaya merambat lurus melewati lubang kecil. Tinggi bayangan <b>h′ = h·s′/s</b>. Lubang besar → terang tetapi buram; lubang terlalu kecil → buram karena difraksi. Diameter paling tajam kira-kira <b>D = √(2,44λ·s′·s/(s+s′))</b>, sekitar 0,3–0,5 mm untuk kotak 10–20 cm.')}
- else if(lq.includes('teropong')||lq.includes('telescope')||lq.includes('galileo')||lq.includes('binocular')){
+ else if(di(2)&&(lq.includes('teropong')||lq.includes('telescope')||lq.includes('galileo')||lq.includes('binocular'))){
   a=t('<b>Teropong</b> mengamati benda sangat jauh. Objektif membentuk bayangan di titik fokusnya, okuler bekerja seperti lup. Perbesaran anguler tanpa akomodasi <b>M = fob/fok</b>. Teropong bintang: d = fob + fok (bayangan terbalik). Teropong bumi: ditambah lensa pembalik, d = fob + 4fp + fok (tegak). Teropong panggung: okuler cekung, d = fob − fok (tegak).')}
- else if(lq.includes('mikroskop')||lq.includes('microscope')||lq.includes('objektif')||lq.includes('okuler')||lq.includes('objective')||lq.includes('eyepiece')){
+ else if(di(2)&&(lq.includes('mikroskop')||lq.includes('microscope')||lq.includes('objektif')||lq.includes('okuler')||lq.includes('objective')||lq.includes('eyepiece'))){
   a=t('<b>Mikroskop</b>: objektif membentuk bayangan nyata, terbalik, diperbesar (<b>Mob = s′ob/sob</b>), lalu okuler bekerja seperti lup. Tanpa akomodasi: <b>M = Mob × Sn/fok</b>, panjang tabung d = s′ob + fok. Akomodasi maksimum: <b>M = Mob × (Sn/fok + 1)</b>, d = s′ob + sok.')}
- else if(lq.includes('lup')||lq.includes('magnifier')||lq.includes('akomodasi')||lq.includes('accommodat')){
+ else if(di(2)&&(lq.includes('lup')||lq.includes('magnifier')||lq.includes('akomodasi')||lq.includes('accommodat'))){
   a=t('<b>Lup</b> adalah lensa cembung dengan benda di antara lensa dan fokus (s ≤ f). Perbesaran anguler <b>M = Sn/s</b>; untuk mata <b>berakomodasi maksimum</b> M = Sn/f + 1, dan untuk mata <b>tidak berakomodasi</b> (benda di F) M = Sn/f. Sn = titik dekat mata (25 cm untuk mata normal).')}
- else if(lq.includes('lensa')||lq.includes('lens')||lq.includes('miopi')){
+ else if(di(1,2)&&(lq.includes('lensa')||lq.includes('lens')||lq.includes('miopi'))){
   a=t('<b>Lensa cembung (f > 0)</b> bersifat konvergen: menghasilkan bayangan nyata terbalik di kanan lensa (s > f) atau maya diperbesar di kiri lensa (s < f). <b>Lensa cekung (f < 0)</b> bersifat divergen: selalu menghasilkan bayangan maya, tegak, diperkecil.')}
- else if(lq.includes('zona')||lq.includes('zone')||lq.includes('lima')||lq.includes('posisi')){
+ else if(di(0,1)&&(lq.includes('zona')||lq.includes('zone')||lq.includes('lima')||lq.includes('posisi'))){
   a=t('Pembagian zona cermin cekung / lensa cembung:<br>1. s < f → <b>maya, tegak, diperbesar</b><br>2. s = f → bayangan di <b>tak hingga</b><br>3. f < s < 2f → nyata, terbalik, diperbesar<br>4. s = 2f → nyata, terbalik, <b>sama besar</b><br>5. s > 2f → nyata, terbalik, diperkecil')}
  else if(lq.includes('apa')||lq.includes('jelaskan')||lq.includes('explain')||lq.includes('konsep')){
   a=CONCEPT[e]}
- else a=`${t('Sedang memantau')} <b>${EXPS[e].short}</b>. ${CONCEPT[e].split('.')[0]}. ${t('Coba tanya: "rumus", "celah ganda", "lapisan tipis", "cincin newton", atau "kisi difraksi".')}`;
+ else a=`${t('Sedang memantau')} <b>${EXPS[e].short}</b>. ${CONCEPT[e].split('.')[0]}. ${t('Coba tanya: "rumus" atau "jelaskan percobaan ini".')}`;
  return a+'<br><small>'+t('— asisten lokal · berbasis konsep eksperimen')+'</small>'}
-const aiContext=()=>EXPS[S.exp].name+(hideF()?' (mode misterius: siswa sedang menentukan sendiri nilai yang disembunyikan dari data — jangan sebutkan nilai itu atau besaran turunannya)':'')+(hideTc()&&!hideF()?' (siswa sedang menemukan sudut kritis dari data — jangan sebutkan nilainya)':'')+' — '+EXPS[S.exp].params.filter(pp=>!hidden(pp.k)).map(pp=>`${pp.l} = ${fmt(P()[pp.k],pp.step<1?2:0)} ${pp.u}`).join(', ');
+// Worker memotong konteks di 1000 karakter, jadi aturan dan larangan ditaruh di depan, nilai slider di belakang.
+const aiContext=()=>{const m=MODULES[S.mod],x=EXPS[S.exp];
+ return `${x.name}. ATURAN UTAMA, mengalahkan izin membahas topik apa pun: kamu asisten khusus praktikum modul "${m.name}" (${EXPIDS.filter(k=>EXPS[k].mod===S.mod).map(k=>EXPS[k].name).join('; ')}). Jawab semua pertanyaan tentang modul ini: semua percobaannya (tidak hanya yang sedang dibuka), konsep, rumus, data, soal, hitungan, dan penerapan sehari-hari. Di luar itu (modul optika lain, pelajaran lain, foto soal lain) jangan jawab isinya: tolak sopan dalam 1-2 kalimat, arahkan ke halaman AXIOM AI di beranda, lalu beri satu contoh pertanyaan modul ini. ${LANG==='en'?'Always answer in English, including refusals':'Selalu pakai bahasa penanya'}`+
+ (hideF()?'. Mode misterius: siswa mencari sendiri nilai yang disembunyikan, jangan sebutkan nilai itu atau turunannya':hideTc()?'. Siswa sedang mencari sudut kritis dari data, jangan sebutkan nilainya':'')+
+ '. Nilai sekarang: '+x.params.filter(pp=>!hidden(pp.k)).map(pp=>`${pp.l} = ${fmt(P()[pp.k],pp.step<1?2:0)} ${pp.u}`).join(', ')};
 const labChat=mountChat($('labChat'),{
  placeholder:'Tanya apa saja…',
  chips:['Jelaskan percobaan ini','Hitung dengan nilai sekarang','Buatkan 3 soal latihan','Rumus pentingnya apa saja?'],

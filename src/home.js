@@ -34,15 +34,11 @@ export const OPTICAL_ART={
   <circle cx="118" cy="110" r="3.6" fill="#FFE08A"/>
   <text x="118" y="126" text-anchor="middle" fill="#FFE08A" font-family="JetBrains Mono" font-size="9.5" font-weight="600">F</text>
  </svg>`,
- refraction:`<svg viewBox="0 0 220 220" fill="none">
+ refraction:`<svg viewBox="0 0 220 220" fill="none"><defs><linearGradient id="spB" gradientUnits="userSpaceOnUse" x1="83.0" y1="0" x2="165.3" y2="0"><stop stop-color="#fff"/><stop offset=".45" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
   <line x1="110" y1="24" x2="110" y2="196" stroke="rgba(255,255,255,.22)" stroke-width="1" stroke-dasharray="4 4"/>
   <polygon points="110,44 166,156 54,156" fill="rgba(167,139,250,.14)" stroke="#DDD6FE" stroke-width="2.6" stroke-linejoin="round"/>
-  <line x1="26" y1="116" x2="83" y2="98" stroke="#C4B5FD" stroke-width="2.4" stroke-linecap="round"/>
-  <line x1="83" y1="98" x2="139" y2="104" stroke="#E9D5FF" stroke-width="2.2"/>
-  <line x1="139" y1="104" x2="194" y2="134" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round"/>
-  <line x1="139" y1="104" x2="190" y2="148" stroke="#F472B6" stroke-width="1.8" stroke-linecap="round"/>
-  <circle cx="83" cy="98" r="3.2" fill="#FFF"/>
-  <circle cx="139" cy="104" r="3.2" fill="#FFF"/>
+  <g stroke-width=".8" stroke-linejoin="round"><path d="M83.0 98.0L135.9 95.8L201.0 106.9L199.5 120.2L137.2 98.4Z" fill="#ff0000" stroke="#ff0000"/><path d="M83.0 98.0L135.9 95.9L201.0 107.2L199.5 120.2L137.2 98.4Z" fill="#ff0000" stroke="#ff0000"/><path d="M83.0 98.0L136.0 96.0L201.0 107.4L199.5 120.2L137.2 98.4Z" fill="#ff0000" stroke="#ff0000"/><path d="M83.0 98.0L136.0 96.0L201.0 107.7L199.5 120.2L137.2 98.4Z" fill="#ff0000" stroke="#ff0000"/><path d="M83.0 98.0L136.0 96.1L200.9 108.0L199.5 120.2L137.2 98.4Z" fill="#ff1200" stroke="#ff1200"/><path d="M83.0 98.0L136.1 96.1L200.9 108.3L199.5 120.2L137.2 98.4Z" fill="#ff4a00" stroke="#ff4a00"/><path d="M83.0 98.0L136.1 96.2L200.9 108.6L199.5 120.2L137.2 98.4Z" fill="#ff7900" stroke="#ff7900"/><path d="M83.0 98.0L136.1 96.3L200.9 109.0L199.5 120.2L137.2 98.4Z" fill="#ffa500" stroke="#ffa500"/><path d="M83.0 98.0L136.2 96.3L200.9 109.3L199.5 120.2L137.2 98.4Z" fill="#ffce00" stroke="#ffce00"/><path d="M83.0 98.0L136.2 96.4L200.9 109.7L199.5 120.2L137.2 98.4Z" fill="#fff500" stroke="#fff500"/><path d="M83.0 98.0L136.3 96.5L200.8 110.1L199.5 120.2L137.2 98.4Z" fill="#e5ff00" stroke="#e5ff00"/><path d="M83.0 98.0L136.3 96.6L200.8 110.5L199.5 120.2L137.2 98.4Z" fill="#c0ff00" stroke="#c0ff00"/><path d="M83.0 98.0L136.3 96.7L200.8 111.0L199.5 120.2L137.2 98.4Z" fill="#99ff00" stroke="#99ff00"/><path d="M83.0 98.0L136.4 96.8L200.7 111.5L199.5 120.2L137.2 98.4Z" fill="#70ff00" stroke="#70ff00"/><path d="M83.0 98.0L136.4 96.9L200.7 112.0L199.5 120.2L137.2 98.4Z" fill="#43ff00" stroke="#43ff00"/><path d="M83.0 98.0L136.5 97.0L200.6 112.6L199.5 120.2L137.2 98.4Z" fill="#0dff00" stroke="#0dff00"/><path d="M83.0 98.0L136.6 97.1L200.6 113.2L199.5 120.2L137.2 98.4Z" fill="#00ff90" stroke="#00ff90"/><path d="M83.0 98.0L136.6 97.2L200.5 113.8L199.5 120.2L137.2 98.4Z" fill="#00f7ff" stroke="#00f7ff"/><path d="M83.0 98.0L136.7 97.4L200.4 114.5L199.5 120.2L137.2 98.4Z" fill="#00c4ff" stroke="#00c4ff"/><path d="M83.0 98.0L136.8 97.5L200.3 115.3L199.5 120.2L137.2 98.4Z" fill="#008dff" stroke="#008dff"/><path d="M83.0 98.0L136.8 97.7L200.2 116.1L199.5 120.2L137.2 98.4Z" fill="#0052ff" stroke="#0052ff"/><path d="M83.0 98.0L136.9 97.8L200.1 117.0L199.5 120.2L137.2 98.4Z" fill="#0007ff" stroke="#0007ff"/><path d="M83.0 98.0L137.0 98.0L199.9 118.0L199.5 120.2L137.2 98.4Z" fill="#4100ff" stroke="#4100ff"/><path d="M83.0 98.0L137.1 98.2L199.7 119.0L199.5 120.2L137.2 98.4Z" fill="#7000f4" stroke="#7000f4"/><path d="M83.0 98.0L137.2 98.4L199.5 120.2L199.5 120.2L137.2 98.4Z" fill="#8200cb" stroke="#8200cb"/></g>
+  <g stroke-width="2.6" stroke-linecap="round"><line x1="26" y1="116" x2="83" y2="98" stroke="#fff"/><path d="M83.0 98.0L136.3 96.7L165.3 103.1" stroke="url(#spB)"/></g>
  </svg>`,
  diffraction:`<svg viewBox="0 0 220 220" fill="none">
   <g stroke="#34D399" stroke-width="2" stroke-linecap="round">
@@ -322,7 +318,7 @@ export function modEnter(ri){
  if(!m||!m.live){toast(t('Modul {m} sedang dalam tahap pengembangan',{m:m?m.name:''}));return}
  curIdx=ri;
  if(window.setModule)window.setModule(ri,true);
- showOvl('ovlMode');
+ askMode();
 }
 
 /* ---------- ROUTING & RIWAYAT BACK (APLIKASI, HP & PC) ---------- */
@@ -469,7 +465,9 @@ export function chooseMode(m){
  if(!$('lab').classList.contains('on'))enterLab();
  else toast(m==='guided'?'Mode Pembelajaran Terbimbing (LKPD) aktif':'Mode Eksperimen Bebas aktif');
 }
-export function askMode(){showOvl('ovlMode')}
+export function askMode(){
+ $('ovlMode').style.setProperty('--acc',MODULES[S.mod].pm); // warna modul, bukan warna laser
+ showOvl('ovlMode')}
 
 /* Pantau perubahan telemetri #tcol agar kapsul atas selalu sinkron */
 const tcolEl=$('tcol');

@@ -141,18 +141,19 @@ const LEAD=['Lengkapi identitasmu, lalu baca tujuan pembelajaran pada kegiatan i
 const TITLE=['Selamat Datang','Orientasi Masalah','Rancang Penyelidikanmu','Laboratorium Virtual','Analisis Hasil Eksperimen','Kesimpulan & Refleksi','Penilaian Hasil Belajar','Kumpulkan E-LKPD'];
 
 // bilah atas sendiri: E-LKPD tampil sebagai ruang kerja penuh, navigasi beranda disembunyikan
-const topBar=(m,pct)=>`<div class="lk-top">
-  <button class="lk-back" onclick="location.hash='#/'" aria-label="${t('Beranda')}">${icon('arrowLeft',18)}<span>${t('Beranda')}</span></button>
-  <div class="lk-top-tt">${icon('book',16)}<span><small>E-LKPD</small>${esc(t(m.name))}</span></div>
-  ${pct!=null?`<span class="lk-top-pct">${pct}%</span>`:''}
-  <button class="lk-lang" onclick="toggleLang()" aria-label="${t('Ganti bahasa')}">${icon('lang',16)}<span>${LANG.toUpperCase()}</span></button>
- </div>`;
+const topBar=(m,pct=0)=>{$('lkTop').innerHTML=`
+  <button class="lk-back" onclick="location.hash='#/'" aria-label="${t('Beranda')}" title="${t('Beranda')}">${icon('arrowLeft',18)}</button>
+  <span class="brand-mark">${icon('book',20)}</span>
+  <div class="lk-top-tt"><small>E-LKPD · ${m.tag}</small><strong>${esc(t(m.name))}</strong></div>
+  <button class="nav-link" onclick="toggleLang()" aria-label="${t('Ganti bahasa')}" title="${t('Ganti bahasa')}">${icon('lang',16)}${LANG.toUpperCase()}</button>
+  <i class="lk-top-line" style="--pct:${pct}%"></i>`};
 
 export function renderElkpd(){
  const root=$('lkpdRoot');if(!root)return;
  const d=ELKPD[S.mod],m=MODULES[S.mod];
  if(!d){
-  root.innerHTML=topBar(m)+`<div class="lk-hero"><div class="lk-chip">${t('E-LKPD Interaktif')}</div><h1>${esc(m.name)}</h1>
+  topBar(m);
+  root.innerHTML=`<div class="lk-hero"><div class="lk-chip">${t('E-LKPD Interaktif')}</div><h1>${esc(m.name)}</h1>
    <p>${t('E-LKPD untuk modul ini sedang disusun. Sementara itu, gunakan panduan LKPD singkat di dalam laboratorium.')}</p>
    <div class="lk-row"><button class="lk-btn pri" onclick="location.hash='#/lab'">${t('Buka Laboratorium')}</button></div></div>`;
   return;
@@ -161,7 +162,8 @@ export function renderElkpd(){
  if(!open(s.stage,s,d))s.stage=STAGES.findIndex((_,i)=>!done(i,s,d));
  const pct=Math.round(STAGES.filter((_,i)=>done(i,s,d)).length/STAGES.length*100),i=s.stage;
  // sampul hanya di tahap Identitas; tahap lain cukup bilah atas (judul modul) + kepala kartu
- root.innerHTML=topBar(m,pct)+`
+ topBar(m,pct);
+ root.innerHTML=`
   ${i?'':`<header class="lk-hero">
    <div class="lk-chip">${icon('book',13)} ${t('E-LKPD Interaktif')} · ${t('Model Inkuiri Terbimbing')}</div>
    <h1>${esc(t(d.title))}</h1>
@@ -471,7 +473,7 @@ function bind(root,s,d){
 // perbarui progres & tab tanpa render ulang (agar fokus ketikan tidak hilang)
 function refreshTabs(root,s,d){
  const pct=Math.round(STAGES.filter((_,i)=>done(i,s,d)).length/STAGES.length*100);
- root.querySelector('.lk-prog b').textContent=pct+'%';root.querySelector('.lk-top-pct').textContent=pct+'%';root.querySelector('.lk-prog .lk-bar i').style.width=pct+'%';
+ root.querySelector('.lk-prog b').textContent=pct+'%';document.querySelector('.lk-top-line').style.setProperty('--pct',pct+'%');root.querySelector('.lk-prog .lk-bar i').style.width=pct+'%';
  root.querySelectorAll('.lk-tab').forEach((b,i)=>{b.disabled=!open(i,s,d);b.classList.toggle('ok',done(i,s,d))});
 }
 function go(i){

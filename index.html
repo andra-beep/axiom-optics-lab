@@ -70,10 +70,6 @@
         <span data-icon="compass" data-icon-size="14"></span>
         <span>Tentang</span>
       </a>
-      <button class="nav-link" onclick="showOvl('ovlHelp')">
-        <span data-icon="help" data-icon-size="14"></span>
-        <span>Bantuan</span>
-      </button>
       <button class="nav-link" onclick="toggleLang()" aria-label="Ganti bahasa" title="Ganti bahasa">
         <span data-icon="lang" data-icon-size="14"></span>
         <span class="lang-code"></span>
@@ -124,6 +120,7 @@
     </div>
   </section>
 
+  <button class="hp-arrow" id="hpHelp" onclick="showOvl('ovlHelp')" aria-label="Bantuan" title="Bantuan" data-icon="help" data-icon-size="18"></button>
   <button class="hp-arrow" id="hpSnd" onclick="toggleSnd()" aria-label="Musik dan efek suara" title="Musik dan efek suara"></button>
 
   <section class="hp-page pg-text" data-pg="panduan" aria-label="Panduan">
@@ -131,7 +128,7 @@
       <nav class="doc-nav" aria-label="Daftar isi"></nav>
       <div class="doc-main">
         <header class="doc-hero">
-          <svg class="doc-art" viewBox="0 0 380 200" fill="none" aria-hidden="true"><path d="M150.0 30.0L225.0 159.9L75.0 159.9Z" fill="rgba(255,255,255,.05)" stroke="#E6EEFC" stroke-width="2" stroke-linejoin="round"/><g stroke-width="2.6" stroke-linecap="round"><path d="M-28.5 146.3L112.5 95.0" stroke="#fff"/><path d="M112.5 95.0L185.9 92.2L371.6 132.7" stroke="#FF5C7A"/><path d="M112.5 95.0L186.8 93.7L369.1 147.3" stroke="#41E8A5"/><path d="M112.5 95.0L187.5 94.9L366.2 159.3" stroke="#3ED6FF"/><path d="M112.5 95.0L188.3 96.3L361.2 174.9" stroke="#B48CFF"/></g></svg>
+          <svg class="doc-art" viewBox="0 0 380 200" fill="none" aria-hidden="true"><defs><linearGradient id="spA" gradientUnits="userSpaceOnUse" x1="112.5" y1="0" x2="269.0" y2="0"><stop stop-color="#fff"/><stop offset=".45" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="M150 30L225 159.9L75 159.9Z" fill="rgba(255,255,255,.05)" stroke="#E6EEFC" stroke-width="2" stroke-linejoin="round"/><g stroke-width=".8" stroke-linejoin="round"><path d="M112.5 95.0L185.9 92.3L371.6 132.7L361.2 175.0L188.3 96.3Z" fill="#ff0000" stroke="#ff0000"/><path d="M112.5 95.0L186.0 92.3L371.5 133.3L361.2 175.0L188.3 96.3Z" fill="#ff0000" stroke="#ff0000"/><path d="M112.5 95.0L186.0 92.4L371.4 133.9L361.2 175.0L188.3 96.3Z" fill="#ff0000" stroke="#ff0000"/><path d="M112.5 95.0L186.1 92.5L371.3 134.6L361.2 175.0L188.3 96.3Z" fill="#ff0000" stroke="#ff0000"/><path d="M112.5 95.0L186.1 92.5L371.2 135.3L361.2 175.0L188.3 96.3Z" fill="#ff0000" stroke="#ff0000"/><path d="M112.5 95.0L186.1 92.6L371.1 136.0L361.2 175.0L188.3 96.3Z" fill="#ff1200" stroke="#ff1200"/><path d="M112.5 95.0L186.2 92.7L371.0 136.7L361.2 175.0L188.3 96.3Z" fill="#ff4000" stroke="#ff4000"/><path d="M112.5 95.0L186.2 92.8L370.9 137.5L361.2 175.0L188.3 96.3Z" fill="#ff6700" stroke="#ff6700"/><path d="M112.5 95.0L186.3 92.9L370.8 138.3L361.2 175.0L188.3 96.3Z" fill="#ff8b00" stroke="#ff8b00"/><path d="M112.5 95.0L186.3 92.9L370.6 139.2L361.2 175.0L188.3 96.3Z" fill="#ffad00" stroke="#ffad00"/><path d="M112.5 95.0L186.4 93.0L370.5 140.1L361.2 175.0L188.3 96.3Z" fill="#ffce00" stroke="#ffce00"/><path d="M112.5 95.0L186.5 93.1L370.3 141.0L361.2 175.0L188.3 96.3Z" fill="#ffed00" stroke="#ffed00"/><path d="M112.5 95.0L186.5 93.2L370.1 142.0L361.2 175.0L188.3 96.3Z" fill="#f3ff00" stroke="#f3ff00"/><path d="M112.5 95.0L186.6 93.4L370.0 143.1L361.2 175.0L188.3 96.3Z" fill="#d6ff00" stroke="#d6ff00"/><path d="M112.5 95.0L186.6 93.5L369.8 144.2L361.2 175.0L188.3 96.3Z" fill="#b8ff00" stroke="#b8ff00"/><path d="M112.5 95.0L186.7 93.6L369.5 145.3L361.2 175.0L188.3 96.3Z" fill="#99ff00" stroke="#99ff00"/><path d="M112.5 95.0L186.8 93.7L369.3 146.6L361.2 175.0L188.3 96.3Z" fill="#78ff00" stroke="#78ff00"/><path d="M112.5 95.0L186.9 93.8L369.0 147.9L361.2 175.0L188.3 96.3Z" fill="#56ff00" stroke="#56ff00"/><path d="M112.5 95.0L186.9 94.0L368.7 149.2L361.2 175.0L188.3 96.3Z" fill="#2fff00" stroke="#2fff00"/><path d="M112.5 95.0L187.0 94.1L368.4 150.7L361.2 175.0L188.3 96.3Z" fill="#00ff0c" stroke="#00ff0c"/><path d="M112.5 95.0L187.1 94.3L368.0 152.3L361.2 175.0L188.3 96.3Z" fill="#00ff90" stroke="#00ff90"/><path d="M112.5 95.0L187.2 94.4L367.6 153.9L361.2 175.0L188.3 96.3Z" fill="#00fffa" stroke="#00fffa"/><path d="M112.5 95.0L187.3 94.6L367.2 155.7L361.2 175.0L188.3 96.3Z" fill="#00d9ff" stroke="#00d9ff"/><path d="M112.5 95.0L187.4 94.8L366.7 157.5L361.2 175.0L188.3 96.3Z" fill="#00afff" stroke="#00afff"/><path d="M112.5 95.0L187.5 95.0L366.2 159.5L361.2 175.0L188.3 96.3Z" fill="#0082ff" stroke="#0082ff"/><path d="M112.5 95.0L187.6 95.2L365.6 161.7L361.2 175.0L188.3 96.3Z" fill="#0052ff" stroke="#0052ff"/><path d="M112.5 95.0L187.7 95.4L364.9 163.9L361.2 175.0L188.3 96.3Z" fill="#0019ff" stroke="#0019ff"/><path d="M112.5 95.0L187.9 95.6L364.2 166.4L361.2 175.0L188.3 96.3Z" fill="#2900ff" stroke="#2900ff"/><path d="M112.5 95.0L188.0 95.8L363.3 169.0L361.2 175.0L188.3 96.3Z" fill="#5600ff" stroke="#5600ff"/><path d="M112.5 95.0L188.1 96.1L362.3 171.9L361.2 175.0L188.3 96.3Z" fill="#7500ec" stroke="#7500ec"/><path d="M112.5 95.0L188.3 96.3L361.2 175.0L361.2 175.0L188.3 96.3Z" fill="#8200cb" stroke="#8200cb"/></g><g stroke-width="3" stroke-linecap="round"><path d="M-28.5 146.3L112.5 95" stroke="#fff"/><path d="M112.5 95.0L186.7 93.6L269.0 116.9" stroke="url(#spA)"/></g></svg>
           <h1>Panduan Praktikum AXIOM</h1>
           <p class="doc-lead">Cara memakai laboratorium, mengambil dan mengolah data, serta menyelesaikan E-LKPD sampai terkumpul.</p>
         </header>
@@ -256,6 +253,7 @@
     </div>
   </section>
 
+  <header id="lkTop" class="lk-top"></header>
   <section class="hp-page pg-lkpd" data-pg="lkpd" aria-label="E-LKPD"><div id="lkpdRoot" class="lk-wrap"></div></section>
 
   <section class="hp-page pg-text" data-pg="tentang" aria-label="Tentang">
@@ -572,11 +570,13 @@
     <div class="rowb"><button class="mbtn ico-btn" onclick="expGraph()"><span data-icon="download" data-icon-size="14"></span><span>Export Grafik (.csv)</span></button></div>
   </div>
   <div id="pb-kalkulator" class="pBody">
-    <p style="font-size:12.5px;color:var(--mut);line-height:1.65;margin-bottom:14px" id="calcDesc"></p>
-    <div id="calcInputs"></div>
-    <button class="goBtn ico-btn" onclick="doCalc()"><span data-icon="cpu" data-icon-size="15"></span><span>Hitung & Verifikasi Rumus</span></button>
-    <div class="fBox" id="calcForm"></div>
-    <div id="calcOuts"></div>
+    <div class="sec-lbl">Rumus</div>
+    <div class="calcCard" id="calcForm"></div>
+    <div class="sec-lbl">Nilai Masukan</div>
+    <div class="calcCard" id="calcInputs"></div>
+    <button class="goBtn" onclick="doCalc()">Hitung</button>
+    <div class="sec-lbl">Hasil</div>
+    <div class="calcCard" id="calcOuts" aria-live="polite"></div>
   </div>
   <div id="pb-ai" class="pBody aic">
     <div id="aiCtx"></div>

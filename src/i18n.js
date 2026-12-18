@@ -40,7 +40,7 @@ if(D){
  const MISS=import.meta.env.DEV?(window.__i18nMiss=new Set()):null;
  const ATTR=['title','placeholder','aria-label','alt'];
  // isi chat (pertanyaan pengguna & jawaban AI) tidak boleh diubah
- const SKIP='.chat-msgs,textarea,script,style';
+ const SKIP='.chat-msgs,.katex,textarea,script,style';
  const text=n=>{const s=n.nodeValue,k=s.trim();if(!k)return;
   const v=tl(k);if(v&&v!==k)n.nodeValue=s.replace(k,v);
   else if(MISS&&!v&&!DONE.has(k)&&/[a-z]{3}/.test(k))MISS.add(k)};

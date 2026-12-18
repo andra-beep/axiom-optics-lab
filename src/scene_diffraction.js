@@ -518,7 +518,7 @@ function drawGratingSpectrometer(ctx,W,H,now){
  // Fungsi bantu menggambar pita spektrum pada orde tertentu
  const renderOrderSpectrum=(ord,alphaMul,isPrimary)=>{
   const d_m=sp.d_m;
-  const wMin=400,wMax=680,steps=28;
+  const wMin=400,wMax=680,steps=56;
   [-1,1].forEach(dir=>{
    let yStart=null,yEnd=null;
    for(let i=0;i<steps;i++){
@@ -537,7 +537,7 @@ function drawGratingSpectrometer(ctx,W,H,now){
 
     const cBand=wavelengthToHex(lamM);
     ctx.save();
-    ctx.fillStyle=hexRgba(cBand,0.28*alphaMul);
+    ctx.fillStyle=hexRgba(cBand,0.6*alphaMul);
     ctx.beginPath();
     ctx.moveTo(gratX,cy);
     ctx.lineTo(scrX,y1);

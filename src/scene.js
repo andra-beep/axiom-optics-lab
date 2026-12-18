@@ -4,7 +4,7 @@
 import {$,fmt,clamp,DEG} from './core.js';
 import {S,P,l1,l2,hideF,hidden,hideTc} from './state.js';
 import {t as tx} from './i18n.js'; // t = waktu animasi di fungsi gambar
-import {curvedCalc,mediumName,snellCalc,prismCalc,lensCalc,lupCalc,microCalc,teleCalc,TELE_JENIS,obscuraCalc,OBS_KET} from './physics.js';
+import {curvedCalc,mediumName,snellCalc,prismCalc,lensCalc,lupCalc,microCalc,teleCalc,TELE_JENIS,obscuraCalc,OBS_KET,wavelengthToHex} from './physics.js';
 import {curFrame} from './engine.js';
 import {drawDiffractionScene} from './scene_diffraction.js';
 import {drawInterferenceScene} from './scene_interference.js';
@@ -624,8 +624,8 @@ function drawPrism(W,H,t,c1,c2,p){
  vc.fill();vc.stroke();
  vc.restore();
 
- /* Titik masuk P1 di tengah sisi kiri AB */
- const P1={x:lerp(A.x,B.x,.52),y:lerp(A.y,B.y,.52)};
+ /* Titik masuk P1 di sisi kiri AB, cukup tinggi agar sinar selalu mengenai sisi AC sebelum alas */
+ const P1={x:lerp(A.x,B.x,.33),y:lerp(A.y,B.y,.33)};
  /* Normal sisi kiri (mengarah keluar ke kiri atas) */
  const angAB=Math.atan2(B.y-A.y,B.x-A.x);
  const n1Out=angAB+Math.PI/2;
@@ -633,13 +633,13 @@ function drawPrism(W,H,t,c1,c2,p){
 
  /* Arah sinar datang (membentuk sudut th1 terhadap normal luar sisi AB) */
  const th1Rad=pc.th1*DEG;
- const dirInAng=n1In+th1Rad;
+ const dirInAng=n1In-th1Rad; // datang dari sisi alas, sehingga r₁ + r₂ = β
  const rayL=Math.min(W*.32,260);
  const S0={x:P1.x-Math.cos(dirInAng)*rayL,y:P1.y-Math.sin(dirInAng)*rayL};
 
  /* Arah sinar bias di dalam prisma */
  const r1Rad=pc.r1*DEG;
- const dirMidAng=n1In+r1Rad;
+ const dirMidAng=n1In-r1Rad;
  const dxM=Math.cos(dirMidAng),dyM=Math.sin(dirMidAng);
 
  /* Perpotongan sinar dalam prisma dengan sisi kanan AC */
@@ -663,28 +663,38 @@ function drawPrism(W,H,t,c1,c2,p){
 
  /* Gambar berkas sinar datang & sinar di dalam prisma */
  vc.save();
- vc.shadowColor=c1;vc.shadowBlur=10;
- vc.strokeStyle=c1;vc.lineWidth=3;
- vc.beginPath();vc.moveTo(S0.x,S0.y);vc.lineTo(P1.x,P1.y);vc.lineTo(P2.x,P2.y);vc.stroke();
+ const white=S.o.disp&&!pc.tir,cIn=white?'#FFFFFF':c1; // dispersi: yang datang cahaya putih, bukan laser
+ vc.shadowColor=cIn;vc.shadowBlur=10;
+ vc.strokeStyle=cIn;vc.lineWidth=3;
+ vc.beginPath();vc.moveTo(S0.x,S0.y);vc.lineTo(P1.x,P1.y);if(!white)vc.lineTo(P2.x,P2.y);vc.stroke();
 
  /* Sinar keluar dari sisi kanan AC */
  if(pc.tir){
-  const tirAng=n2Out+Math.PI+(pc.r2*DEG);
-  const P3={x:P2.x+Math.cos(tirAng)*110,y:P2.y+Math.sin(tirAng)*110};
+  const tirAng=n2Out+Math.PI-(pc.r2*DEG),len=(C.y-P2.y)/Math.sin(tirAng); // berhenti di alas
+  const P3={x:P2.x+Math.cos(tirAng)*len,y:C.y};
   vc.strokeStyle='#FF6B81';
   vc.beginPath();vc.moveTo(P2.x,P2.y);vc.lineTo(P3.x,P3.y);vc.stroke();
  }else if(S.o.disp){
-  /* Dispersi spektrum pelangi (Merah → Ungu) */
-  const spec=[
-   ['#FF4D6D',-.028],['#FF9E3B',-.016],['#FFE066',-.005],
-   ['#41E8A5',.008],['#3ED6FF',.020],['#9D7BFF',.034]];
-  spec.forEach(([col,dn])=>{
-   const sp=prismCalc({...p,n:pc.n+dn});
-   if(sp.tir)return;
-   const outA=n2Out+(sp.th2*DEG);
-   vc.shadowColor=col;vc.strokeStyle=col;vc.lineWidth=2.1;
-   vc.beginPath();vc.moveTo(P2.x,P2.y);
-   vc.lineTo(P2.x+Math.cos(outA)*rayL,P2.y+Math.sin(outA)*rayL);vc.stroke()});
+  /* Spektrum kontinu merah → ungu: n(λ) mengikuti Cauchy (dn ∝ 1/λ²), rentang −.028…+.034 dilebihkan agar terlihat */
+  const K=48,X=l=>1e6/(l*l),fan=[];
+  for(let i=0;i<=K;i++){
+   const lam=690-285*i/K,n=pc.n-.028+.062*(X(lam)-X(690))/(X(405)-X(690)),sp=prismCalc({...p,n});
+   if(sp.tir)break; // warna bernilai n lebih besar juga terpantul total
+   const a=n1In-sp.r1*DEG,dx=Math.cos(a),dy=Math.sin(a),o=n2Out+sp.th2*DEG;
+   const k=Math.max(10,((C.x-A.x)*(A.y-P1.y)-(C.y-A.y)*(A.x-P1.x))/((C.x-A.x)*dy-(C.y-A.y)*dx));
+   const ex=P1.x+dx*k,ey=P1.y+dy*k;
+   fan.push({col:wavelengthToHex(lam),ex,ey,ox:ex+Math.cos(o)*rayL,oy:ey+Math.sin(o)*rayL})}
+  const z=fan.at(-1);
+  // tiap warna menutup sampai tepi ungu lalu ditimpa warna berikutnya, jadi tidak ada celah antarwarna
+  vc.lineWidth=.8;vc.lineJoin='round';
+  fan.forEach((f,i)=>{
+   vc.shadowColor=f.col;vc.shadowBlur=i===0||f===z?12:0;vc.fillStyle=vc.strokeStyle=f.col;
+   vc.beginPath();vc.moveTo(P1.x,P1.y);vc.lineTo(f.ex,f.ey);vc.lineTo(f.ox,f.oy);vc.lineTo(z.ox,z.oy);vc.lineTo(z.ex,z.ey);vc.closePath();vc.fill();vc.stroke()});
+  // di dekat prisma warna-warna masih bertumpuk, jadi tampak putih
+  const m=fan[fan.length>>1],cx=m.ex+(m.ox-m.ex)*.4,cy=m.ey+(m.oy-m.ey)*.4,g=vc.createLinearGradient(P1.x,P1.y,cx,cy);
+  g.addColorStop(0,'#fff');g.addColorStop(.5,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');
+  vc.shadowBlur=0;vc.strokeStyle=g;vc.lineWidth=3;
+  vc.beginPath();vc.moveTo(P1.x,P1.y);vc.lineTo(m.ex,m.ey);vc.lineTo(cx,cy);vc.stroke();
  }else{
   const outAng=n2Out+(pc.th2*DEG);
   const S2={x:P2.x+Math.cos(outAng)*rayL,y:P2.y+Math.sin(outAng)*rayL};
