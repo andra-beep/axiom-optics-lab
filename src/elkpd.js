@@ -325,6 +325,9 @@ const TCOLS={DATAR:[['s','s (m)',r=>fmt(r.s,1)],['h','h (m)',r=>fmt(r.h,1)],['D'
  SPEKTROMETER_KISI:[['N','N (grs/mm)',r=>r.N],['m','Orde m',r=>r.m],['L','L (m)',r=>r.L==null?'—':fmt(r.L,1)],['thV','θ ungu',r=>r.thV],['thR','θ merah',r=>r.thR],['dy','Δy',r=>r.dy]],
  KISI_DIFRAKSI:[['N','N (grs/mm)',r=>r.N],['d_um','d (μm)',r=>r.d_um],['lam','λ (nm)',r=>r.lam??'?'],['L','L (m)',r=>r.L==null?'—':fmt(r.L,1)],['th1','θ₁',r=>r.th1],['y1','y₁',r=>r.y1],['mMax','Orde maks',r=>r.mMax??'—']],
  CELAH_TUNGGAL:[['a','a (mm)',r=>fmt(r.a,2)],['lam','λ (nm)',r=>r.lam],['L','L (m)',r=>fmt(r.L,1)],['y1','y₁ (mm)',r=>r.y1],['lebar','Lebar terang pusat (mm)',r=>r.lebar]],
+ LAPISAN_TIPIS:[['nf','n lapisan',r=>r.nf],['ns','Di atas',r=>r.ns>1?t('kaca'):t('udara')],['d','Tebal (nm)',r=>r.d],['lam','λ (nm)',r=>r.lam],['i','θ₁',r=>r.i==null?'—':r.i+'°'],['opd','2nd cos r (nm)',r=>r.opd],['I','Pantulan',r=>r.I==null?'—':fmt(r.I,0)+'%'],['status','Status',r=>r.status]],
+ CINCIN_NEWTON:[['R','R (m)',r=>r.R],['lam','λ (nm)',r=>r.lam],['n','n celah',r=>r.nMed??'?'],['r1','r₁ (mm)',r=>r.r1],['r2','r₂ (mm)',r=>r.r2]],
+ CELAH_GANDA:[['d','d (mm)',r=>fmt(r.d,2)],['lam','λ (nm)',r=>r.lam],['L','L (m)',r=>fmt(r.L,1)],['dy','Δy (mm)',r=>r.dy]],
  SNELLIUS:[['n1','n₁',r=>fmt(r.n1,2)],['n2','n₂',r=>r.n2==null?'?':fmt(r.n2,2)],['th1','θ₁ (°)',r=>r.th1],['th2','θ₂',r=>r.th2],['ket','Keterangan',r=>r.ket]]};
 function tableRows(a,R){
  let head,body;

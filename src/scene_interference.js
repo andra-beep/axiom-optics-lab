@@ -3,7 +3,7 @@
    ============================================================ */
 import {t} from './i18n.js';
 import {fmt,clamp,DEG} from './core.js';
-import {S,P} from './state.js';
+import {S,P,hidden} from './state.js';
 import {youngCalc,thinFilmCalc,newtonCalc,wavelengthToHex} from './physics.js';
 const uw=W=>W<600?W-78:W; // lebar terpakai: di HP menu kanan menutupi ±78 px
 
@@ -522,7 +522,7 @@ function drawNewtonRings(ctx,W,H){
    ctx.textAlign='center';
    ctx.fillText(`${t('LENSA')} R = ${fmt(p.R,1)} m`,sx,sy-70);
    ctx.fillStyle='rgba(148,166,195,.85)';
-   ctx.fillText(`${t('Celah')} n = ${fmt(p.n,2)}`,sx,sy+40);
+   ctx.fillText(`${t('Celah')} n = ${hidden('n')?'?':fmt(p.n,2)}`,sx,sy+40);
   }
   ctx.restore();
  }

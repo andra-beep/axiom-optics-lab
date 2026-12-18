@@ -298,7 +298,7 @@ export function drawCharts(){
     <div class="stat"><small>GELAP r₁</small><b style="color:var(--warn)">${fmt(nc.rDark1_mm,2)} mm</b></div>
     <div class="stat"><small>GELAP r₂</small><b style="color:var(--acc2)">${fmt(nc.rDark2_mm,2)} mm</b></div>`;
   const slope=(nc.lam_nm*1e-9*1e6)/nc.n;
-  scatterChart($('ch1'),'radius lensa R (m)','r₁² (mm²)',4,0,4,x=>slope*x,S.pts.CINCIN_NEWTON);
+  scatterChart($('ch1'),'radius lensa R (m)','r₁² (mm²)',4,0,4,hidden('n')?null:x=>slope*x,S.pts.CINCIN_NEWTON);
   const F2=chartFrame($('ch2'));
   if(F2){const{c,W,H,L,R,T,B}=F2;c.clearRect(0,0,W,H);axes(c,W,H,L,R,T,B);
    const col=wavelengthToHex(nc.lam_nm),rMax=4.0;
@@ -363,7 +363,7 @@ export function expGraph(){
  else if(e==='SPEKTROMETER_KISI')rows=[t('no;N_grs_mm;orde_m;theta_ungu;theta_merah;lebar_pita'),...R.map(r=>`${r.n};${r.N};${r.m};${r.thV};${r.thR};${r.dy}`)];
  else if(e==='CELAH_GANDA')rows=[t('no;d_mm;lam_nm;L_m;dy_mm;yg1_mm'),...R.map(r=>`${r.n};${r.d};${r.lam};${r.L};${r.dy};${r.yg1}`)];
  else if(e==='LAPISAN_TIPIS')rows=[t('no;n;d_nm;lam_nm;opd_nm;status'),...R.map(r=>`${r.n};${r.nf};${r.d};${r.lam};${r.opd};${r.status}`)];
- else if(e==='CINCIN_NEWTON')rows=[t('no;R_m;lam_nm;n_medium;r1_mm;r2_mm'),...R.map(r=>`${r.n};${r.R};${r.lam};${r.nMed};${r.r1};${r.r2}`)];
+ else if(e==='CINCIN_NEWTON')rows=[t('no;R_m;lam_nm;n_medium;r1_mm;r2_mm'),...R.map(r=>`${r.n};${r.R};${r.lam};${r.nMed??'?'};${r.r1};${r.r2}`)];
  else rows=[t('no;s_m;sp_m;M;sifat'),...R.map(r=>`${r.n};${fmt(r.s,1)};${fmt(r.sp,2)};${fmt(r.M,3)};${r.sifat}`)];
  dlCSV('axiom_data_'+e.toLowerCase()+'.csv',rows)}
 

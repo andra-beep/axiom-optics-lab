@@ -256,7 +256,7 @@ export const EXPS={
   tutorial:'Eksperimen celah ganda Thomas Young membuktikan sifat gelombang cahaya. Dua berkas koheren dari celah S₁ dan S₂ yang terpisah sejauh d saling berinterferensi di layar membentuk pita terang-gelap berjarak seragam Δy = λL/d.'},
 
  LAPISAN_TIPIS:{mod:4,name:'Interferensi Lapisan Tipis',short:'THIN FILM',icon:'interfere',photon:false,
-  params:[{k:'nf',l:'Indeks bias lapisan n',min:1.20,max:2.20,step:.02,u:'',d:1.33},
+  params:[{k:'nf',l:'Indeks bias lapisan n',min:1.20,max:2.20,step:.01,u:'',d:1.33},
           {k:'d',l:'Ketebalan lapisan d',min:50,max:800,step:10,u:'nm',d:300},
           {k:'lam',l:'Panjang gelombang λ',min:400,max:700,step:5,u:'nm',d:532},
           {k:'i',l:'Sudut datang θ₁',min:0,max:60,step:2,u:'°',d:15}],

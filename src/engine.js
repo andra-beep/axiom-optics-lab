@@ -160,7 +160,7 @@ export function analyzeExp(){
  }
  else if(e==='CINCIN_NEWTON'){
   const c=newtonCalc(p);
-  txt=t('Cincin Newton (R = {a} m, λ = {b} nm, medium celah n = {c}): pusat lensa tampak GELAP akibat pembalikan fase π, dikelilingi cincin gelap ke-1 pada r₁ = {d} mm dan ke-2 pada r₂ = {e} mm.',{a:fmt(c.R,1),b:c.lam_nm,c:fmt(c.n,2),d:fmt(c.rDark1_mm,2),e:fmt(c.rDark2_mm,2)});
+  txt=t('Cincin Newton (R = {a} m, λ = {b} nm, medium celah n = {c}): pusat lensa tampak GELAP akibat pembalikan fase π, dikelilingi cincin gelap ke-1 pada r₁ = {d} mm dan ke-2 pada r₂ = {e} mm.',{a:fmt(c.R,1),b:c.lam_nm,c:hidden('n')?'?':fmt(c.n,2),d:fmt(c.rDark1_mm,2),e:fmt(c.rDark2_mm,2)});
   mis='Jika ruang udara di bawah lensa diisi cairan (n > 1), jari-jari cincin menyusut sebesar faktor 1/√n.';
  }
  else{const convex=e==='CEMBUNG';
@@ -300,19 +300,21 @@ export function finishRun(){
   const c=youngCalc(p);
   if(S.pts.CELAH_GANDA.length>80)S.pts.CELAH_GANDA.shift();
   S.pts.CELAH_GANDA.push({x:1/c.d_mm,y:c.dy_mm});
-  row={n:nextN,d:c.d_mm,lam:c.lam_nm,L:c.L,dy:fmt(c.dy_mm,2),yg1:fmt(c.dy_mm*0.5,2)};
+  const dym=noisy(c.dy_mm); // mode noise E-LKPD: Δy terukur ±2%
+  if(S.o.noise)r.txt+=t(' [noise] Δy terukur = {a} mm → error {b}% terhadap teori.',{a:fmt(dym,2),b:fmt(Math.abs(dym/c.dy_mm-1)*100,1)});
+  row={n:nextN,d:c.d_mm,lam:c.lam_nm,L:c.L,nz:S.o.noise||undefined,dy:fmt(dym,2),yg1:fmt(dym*0.5,2)};
  }
  else if(S.exp==='LAPISAN_TIPIS'){
   const c=thinFilmCalc(p);
   if(S.pts.LAPISAN_TIPIS.length>80)S.pts.LAPISAN_TIPIS.shift();
   S.pts.LAPISAN_TIPIS.push({x:c.d_nm,y:c.relInt*100});
-  row={n:nextN,nf:fmt(c.nf,2),d:c.d_nm,lam:c.lam_nm,opd:fmt(c.opd_nm,1),status:c.state};
+  row={n:nextN,nf:fmt(c.nf,2),d:c.d_nm,lam:c.lam_nm,i:c.th1,ns:c.ns,I:Math.round(c.relInt*1000)/10,opd:fmt(c.opd_nm,1),status:c.state};
  }
  else if(S.exp==='CINCIN_NEWTON'){
   const c=newtonCalc(p);
   if(S.pts.CINCIN_NEWTON.length>80)S.pts.CINCIN_NEWTON.shift();
   S.pts.CINCIN_NEWTON.push({x:c.R,y:c.rDark1_mm*c.rDark1_mm});
-  row={n:nextN,R:fmt(c.R,1),lam:c.lam_nm,nMed:fmt(c.n,2),r1:fmt(c.rDark1_mm,2),r2:fmt(c.rDark2_mm,2)};
+  row={n:nextN,R:fmt(c.R,1),lam:c.lam_nm,nMed:hidden('n')?undefined:fmt(c.n,2),mys:hidden('n'),r1:fmt(c.rDark1_mm,2),r2:fmt(c.rDark2_mm,2)};
  }
  else{
   const convex=S.exp==='CEMBUNG';
@@ -442,7 +444,7 @@ export function updateHUD(){
    <div class="tchip g"><small>INTENSITAS PANTUL</small><b style="color:var(--warn)">${fmt(c.relInt*100,0)}%</b></div>
    <div class="tchip g"><small>STATUS FASE</small><b style="color:${c.relInt>=0.85?'var(--ok)':c.relInt<=0.15?'var(--bad)':'var(--acc)'}">${c.relInt>=0.85?'TERANG':c.relInt<=0.15?'GELAP':'PARSIAL'}</b></div>`}
  else if(e==='CINCIN_NEWTON'){const c=newtonCalc(p);
-  cells+=`<div class="tchip g"><small>LENSA R · MEDIUM n</small><b style="color:var(--ok)">${fmt(c.R,1)} m · ${fmt(c.n,2)}</b></div>
+  cells+=`<div class="tchip g"><small>LENSA R · MEDIUM n</small><b style="color:var(--ok)">${fmt(c.R,1)} m · ${hidden('n')?'?':fmt(c.n,2)}</b></div>
    <div class="tchip g"><small>GELAP KE-1 (r₁)</small><b style="color:var(--acc2)">${fmt(c.rDark1_mm,2)} mm</b></div>
    <div class="tchip g"><small>GELAP KE-2 (r₂)</small><b style="color:var(--warn)">${fmt(c.rDark2_mm,2)} mm</b></div>
    <div class="tchip g"><small>TERANG KE-1 (r_t1)</small><b style="color:var(--acc)">${fmt(c.rBright1_mm,2)} mm</b></div>`}
