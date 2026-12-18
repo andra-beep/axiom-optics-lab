@@ -346,7 +346,7 @@ export function drawCharts(){
     c.beginPath();c.arc(X(p.s),Yc(cc.M),4.4,0,7);c.fill();c.shadowBlur=0}
    c.fillStyle='rgba(148,166,195,.9)';c.textAlign='left';c.font='9px JetBrains Mono';
    c.fillText(t('M vs s (asimtot di s = f)')+' — '+S.ptsM[e].length+' data',L+6,T+4)}}}
-function dlCSV(name,rows){const a=document.createElement('a');
+export function dlCSV(name,rows){const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob(['﻿'+rows.join('\n')],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();toast(t('Diunduh: {f}',{f:name}))}
 export function expGraph(){
  const e=S.exp,R=S.rows[e]||[];if(!R.length)return toast(t('Belum ada data'));

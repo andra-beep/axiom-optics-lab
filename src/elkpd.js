@@ -11,6 +11,7 @@ import {EXPS,MODULES} from './config.js';
 import {t,LANG} from './i18n.js';
 import {icon} from './icons.js';
 import {ELKPD} from './elkpd_data.js';
+import {dlCSV} from './panels.js';
 import {askFeedback,rubricText,localCheck,words,FB_MIN,FB_MAX} from './elkpd_ai.js';
 
 const STAGES=['Identitas','Orientasi','Hipotesis','Eksperimen','Uji Hipotesis','Kesimpulan','Evaluasi','Pengumpulan'];
@@ -288,6 +289,7 @@ const STAGE_VIEW=[
    <ul class="lk-checklist">${STAGES.slice(0,7).map((n,j)=>`<li class="${done(j,s,d)?'ok':''}">${icon('check',13)} ${t(n)}</li>`).join('')}</ul>
    ${s.score!=null?`<p class="lk-p">${t('Nilai evaluasi')}: <b class="lk-big">${s.score}</b></p>`:''}
    <div class="lk-center"><button class="lk-btn pri" data-act="pdf">${icon('download',16)} ${t('Cetak / Unduh PDF')}</button>
+    <button class="lk-btn gho" data-act="csv">${icon('table',15)} ${t('Unduh Data Skor (CSV)')}</button>
     <button class="lk-btn gho" data-act="reset">${icon('replay',15)} ${t('Mulai Ulang E-LKPD')}</button></div>
    ${s.printed?`<span class="lk-ok">✓ ${t('PDF E-LKPD sudah dibuat.')}</span>`:''}</div>`
 ];
@@ -335,6 +337,16 @@ function dataTable(a,R){
 // isian per tahap yang diperiksa otomatis saat siswa menekan Lanjut (tahap Hipotesis: saat Kunci Rancangan)
 const stageFb=(d,i)=>({1:['obs','meaning'],2:['prob','hypo'],3:d.acts.flatMap(a=>['pre.'+a.id,'post.'+a.id]),
  4:['reason','evidence'],5:[...d.concl.map((_,j)=>'concl.'+j),'reflDiag','hypRev']})[i];
+// skor rubrik untuk data penelitian: awal = penilaian pertama, akhir = penilaian jawaban yang dikumpulkan
+const SKOR={'Mahir':3,'Berkembang':2,'Perlu bimbingan':1};
+const allFb=d=>[1,2,3,4,5].flatMap(i=>stageFb(d,i).map(k=>[k,i]));
+const scored=(s,k)=>fbList(s,k).filter(x=>SKOR[x.lvl]);
+function itemLabel(d,k){
+ const [p,x]=k.split('.'),a=d.acts.find(y=>y.id===x);
+ return {obs:'Pengamatan dan prediksi',meaning:'Makna konsep',prob:'Rumusan masalah',hypo:'Hipotesis',
+  pre:a&&t('{l} Kegiatan {k}',{l:t(a.preLabel),k:x}),post:t('Kesimpulan Kegiatan {k}',{k:x}),reason:'Alasan ilmiah',
+  evidence:'Bukti menilai klaim teman',concl:t('Kesimpulan nomor {n}',{n:+x+1}),reflDiag:'Refleksi konsepsi awal',hypRev:'Revisi hipotesis'}[p];
+}
 const getPath=(s,k)=>{const p=k.split('.');return String((p.length===1?s[k]:s[p[0]][p[1]])??'')};
 const fbList=(s,k)=>s.fb[k]||[];
 const fbLeft=(s,k)=>FB_MAX-fbList(s,k).filter(x=>!x.auto&&!x.local).length;
@@ -401,11 +413,18 @@ async function gate(s,d,btn){
  msg(t('Umpan balik muncul di bawah jawabanmu. Perbaiki bila perlu, lalu tekan tombol itu sekali lagi.'));
  return false;
 }
+// sebelum PDF/CSV: setiap jawaban yang belum dinilai (atau berubah sejak dinilai) dinilai sekali lagi, 6 isian per permintaan
+async function finalize(s,d,btn){
+ const keys=allFb(d).map(([k])=>k).filter(k=>{const a=getPath(s,k),l=scored(s,k).at(-1);return a.trim()&&!(l&&l.ans===a)});
+ if(!keys.length)return;
+ busy(btn,t('Menilai jawabanmu…'));
+ for(let i=0;i<keys.length;i+=6)await review(s,d,keys.slice(i,i+6),true);
+}
 const LV={'Mahir':'ok','Berkembang':'mid','Perlu bimbingan':'bad'};
 const fbCard=x=>`<div class="lk-fbk ${x.local?'loc':LV[x.lvl]||''}">
-  <div class="lk-fbk-h">${icon('check',15)}<b>${x.local?t('Pemeriksaan otomatis'):x.auto?t('Pemeriksaan tahap'):t('Analisis jawaban')}</b>${x.lvl?`<span class="lk-lv">${t(x.lvl)}</span>`:''}</div>
+  <div class="lk-fbk-h">${icon('check',15)}<b>${x.local?t('Pemeriksaan otomatis'):x.auto?t('Pemeriksaan tahap'):t('Analisis jawaban')}</b>${x.lvl?`<span class="lk-lv">${t(x.lvl)} · ${t('Skor {n}/3',{n:SKOR[x.lvl]})}</span>`:''}</div>
   ${x.baik?`<p class="fb-g"><i>✓</i>${esc(x.baik)}</p>`:''}${x.fix.map(f=>`<p class="fb-w"><i>△</i>${esc(f)}</p>`).join('')}${x.ask?`<p class="fb-q"><i>→</i>${esc(x.ask)}</p>`:''}
-  ${x.local?'':`<small>${t('Umpan balik ini saran, bukan nilai. Cocokkan dengan datamu.')}</small>`}</div>`;
+  ${x.local?`<small>${t('Jawaban ini belum dinilai. Penilaian akan dicoba lagi saat E-LKPD dikumpulkan.')}</small>`:`<small>${t('Perbaiki jawabanmu bila perlu. Skor yang dicatat adalah skor jawaban yang kamu kumpulkan.')}</small>`}</div>`;
 function fbBox(s,k,dis){
  const last=fbList(s,k).at(-1),left=fbLeft(s,k);
  return `<div class="lk-ai" data-fb="${k}">${last?fbCard(last):''}
@@ -477,7 +496,8 @@ const ACT={
   d.eval.forEach((q,i)=>{const ok=s.eva[i]===q.ok&&s.evr[i]===q.rok;s.byInd[q.ind]=ok;if(ok)right++});
   s.score=Math.round(right/d.eval.length*100);s.checked=true;save();sfx.click();renderElkpd();
  },
- pdf:(s,d)=>{buildReport(s,d);s.printed=true;save();setTimeout(()=>{window.print();renderElkpd()},60)},
+ pdf:async(s,d,b)=>{await finalize(s,d,b);buildReport(s,d);s.printed=true;save();setTimeout(()=>{window.print();renderElkpd()},60)},
+ csv:async(s,d,b)=>{await finalize(s,d,b);renderElkpd();exportCSV(s,d)},
  reset:()=>{
   if(!confirm(t('Hapus semua jawaban E-LKPD modul ini dan mulai dari awal?')))return;
   delete all[S.mod];save();renderElkpd();
@@ -525,7 +545,37 @@ function buildReport(s,d){
   <p>${esc(t(d.reflect.hypQ))}</p>${ans(s.hypRev,'hypRev')}
   <h2>6. ${t('Evaluasi')} — ${t('Nilai: {n}',{n:s.score??'—'})}</h2>
   <table><tr><th>${t('Kecakapan')}</th><th>${t('Sub-kecakapan')}</th><th>${t('Hasil')}</th></tr>${Object.entries(s.byInd).map(([k,v])=>`<tr><td>${t(FAC[k[0]])}</td><td>${k} ${t(FAC[k])}</td><td>${v?'✓':'✗'}</td></tr>`).join('')}</table>
-  <ol>${d.eval.map((q,i)=>`<li>${esc(t(q.q))} ${tag([q.ind])}<br><i>${t('Jawaban')}: ${pick(q.o,s.eva[i])} ${s.eva[i]===q.ok?'✓':'✗'} · ${t('Alasan')}: ${pick(q.r,s.evr[i])} ${s.evr[i]===q.rok?'✓':'✗'}</i></li>`).join('')}</ol>`;
+  <ol>${d.eval.map((q,i)=>`<li>${esc(t(q.q))} ${tag([q.ind])}<br><i>${t('Jawaban')}: ${pick(q.o,s.eva[i])} ${s.eva[i]===q.ok?'✓':'✗'} · ${t('Alasan')}: ${pick(q.r,s.evr[i])} ${s.evr[i]===q.rok?'✓':'✗'}</i></li>`).join('')}</ol>
+  ${scoreReport(s,d)}`;
+}
+
+/* ---------- rekap skor jawaban terbuka (data keterlaksanaan pembelajaran) ---------- */
+function scoreRows(s,d){
+ return allFb(d).map(([k,i])=>{const L=scored(s,k),r=d.rubric[k],last=L.at(-1);
+  return {k,code:r.code,label:t(itemLabel(d,k)),stage:t(STAGES[i]),ind:r.ind,ans:getPath(s,k),
+   first:L.length?SKOR[L[0].lvl]:null,final:last&&last.ans===getPath(s,k)?SKOR[last.lvl]:null,lvl:last?.lvl,fb:last,
+   asked:fbList(s,k).filter(x=>!x.auto&&!x.local).length}});
+}
+const avg=a=>{const v=a.filter(x=>x!=null);return v.length?fmt(v.reduce((p,x)=>p+x,0)/v.length,2):'—'};
+function scoreReport(s,d){
+ const R=scoreRows(s,d),inds=[...new Set(R.flatMap(r=>r.ind))].sort();
+ return `<h2>7. ${t('Rekap Skor Jawaban')}</h2>
+  <p>${t('Skor rubrik: Mahir = 3, Berkembang = 2, Perlu bimbingan = 1. Skor awal = penilaian pertama; skor akhir = penilaian jawaban yang dikumpulkan.')}</p>
+  <table><tr><th>${t('Kode')}</th><th>${t('Isian')}</th><th>${t('Tahap')}</th><th>${t('Indikator')}</th><th>${t('Skor awal')}</th><th>${t('Skor akhir')}</th><th>${t('Analisis diminta')}</th></tr>
+   ${R.map(r=>`<tr><td>${r.code}</td><td>${esc(r.label)}</td><td>${esc(r.stage)}</td><td>${r.ind.join(', ')}</td><td>${r.first??'—'}</td><td>${r.final??'—'}</td><td>${r.asked}</td></tr>`).join('')}
+   <tr><th colspan="4">${t('Rata-rata')}</th><th>${avg(R.map(r=>r.first))}</th><th>${avg(R.map(r=>r.final))}</th><th></th></tr></table>
+  <table><tr><th>${t('Tahap')}</th><th>${t('Rata-rata skor akhir')}</th></tr>${[1,2,3,4,5].map(i=>`<tr><td>${t(STAGES[i])}</td><td>${avg(R.filter(r=>r.stage===t(STAGES[i])).map(r=>r.final))}</td></tr>`).join('')}</table>
+  <table><tr><th>${t('Sub-kecakapan')}</th><th>${t('Rata-rata skor akhir')}</th></tr>${inds.map(c=>`<tr><td>${c} ${t(FAC[c])}</td><td>${avg(R.filter(r=>r.ind.includes(c)).map(r=>r.final))}</td></tr>`).join('')}</table>
+  ${R.some(r=>r.ans.trim()&&r.final==null)?`<p><i>${t('— = belum dinilai (penilaian gagal atau jawaban kosong).')}</i></p>`:''}`;
+}
+// satu baris per isian, supaya file banyak siswa tinggal disambung di Excel
+function exportCSV(s,d){
+ const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',m=MODULES[S.mod],now=new Date().toISOString();
+ const head=['modul','nama','kelas','kelompok','sekolah','waktu','kode','isian','tahap','indikator','jawaban','skor_awal','skor_akhir','tingkat_akhir','analisis_diminta','umpan_balik_akhir','nilai_evaluasi'];
+ const rows=scoreRows(s,d).map(r=>[t(d.title),s.id.nama,s.id.kelas,s.id.kelompok,s.id.sekolah,now,r.code,r.label,r.stage,r.ind.join(' '),r.ans,
+  r.first,r.final,r.final!=null?t(r.lvl):'',r.asked,r.fb&&!r.fb.local?[r.fb.baik,...r.fb.fix,r.fb.ask].filter(Boolean).join(' | '):'',s.score].map(q).join(';'));
+ const nm=String(s.id.nama||'siswa').trim().replace(/[^\w-]+/g,'_');
+ dlCSV(`elkpd_modul${String(S.mod+1).padStart(2,'0')}_${nm}.csv`,[head.join(';'),...rows]);
 }
 
 addEventListener('axiom:data-changed',()=>{if($('home')?.dataset.page==='lkpd')renderElkpd()});
