@@ -23,7 +23,7 @@ Vanilla JS (ES modules) + Vite + Canvas 2D. Tanpa framework, tanpa dependensi ru
 
 | File | Isi |
 |---|---|
-| `index.html` | Seluruh markup: beranda `#home`, lab `#lab`, panel kiri `#pDrawer`, panel kanan `#panel`, overlay `.ovl` |
+| `index.html` | Seluruh markup: splash `#splash` (sekali per sesi, skrip kecil di tempat; gaya di `styles.css`), beranda `#home`, lab `#lab`, panel kiri `#pDrawer`, panel kanan `#panel`, overlay `.ovl` |
 | `src/main.js` | Entry; mendaftarkan fungsi ke `window` (untuk `onclick` di HTML) |
 | `src/state.js` | State global `S`, `P()` = parameter percobaan aktif, simpanan via `store` (localStorage) |
 | `src/config.js` | `MODULES`, `LASERS`, `EXPS` (definisi percobaan, slider, preset, overlay), `LKPD`, `CONCEPT` (teks AI), `DEF` (nilai awal) |

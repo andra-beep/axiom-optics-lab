@@ -14,6 +14,29 @@
 </head>
 <body>
 
+<!-- ==================== SPLASH ==================== -->
+<!-- Sinar sejajar lewat bola kaca n=1,5 (h=R/2): jalurnya dihitung dengan Snellius, fokus di x=83.5 (R=60) -->
+<div id="splash" aria-hidden="true">
+  <svg viewBox="-60 -60 120 120" fill="none">
+    <g class="sp-ray"><path pathLength="1" d="M-1100 -30.0H-52.0L59.3 -9.3L1100 391.4"/><path pathLength="1" d="M-1100 0H1100"/><path pathLength="1" d="M-1100 30.0H-52.0L59.3 9.3L1100 -391.4"/></g>
+    <g class="sp-logo"><circle pathLength="1" r="60"/><ellipse pathLength="1" rx="23.3" ry="60"/><path pathLength="1" d="M-60 0H60"/></g>
+    <circle class="sp-foc" cx="83.5" r="5"/>
+  </svg>
+  <strong>AXIOM</strong>
+  <small>LABORATORIUM OPTIK VIRTUAL</small>
+</div>
+<script>
+/* Sekali per sesi: muat ulang dan ganti bahasa tidak mengulang splash. Ketuk / tekan tombol = lewati. */
+(function(){
+ var s=document.getElementById('splash'),seen;
+ try{seen=sessionStorage.getItem('splash');sessionStorage.setItem('splash','1')}catch(e){}
+ if(seen||matchMedia('(prefers-reduced-motion: reduce)').matches){s.remove();return}
+ function skip(){s.classList.add('out')}
+ function end(e){if(e.target===s){s.remove();removeEventListener('keydown',skip)}}
+ s.addEventListener('pointerdown',skip);addEventListener('keydown',skip);s.addEventListener('animationend',end);
+})();
+</script>
+
 <!-- ==================== HOMEPAGE ==================== -->
 <div id="home" class="scr on">
   <canvas id="hpStars"></canvas>
