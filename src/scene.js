@@ -1068,7 +1068,7 @@ function drawTelescope(W,H,t,c1,c2,p){
  const xL=narrow?24:150,xR=narrow?W-56:W-140; // HP: sisakan tempat untuk mata
  const {lbl,lens,eye}=opticKit(W,cy,c1);
  const ta=Math.tan(c.al*DEG),yI=-c.fob*ta; // bayangan objektif di fokusnya (terbalik)
- if(!c.ok){lbl('Okuler cekung terlalu jauh dari objektif (sok ≥ fob) — teropong panggung tidak dapat dibentuk',W/2,cy,'rgba(255,196,107,.9)');return}
+ if(!c.ok){lbl('Okuler cekung terlalu jauh dari objektif (sok ≥ fob)',W/2,cy,'rgba(255,196,107,.9)');return}
  const xOk=c.gal?c.fob-c.sok:c.d,xP=c.fob+2*c.fp;
  const L=[{x:0,f:c.fob,n:'Objektif'}];
  if(c.jenis==='bumi')L.push({x:xP,f:c.fp,n:'Lensa pembalik'});

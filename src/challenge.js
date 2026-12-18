@@ -83,17 +83,17 @@ export function checkChallenge(){
    sfx.good();
   }else{
    $('tanRes').style.color='var(--bad)';
-   $('tanRes').innerHTML=icon('close',16)+' '+t('Belum tepat — jawabanmu s = {s} m (selisih {d} m)',{s:fmt(S.p[S.exp].s,1),d:fmt(d,2)});
+   $('tanRes').innerHTML=icon('close',16)+' '+t('Belum tepat: s = {s} m (selisih {d} m)',{s:fmt(S.p[S.exp].s,1),d:fmt(d,2)});
    if(cMe.inf){
-    $('tanHint').textContent='benda berada tepat di titik fokus F₁ (bayangan di tak hingga) — geser menjauhi F₁';
+    $('tanHint').textContent='Benda tepat di titik fokus F₁. Geser menjauhi F₁.';
    }else{
     const big=Math.abs(cMe.M)>Math.abs(c0.M);
     const hintCore=Math.abs(Math.abs(cMe.M)-Math.abs(c0.M))<.08
-     ?'ukuran bayanganmu hampir tepat — periksa lagi posisi nyata (kanan) atau maya (kiri)-nya!'
-     :(big?'bayanganmu terlalu BESAR':'bayanganmu terlalu KECIL');
-    $('tanHint').textContent=t(hintCore)+' — '+t(S.tan.concave
-     ?'lensa cekung: makin dekat lensa → bayangan makin besar'
-     :big?'lensa cembung: geser benda menjauhi titik fokus F₁':'lensa cembung: geser benda mendekati titik fokus F₁');
+     ?'Ukurannya hampir tepat, periksa lagi nyata (kanan) atau maya (kiri)'
+     :(big?'Bayanganmu terlalu BESAR':'Bayanganmu terlalu KECIL');
+    $('tanHint').textContent=t(hintCore)+'. '+t(S.tan.concave
+     ?'Lensa cekung: makin dekat lensa → bayangan makin besar'
+     :big?'Lensa cembung: geser benda menjauhi titik fokus F₁':'Lensa cembung: geser benda mendekati titik fokus F₁');
    }
    sfx.param();
   }
@@ -110,17 +110,17 @@ export function checkChallenge(){
   sfx.good();
  }else{
   $('tanRes').style.color='var(--bad)';
-  $('tanRes').innerHTML=icon('close',16)+' '+t('Belum tepat — jawabanmu s = {s} m (selisih {d} m)',{s:fmt(S.p[S.exp].s,1),d:fmt(d,2)});
+  $('tanRes').innerHTML=icon('close',16)+' '+t('Belum tepat: s = {s} m (selisih {d} m)',{s:fmt(S.p[S.exp].s,1),d:fmt(d,2)});
   if(cMe.inf){
-   $('tanHint').textContent='benda berada tepat di titik fokus F (bayangan di tak hingga) — geser menjauhi F';
+   $('tanHint').textContent='Benda tepat di titik fokus F. Geser menjauhi F.';
   }else{
    const big=Math.abs(cMe.M)>Math.abs(c0.M);
    const hintCore=Math.abs(Math.abs(cMe.M)-Math.abs(c0.M))<.08
-    ?'ukuran bayanganmu hampir tepat — periksa lagi nyata/maya-nya!'
-    :(big?'bayanganmu terlalu BESAR':'bayanganmu terlalu KECIL');
-   $('tanHint').textContent=t(hintCore)+' — '+t(S.tan.convex
-    ?'cermin cembung: makin dekat cermin → bayangan makin besar'
-    :big?'cermin cekung: geser benda menjauhi titik fokus F':'cermin cekung: geser benda mendekati titik fokus F');
+    ?'Ukurannya hampir tepat, periksa lagi nyata atau maya'
+    :(big?'Bayanganmu terlalu BESAR':'Bayanganmu terlalu KECIL');
+   $('tanHint').textContent=t(hintCore)+'. '+t(S.tan.convex
+    ?'Cermin cembung: makin dekat cermin → bayangan makin besar'
+    :big?'Cermin cekung: geser benda menjauhi titik fokus F':'Cermin cekung: geser benda mendekati titik fokus F');
   }
   sfx.param();
  }

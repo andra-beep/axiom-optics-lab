@@ -89,8 +89,8 @@ export const LUP_STATE={
  tanpa:'Mata tidak berakomodasi (rileks)',
  maks:'Mata berakomodasi maksimum',
  sebagian:'Mata berakomodasi sebagian',
- dekat:'Bayangan lebih dekat dari titik dekat — kabur',
- nyata:'Benda di luar F — bayangan nyata, bukan fungsi lup'};
+ dekat:'Terlalu dekat, bayangan kabur',
+ nyata:'Benda di luar F, bukan fungsi lup'};
 
 /* Mikroskop (cm). Objektif: bayangan nyata, terbalik, diperbesar; okuler dipakai sebagai lup.
    Mob = s′ob/sob · tanpa akomodasi: sok = fok, Mok = Sn/fok, d = s′ob + fok

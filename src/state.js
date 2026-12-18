@@ -25,6 +25,7 @@ EXPIDS.forEach(k=>{
  if(!S.ptsM[k])S.ptsM[k]=[];
  if(!S.rows[k])S.rows[k]=[];
  if(!S.histBy[k])S.histBy[k]=[];
+ for(const r of [...S.rows[k],...S.histBy[k]])for(const f in r)if(r[f]==='—')r[f]='-'; // data lama memakai tanda lama
 });
 
 // mode misterius E-LKPD: S.mystery={exp,k,v,v0} — parameter k dipaksa bernilai v dan disembunyikan

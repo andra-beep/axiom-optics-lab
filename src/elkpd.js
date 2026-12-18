@@ -15,8 +15,8 @@ import {dlCSV} from './panels.js';
 import {askFeedback,rubricText,localCheck,words,FB_MIN,FB_MAX} from './elkpd_ai.js';
 
 const STAGES=['Identitas','Orientasi','Hipotesis','Eksperimen','Uji Hipotesis','Kesimpulan','Evaluasi','Pengumpulan'];
-const STAGE_TAG=['Mulai Pembelajaran','Tahap 1 — Mengamati Fenomena','Tahap 2 — Merumuskan Masalah dan Hipotesis','Tahap 3 — Melakukan Penyelidikan',
- 'Tahap 4 — Menguji Hipotesis','Tahap 5 — Menyimpulkan dan Refleksi','Tahap 6 — Evaluasi','Pengumpulan'];
+const STAGE_TAG=['Mulai Pembelajaran','Tahap 1 · Mengamati Fenomena','Tahap 2 · Merumuskan Masalah dan Hipotesis','Tahap 3 · Melakukan Penyelidikan',
+ 'Tahap 4 · Menguji Hipotesis','Tahap 5 · Menyimpulkan dan Refleksi','Tahap 6 · Evaluasi','Pengumpulan'];
 // Facione (1990) Tabel 3 & 4 — kecakapan inti dan sub-kecakapan
 const FAC={'1':'Interpretasi','2':'Analisis','3':'Evaluasi','4':'Inferensi','5':'Eksplanasi','6':'Regulasi diri',
  '1.1':'Kategorisasi','1.2':'Memaknai signifikansi','1.3':'Memperjelas makna',
@@ -130,14 +130,14 @@ export function elkpdLabBox(){
 
 /* ---------- HALAMAN ---------- */
 const STEP_NO=i=>i===0?t('Mulai'):i===7?t('Akhir'):t('Tahap {n}',{n:i});
-const LEAD=['Lengkapi identitasmu, lalu baca tujuan pembelajaran pada kegiatan ini.',
+const LEAD=['Lengkapi identitasmu, lalu baca tujuan pembelajaran.',
  'Amati peristiwa sehari-hari berikut, kelompokkan, lalu jawab soal pemahaman awal.',
  'Tuliskan rumusan masalah, hipotesis, dan variabel penyelidikanmu. Laboratorium akan terbuka setelah rancangan dikunci.',
- 'Setiap kegiatan terdiri atas tiga bagian: menuliskan prediksi atau rencana, mengambil data di laboratorium (data tercatat otomatis), dan menuliskan kesimpulan.',
+ 'Tulis prediksi atau rencana, ambil data di laboratorium, lalu tulis kesimpulan.',
  'Selesaikan misi di laboratorium, lalu nilai pendapat seorang teman berdasarkan datamu.',
  'Jawablah setiap pertanyaan dengan pola Klaim, Bukti, dan Penalaran. Setelah itu, tinjau kembali pemahaman awalmu.',
- 'Setiap soal terdiri atas dua bagian: pilih jawaban, lalu pilih alasannya. Soal dinilai benar jika jawaban dan alasannya sama-sama benar.',
- 'Semua tahap telah selesai. Unduh E-LKPD sebagai PDF (pilih "Simpan sebagai PDF" pada jendela cetak), lalu kirimkan file tersebut kepada gurumu.'];
+ 'Pilih jawaban, lalu pilih alasannya. Soal dinilai benar jika keduanya benar.',
+ 'Unduh E-LKPD sebagai PDF (pilih "Simpan sebagai PDF" pada jendela cetak), lalu kirimkan file tersebut kepada gurumu.'];
 const TITLE=['Selamat Datang','Orientasi Masalah','Rancang Penyelidikanmu','Laboratorium Virtual','Analisis Hasil Eksperimen','Kesimpulan & Refleksi','Penilaian Hasil Belajar','Kumpulkan E-LKPD'];
 
 // bilah atas sendiri: E-LKPD tampil sebagai ruang kerja penuh, navigasi beranda disembunyikan
@@ -231,7 +231,7 @@ const STAGE_VIEW=[
   ${sec(esc(t(so.q)),`<div class="lk-sort"><div class="lk-sort-h"><span>${t('Fenomena')}</span><span>${t(so.heads[0])}</span><span>${t(so.heads[1])}</span></div>
    ${so.items.map((it,k)=>`<div class="lk-sort-r"><b>${esc(t(it))}</b>${sel('m'+k,so.mirrors)}${sel('t'+k,so.traits)}</div>`).join('')}</div>`,so.ind)}
   ${sec(esc(t(o.meaning.q)),area('meaning',s.meaning)+fbBox(s,'meaning'),o.meaning.ind)}
-  ${sec(t('Diagnostik Konsepsi Awal'),`<div class="lk-note">${icon('compass',15)}<span>${t('Jawablah sesuai dengan pengetahuanmu saat ini. Bagian ini tidak dinilai; tujuannya untuk mengetahui pemahaman awalmu.')}</span></div>
+  ${sec(t('Diagnostik Konsepsi Awal'),`<div class="lk-note">${icon('compass',15)}<span>${t('Jawablah sesuai dengan pengetahuanmu saat ini. Bagian ini tidak dinilai.')}</span></div>
    ${d.diag.map((q,i)=>mcq('diag',q,i,s.diag[i],false)).join('')}`)}`},
  // 2 Hipotesis
  (s,d)=>{const dis=s.locked?'disabled':'';
@@ -247,7 +247,7 @@ const STAGE_VIEW=[
    ${s.locked?(done(3,s,d)?'':`<button class="lk-btn gho sm" data-act="unlock">${t('Perbaiki Rancangan')}</button>`):`<button class="lk-btn pri sm" data-act="lock">${t('Kunci Rancangan')}</button>`}</div>`},
  // 3 Eksperimen
  (s,d)=>d.acts.map(a=>{const R=actRows(s,a),ok=actDone(s,a),preOk=filled(s.pre[a.id]),n=planDone(s,a),N=a.plan.length,postOk=filled(s.post[a.id]);
-   const [kick,q]=t(a.title).split(' — ');
+   const [kick,q]=t(a.title).split(': ');
    const status=ok?`<span class="lk-status ok">${icon('check',13)} ${t('Selesai')}</span>`:n||preOk?`<span class="lk-status run">${t('Sedang dikerjakan')}</span>`:`<span class="lk-status">${t('Belum mulai')}</span>`;
    return `<article class="lk-act ${ok?'ok':''}">
     <header class="lk-act-h"><span class="lk-act-id">${a.id}</span><div class="lk-act-tt"><small>${esc(kick)}</small><h4>${esc(q||kick)}</h4></div>${status}</header>
@@ -279,7 +279,7 @@ const STAGE_VIEW=[
  (s,d)=>`${sec(t('Kesimpulan Pembelajaran'),`<div class="lk-cer">${[['Klaim','Pernyataan jawabanmu.'],['Bukti','Data pendukung (sebutkan nomor data).'],['Penalaran','Konsep fisika yang menghubungkan bukti dengan klaim.']].map(([a,b])=>`<div><b>${t(a)}</b><span>${t(b)}</span></div>`).join('')}</div>
    ${d.concl.map((q,i)=>qa(i+1,esc(t(q.q)),area('concl.'+i,s.concl[i]||'',t(CER_PH),false,4)+fbBox(s,'concl.'+i),q.ind)).join('')}`)}
   ${sec(t('Refleksi Diri'),`<div class="lk-tbl"><table><tr><th>${t('Soal')}</th><th>${t('Jawaban awalmu')}</th><th>${t('Kunci')}</th></tr>
-   ${d.diag.map((q,i)=>{const ok=s.diag[i]===q.ok;return `<tr><td>${i+1}</td><td><span class="lk-pill ${ok?'ok':'bad'}">${ok?'✓':'✗'}</span> ${esc(t(q.o[s.diag[i]]??'—'))}</td><td>${esc(t(q.o[q.ok]))}</td></tr>`}).join('')}</table></div>
+   ${d.diag.map((q,i)=>{const ok=s.diag[i]===q.ok;return `<tr><td>${i+1}</td><td><span class="lk-pill ${ok?'ok':'bad'}">${ok?'✓':'✗'}</span> ${esc(t(q.o[s.diag[i]]??'-'))}</td><td>${esc(t(q.o[q.ok]))}</td></tr>`}).join('')}</table></div>
    ${qa(1,esc(t(d.reflect.diagQ)),area('reflDiag',s.reflDiag)+fbBox(s,'reflDiag'))}
    ${qa(2,esc(t(d.reflect.hypQ)),`<div class="lk-quote"><small>${t('Hipotesis awalmu')}</small>${esc(s.hypo)}</div>${area('hypRev',s.hypRev)}${fbBox(s,'hypRev')}`)}`,d.reflect.ind)}`,
  // 6 Evaluasi dua tingkat
@@ -318,18 +318,18 @@ function scoreBox(s,d){
 }
 
 /* ---------- tabel data per kegiatan (No = nomor data di tabel lab) ---------- */
-const CURVED=[['R','R (m)',r=>r.R!=null?fmt(r.R,1):'—'],['s','s (m)',r=>fmt(r.s,2)],['sp','s′ (m)',r=>fmt(r.sp,2)],['M','M',r=>fmt(r.M,3)],['sifat','Sifat',r=>r.sifat]];
-const LENS=[['f','f (m)',r=>r.f!=null?fmt(r.f,1):'—'],['s','s (m)',r=>fmt(r.s,2)],['sp','s′ (m)',r=>fmt(r.sp,2)],['M','M',r=>fmt(r.M,3)],['sifat','Sifat',r=>r.sifat]];
+const CURVED=[['R','R (m)',r=>r.R!=null?fmt(r.R,1):'-'],['s','s (m)',r=>fmt(r.s,2)],['sp','s′ (m)',r=>fmt(r.sp,2)],['M','M',r=>fmt(r.M,3)],['sifat','Sifat',r=>r.sifat]];
+const LENS=[['f','f (m)',r=>r.f!=null?fmt(r.f,1):'-'],['s','s (m)',r=>fmt(r.s,2)],['sp','s′ (m)',r=>fmt(r.sp,2)],['M','M',r=>fmt(r.M,3)],['sifat','Sifat',r=>r.sifat]];
 const TCOLS={DATAR:[['s','s (m)',r=>fmt(r.s,1)],['h','h (m)',r=>fmt(r.h,1)],['D','D (cm)',r=>r.D],['utuh','Terlihat utuh',r=>r.utuh?t('Ya'):t('Tidak')]],
  CEKUNG:CURVED,CEMBUNG:CURVED,LENSA_CEMBUNG:LENS,LENSA_CEKUNG:LENS,
  LUP:[['f','f (cm)',r=>fmt(r.f,1)],['s','s (cm)',r=>fmt(r.s,2)],['x','Letak bayangan (cm)',r=>r.x==null?'∞':fmt(r.x,1)],['M','M',r=>fmt(r.M,2)+'×'],['mata','Keadaan mata',r=>r.mata]],
  MIKROSKOP:[['fob','fob (cm)',r=>r.fob==null?'?':fmt(r.fob,1)],['sob','sob (cm)',r=>fmt(r.sob,1)],['spob','s′ob (cm)',r=>fmt(r.spob,2)],['Mob','Mob',r=>fmt(r.Mob,2)+'×'],['fok','fok (cm)',r=>fmt(r.fok,1)],['d','d (cm)',r=>fmt(r.d,2)],['M','M',r=>fmt(r.M,1)+'×']],
  OBSCURA:[['h','h (cm)',r=>fmt(r.h,0)],['s','s (cm)',r=>fmt(r.s,0)],['sp','s′ (cm)',r=>fmt(r.sp,0)],['hp','h′ (cm)',r=>fmt(r.hp,2)],['ket','Ketajaman',r=>r.ket]],
  TEROPONG:[['jenis','Jenis',r=>r.jenis],['fob','fob (cm)',r=>fmt(r.fob,0)],['fok','fok (cm)',r=>fmt(r.fok,1)],['d','d (cm)',r=>fmt(r.d,1)],['M','M',r=>fmt(r.M,1)+'×'],['bay','Bayangan',r=>r.bay]],
- SPEKTROMETER_KISI:[['N','N (grs/mm)',r=>r.N],['m','Orde m',r=>r.m],['L','L (m)',r=>r.L==null?'—':fmt(r.L,1)],['thV','θ ungu',r=>r.thV],['thR','θ merah',r=>r.thR],['dy','Δy',r=>r.dy]],
- KISI_DIFRAKSI:[['N','N (grs/mm)',r=>r.N],['d_um','d (μm)',r=>r.d_um],['lam','λ (nm)',r=>r.lam??'?'],['L','L (m)',r=>r.L==null?'—':fmt(r.L,1)],['th1','θ₁',r=>r.th1],['y1','y₁',r=>r.y1],['mMax','Orde maks',r=>r.mMax??'—']],
+ SPEKTROMETER_KISI:[['N','N (grs/mm)',r=>r.N],['m','Orde m',r=>r.m],['L','L (m)',r=>r.L==null?'-':fmt(r.L,1)],['thV','θ ungu',r=>r.thV],['thR','θ merah',r=>r.thR],['dy','Δy',r=>r.dy]],
+ KISI_DIFRAKSI:[['N','N (grs/mm)',r=>r.N],['d_um','d (μm)',r=>r.d_um],['lam','λ (nm)',r=>r.lam??'?'],['L','L (m)',r=>r.L==null?'-':fmt(r.L,1)],['th1','θ₁',r=>r.th1],['y1','y₁',r=>r.y1],['mMax','Orde maks',r=>r.mMax??'-']],
  CELAH_TUNGGAL:[['a','a (mm)',r=>fmt(r.a,2)],['lam','λ (nm)',r=>r.lam],['L','L (m)',r=>fmt(r.L,1)],['y1','y₁ (mm)',r=>r.y1],['lebar','Lebar terang pusat (mm)',r=>r.lebar]],
- LAPISAN_TIPIS:[['nf','n lapisan',r=>r.nf],['ns','Di atas',r=>r.ns>1?t('kaca'):t('udara')],['d','Tebal (nm)',r=>r.d],['lam','λ (nm)',r=>r.lam],['i','θ₁',r=>r.i==null?'—':r.i+'°'],['opd','2nd cos r (nm)',r=>r.opd],['I','Pantulan',r=>r.I==null?'—':fmt(r.I,0)+'%'],['status','Status',r=>r.status]],
+ LAPISAN_TIPIS:[['nf','n lapisan',r=>r.nf],['ns','Di atas',r=>r.ns>1?t('kaca'):t('udara')],['d','Tebal (nm)',r=>r.d],['lam','λ (nm)',r=>r.lam],['i','θ₁',r=>r.i==null?'-':r.i+'°'],['opd','2nd cos r (nm)',r=>r.opd],['I','Pantulan',r=>r.I==null?'-':fmt(r.I,0)+'%'],['status','Status',r=>r.status]],
  CINCIN_NEWTON:[['R','R (m)',r=>r.R],['lam','λ (nm)',r=>r.lam],['n','n celah',r=>r.nMed??'?'],['r1','r₁ (mm)',r=>r.r1],['r2','r₂ (mm)',r=>r.r2]],
  CELAH_GANDA:[['d','d (mm)',r=>fmt(r.d,2)],['lam','λ (nm)',r=>r.lam],['L','L (m)',r=>fmt(r.L,1)],['dy','Δy (mm)',r=>r.dy]],
  SNELLIUS:[['n1','n₁',r=>fmt(r.n1,2)],['n2','n₂',r=>r.n2==null?'?':fmt(r.n2,2)],['th1','θ₁ (°)',r=>r.th1],['th2','θ₂',r=>r.th2],['ket','Keterangan',r=>r.ket]]};
@@ -531,8 +531,8 @@ function buildReport(s,d){
  const fbH=k=>fbList(s,k).map((x,j)=>`<div class="rp-fb"><b>${t('Umpan balik {n}',{n:j+1})} · ${x.local?t('pemeriksaan otomatis'):x.auto?t('pemeriksaan tahap'):t('diminta siswa')}${x.lvl?' · '+esc(t(x.lvl)):''}</b><br>
    ${[fbText(x),x.ask].filter(Boolean).map(esc).join('<br>')}
    <i>${t('Jawaban saat itu')}: ${esc(x.ans)}</i></div>`).join('');
- const ans=(v,k)=>`<div class="rp-ans">${esc(v||'—').replace(/\n/g,'<br>')}</div>${k?fbH(k):''}`;
- const pick=(o,j)=>j==null?'—':esc(t(o[j]));
+ const ans=(v,k)=>`<div class="rp-ans">${esc(v||'-').replace(/\n/g,'<br>')}</div>${k?fbH(k):''}`;
+ const pick=(o,j)=>j==null?'-':esc(t(o[j]));
  const tag=list=>`<span class="rp-ind">[${list.map(c=>t(FAC[c[0]])+' '+c).join('; ')}]</span>`;
  const so=d.orient.sort,c=d.claim;
  el.innerHTML=`
@@ -541,15 +541,15 @@ function buildReport(s,d){
    <tr><th>${t('Dicetak')}</th><td>${esc(now)}</td></tr></table>
   <h2>1. ${t('Orientasi')}</h2><p><b>${esc(t(d.orient.question))}</b></p>${ans(s.obs,'obs')}
   <p><b>${esc(t(so.q))}</b> ${tag(so.ind)}</p><table><tr><th>${t('Fenomena')}</th><th>${t(so.heads[0])}</th><th>${t(so.heads[1])}</th></tr>
-   ${so.items.map((it,k)=>`<tr><td>${esc(t(it))}</td><td>${esc(t(s.sort['m'+k]||'—'))}</td><td>${esc(t(s.sort['t'+k]||'—'))}</td></tr>`).join('')}</table>
+   ${so.items.map((it,k)=>`<tr><td>${esc(t(it))}</td><td>${esc(t(s.sort['m'+k]||'-'))}</td><td>${esc(t(s.sort['t'+k]||'-'))}</td></tr>`).join('')}</table>
   <p><b>${esc(t(d.orient.meaning.q))}</b> ${tag(d.orient.meaning.ind)}</p>${ans(s.meaning,'meaning')}
   <p><b>${t('Diagnostik Konsepsi Awal')}</b></p><ol>${d.diag.map((q,i)=>`<li>${esc(t(q.q))}<br><i>${t('Jawaban')}: ${pick(q.o,s.diag[i])}</i></li>`).join('')}</ol>
   <h2>2. ${t('Hipotesis')} ${tag(d.hyp.ind)}</h2><p><b>${t('Rumusan masalah')}</b></p>${ans(s.prob,'prob')}<p><b>${t('Hipotesis')}</b></p>${ans(s.hypo,'hypo')}
   <p>${t('Variabel bebas')}: <b>${esc(t(s.vb))}</b> · ${t('Variabel terikat')}: <b>${esc(t(s.vt))}</b> · ${t('Variabel kontrol')}: <b>${esc(t(s.vk))}</b></p>
   <h2>3. ${t('Eksperimen')}</h2>${d.acts.map(a=>`<h3>${esc(t(a.title))} ${tag(a.ind)}</h3>
    <p><b>${esc(t(a.preLabel))}:</b> ${esc(t(a.pre))}</p>${ans(s.pre[a.id],'pre.'+a.id)}
-   ${dataTable(a,actRows(s,a))||'<p>—</p>'}
-   ${a.fit?`<p><b>${t(d.mystery.label)}:</b> ${s.fTries.map(x=>fitVal(d,x.v)+' '+(x.ok?'✓':'✗')).join(', ')||'—'} · ${t('nilai sebenarnya')} ${d.mystery.sym} = ${fitVal(d,fTrue(s,d))}</p>`:''}
+   ${dataTable(a,actRows(s,a))||'<p>-</p>'}
+   ${a.fit?`<p><b>${t(d.mystery.label)}:</b> ${s.fTries.map(x=>fitVal(d,x.v)+' '+(x.ok?'✓':'✗')).join(', ')||'-'} · ${t('nilai sebenarnya')} ${d.mystery.sym} = ${fitVal(d,fTrue(s,d))}</p>`:''}
    <p><b>${t('Kesimpulan')}:</b> ${esc(t(a.post))}</p>${ans(s.post[a.id],'post.'+a.id)}`).join('')}
   <h2>4. ${t('Uji Hipotesis')}</h2><ul>${d.missions.map((x,i)=>`<li>${esc(t(x.title))} (${esc(t(x.goal))}): <b>${s.results[i]?t('tercapai'):t('belum tercapai')}</b></li>`).join('')}</ul>
   <p><b>${t('Alasan ilmiah')}</b></p>${ans(s.reason,'reason')}
@@ -559,7 +559,7 @@ function buildReport(s,d){
   <h2>5. ${t('Kesimpulan')}</h2>${d.concl.map((q,i)=>`<p><b>${i+1}. ${esc(t(q.q))}</b> ${tag(q.ind)}</p>${ans(s.concl[i],'concl.'+i)}`).join('')}
   <p><b>${t('Refleksi Diri')}</b> ${tag(d.reflect.ind)}</p><p>${esc(t(d.reflect.diagQ))}</p>${ans(s.reflDiag,'reflDiag')}
   <p>${esc(t(d.reflect.hypQ))}</p>${ans(s.hypRev,'hypRev')}
-  <h2>6. ${t('Evaluasi')} — ${t('Nilai: {n}',{n:s.score??'—'})}</h2>
+  <h2>6. ${t('Evaluasi')} · ${t('Nilai: {n}',{n:s.score??'-'})}</h2>
   <table><tr><th>${t('Kecakapan')}</th><th>${t('Sub-kecakapan')}</th><th>${t('Hasil')}</th></tr>${Object.entries(s.byInd).map(([k,v])=>`<tr><td>${t(FAC[k[0]])}</td><td>${k} ${t(FAC[k])}</td><td>${v?'✓':'✗'}</td></tr>`).join('')}</table>
   <ol>${d.eval.map((q,i)=>`<li>${esc(t(q.q))} ${tag([q.ind])}<br><i>${t('Jawaban')}: ${pick(q.o,s.eva[i])} ${s.eva[i]===q.ok?'✓':'✗'} · ${t('Alasan')}: ${pick(q.r,s.evr[i])} ${s.evr[i]===q.rok?'✓':'✗'}</i></li>`).join('')}</ol>
   ${scoreReport(s,d)}`;
@@ -572,17 +572,17 @@ function scoreRows(s,d){
    first:L.length?SKOR[L[0].lvl]:null,final:last&&last.ans===getPath(s,k)?SKOR[last.lvl]:null,lvl:last?.lvl,fb:last,
    asked:fbList(s,k).filter(x=>!x.auto&&!x.local).length}});
 }
-const avg=a=>{const v=a.filter(x=>x!=null);return v.length?fmt(v.reduce((p,x)=>p+x,0)/v.length,2):'—'};
+const avg=a=>{const v=a.filter(x=>x!=null);return v.length?fmt(v.reduce((p,x)=>p+x,0)/v.length,2):'-'};
 function scoreReport(s,d){
  const R=scoreRows(s,d),inds=[...new Set(R.flatMap(r=>r.ind))].sort();
  return `<h2>7. ${t('Rekap Skor Jawaban')}</h2>
   <p>${t('Skor rubrik: Mahir = 3, Berkembang = 2, Perlu bimbingan = 1. Skor awal = penilaian pertama; skor akhir = penilaian jawaban yang dikumpulkan.')}</p>
   <table><tr><th>${t('Kode')}</th><th>${t('Isian')}</th><th>${t('Tahap')}</th><th>${t('Indikator')}</th><th>${t('Skor awal')}</th><th>${t('Skor akhir')}</th><th>${t('Analisis diminta')}</th></tr>
-   ${R.map(r=>`<tr><td>${r.code}</td><td>${esc(r.label)}</td><td>${esc(r.stage)}</td><td>${r.ind.join(', ')}</td><td>${r.first??'—'}</td><td>${r.final??'—'}</td><td>${r.asked}</td></tr>`).join('')}
+   ${R.map(r=>`<tr><td>${r.code}</td><td>${esc(r.label)}</td><td>${esc(r.stage)}</td><td>${r.ind.join(', ')}</td><td>${r.first??'-'}</td><td>${r.final??'-'}</td><td>${r.asked}</td></tr>`).join('')}
    <tr><th colspan="4">${t('Rata-rata')}</th><th>${avg(R.map(r=>r.first))}</th><th>${avg(R.map(r=>r.final))}</th><th></th></tr></table>
   <table><tr><th>${t('Tahap')}</th><th>${t('Rata-rata skor akhir')}</th></tr>${[1,2,3,4,5].map(i=>`<tr><td>${t(STAGES[i])}</td><td>${avg(R.filter(r=>r.stage===t(STAGES[i])).map(r=>r.final))}</td></tr>`).join('')}</table>
   <table><tr><th>${t('Sub-kecakapan')}</th><th>${t('Rata-rata skor akhir')}</th></tr>${inds.map(c=>`<tr><td>${c} ${t(FAC[c])}</td><td>${avg(R.filter(r=>r.ind.includes(c)).map(r=>r.final))}</td></tr>`).join('')}</table>
-  ${R.some(r=>r.ans.trim()&&r.final==null)?`<p><i>${t('— = belum dinilai (penilaian gagal atau jawaban kosong).')}</i></p>`:''}`;
+  ${R.some(r=>r.ans.trim()&&r.final==null)?`<p><i>${t('Tanda - berarti belum dinilai (penilaian gagal atau jawaban kosong).')}</i></p>`:''}`;
 }
 // satu baris per isian, supaya file banyak siswa tinggal disambung di Excel
 function exportCSV(s,d){

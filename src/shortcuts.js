@@ -10,6 +10,7 @@ import {resetRun,stepFrame,playPause} from './engine.js';
 import {setExp,applyLaser,renderLaserList} from './uilab.js';
 import {openPanel,closePanel} from './panels.js';
 import {toggleRec,snapShot} from './recorder.js';
+import {showModHelp} from './help.js';
 import {moveMod,jumpMod,enterActiveMod,goHome} from './home.js';
 
 const on=id=>$(id)?.classList.contains('on');
@@ -44,7 +45,7 @@ function stepLaser(d){
 const GLOBAL={'?':showKeys,f:toggleFS,l:()=>window.toggleLang(),m:toggleSnd};
 const HOME={e:()=>{location.hash='#/'},a:()=>{location.hash='#/ai'},g:()=>{location.hash='#/panduan'},t:()=>{location.hash='#/tentang'}};
 const HOME_EXP={arrowleft:()=>moveMod(-1),arrowright:()=>moveMod(1),enter:enterActiveMod};
-const LAB={' ':playPause,r:()=>resetRun(),'.':stepFrame,
+const LAB={'?':showModHelp,' ':playPause,r:()=>resetRun(),'.':stepFrame,
  arrowleft:()=>stepExp(-1),arrowright:()=>stepExp(1),arrowup:()=>stepLaser(-1),arrowdown:()=>stepLaser(1),
  p:()=>window.toggleLeftDrawer(),g:()=>panelKey('grafik'),k:()=>panelKey('kalkulator'),
  i:()=>panelKey('ai'),d:()=>panelKey('riwayat'),v:toggleRec,c:snapShot,h:goHome,backspace:goHome};
@@ -58,8 +59,7 @@ document.addEventListener('keydown',e=>{
  if(document.querySelector('.ovl.show')&&k!=='?')return;
  // Enter pada tombol/tautan yang sedang fokus = klik bawaan browser
  if(k==='enter'&&/^(BUTTON|A)$/.test(e.target.tagName))return;
- let fn=GLOBAL[k];
- if(!fn&&on('lab'))fn=LAB[k];
+ let fn=on('lab')?LAB[k]||GLOBAL[k]:GLOBAL[k];
  if(!fn&&on('home')){
   fn=HOME[k];
   if(!fn&&$('home').dataset.page==='exp')fn=HOME_EXP[k]||(/^[1-9]$/.test(k)?()=>jumpMod(+k-1):null);

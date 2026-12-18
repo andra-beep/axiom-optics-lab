@@ -57,7 +57,7 @@ function scatterChart(cv,xl,yl,xmax,ymin,ymax,theory,pts){
  pts.forEach(pt=>{c.fillStyle=acc;c.shadowColor=acc;c.shadowBlur=6;
   c.beginPath();c.arc(X(pt.x),Y(pt.y),3.6,0,7);c.fill();c.shadowBlur=0});
  c.fillStyle='rgba(148,166,195,.9)';c.textAlign='left';c.font='9px JetBrains Mono';
- c.fillText(t(xl)+' vs '+t(yl)+' — '+pts.length+' data',L+6,T+4);
+ c.fillText(t(xl)+' vs '+t(yl)+' · '+pts.length+' data',L+6,T+4);
  if(!pts.length){c.fillStyle='rgba(148,166,195,.6)';c.textAlign='center';c.font='10px JetBrains Mono';
   c.fillText('Klik Catat Data untuk menambah titik',W/2,H/2)}}
 export function drawCharts(){
@@ -78,18 +78,18 @@ export function drawCharts(){
   $('gStats').innerHTML=
    `<div class="stat"><small>n₁ / n₂</small><b style="color:var(--ok)">${hidden('n2')?'?':fmt(sc.n1/sc.n2,2)}</b></div>
     <div class="stat"><small>θ₂ BIAS</small><b style="color:${sc.tir?'var(--bad)':'var(--warn)'}">${sc.tir?'TIR':fmt(sc.th2,1)+'°'}</b></div>
-    <div class="stat"><small>θc KRITIS</small><b style="color:var(--acc2)">${hideTc()?'?':sc.thC!==null?fmt(sc.thC,1)+'°':'—'}</b></div>`;
+    <div class="stat"><small>θc KRITIS</small><b style="color:var(--acc2)">${hideTc()?'?':sc.thC!==null?fmt(sc.thC,1)+'°':'-'}</b></div>`;
   scatterChart($('ch1'),'sin θ₁','sin θ₂',1,0,1,hidden('n2')?null:x=>{const y=(sc.n1/sc.n2)*x;return y<=1?y:null},S.pts.SNELLIUS);
   const F2=chartFrame($('ch2'));
   if(F2){const{c,W,H}=F2;c.clearRect(0,0,W,H);
    c.fillStyle='rgba(148,166,195,.65)';c.textAlign='center';c.font='10px JetBrains Mono';
-   c.fillText(hidden('n2')?t('Gradien garis = n₁/n₂ — temukan dari datamu'):t('Gradien garis')+' = n₁/n₂ = '+fmt(sc.n1/sc.n2,3),W/2,H/2)}}
+   c.fillText(hidden('n2')?t('Gradien garis = n₁/n₂, cari n₂ dari datamu'):t('Gradien garis')+' = n₁/n₂ = '+fmt(sc.n1/sc.n2,3),W/2,H/2)}}
  else if(e==='PRISMA'){
   const pc=prismCalc(p);
   $('gStats').innerHTML=
    `<div class="stat"><small>β · n</small><b style="color:var(--ok)">${pc.beta}° · ${fmt(pc.n,2)}</b></div>
     <div class="stat"><small>DEVIASI δ</small><b style="color:var(--warn)">${pc.tir?'TIR':fmt(pc.dev,1)+'°'}</b></div>
-    <div class="stat"><small>δ MINIMUM</small><b style="color:var(--acc2)">${pc.devMin!==null?fmt(pc.devMin,1)+'°':'—'}</b></div>`;
+    <div class="stat"><small>δ MINIMUM</small><b style="color:var(--acc2)">${pc.devMin!==null?fmt(pc.devMin,1)+'°':'-'}</b></div>`;
   scatterChart($('ch1'),'θ₁ (°)','deviasi δ (°)',85,0,75,x=>{
    const r1=Math.asin(clamp(Math.sin(x*DEG)/pc.n,-1,1))/DEG;
    const s2=pc.n*Math.sin((pc.beta-r1)*DEG);
@@ -133,11 +133,11 @@ export function drawCharts(){
    if(!cc.inf){c.fillStyle=accCol();c.shadowColor=accCol();c.shadowBlur=6;
     c.beginPath();c.arc(X(p.s),Yc(cc.M),4.4,0,7);c.fill();c.shadowBlur=0}
    c.fillStyle='rgba(148,166,195,.9)';c.textAlign='left';c.font='9px JetBrains Mono';
-   c.fillText(t('M vs s (asimtot di s = f)')+' — '+S.ptsM[e].length+' data',L+6,T+4)}}
+   c.fillText(t('M vs s (asimtot di s = f)')+' · '+S.ptsM[e].length+' data',L+6,T+4)}}
  else if(e==='LUP'){
   const c=lupCalc(p);
   $('gStats').innerHTML=
-   `<div class="stat"><small>M = Sn/s</small><b style="color:var(--warn)">${c.Ma===null?'—':fmt(c.Ma,2)+'×'}</b></div>
+   `<div class="stat"><small>M = Sn/s</small><b style="color:var(--warn)">${c.Ma===null?'-':fmt(c.Ma,2)+'×'}</b></div>
     <div class="stat"><small>M TANPA AKOMODASI</small><b style="color:var(--ok)">${fmt(c.Mtanpa,2)}×</b></div>
     <div class="stat"><small>M AKOMODASI MAKS</small><b style="color:var(--acc2)">${fmt(c.Mmaks,2)}×</b></div>`;
   scatterChart($('ch1'),'1/s (cm⁻¹)','M',1,0,c.Sn,x=>c.Sn*x,S.pts.LUP);
@@ -160,9 +160,9 @@ export function drawCharts(){
  else if(e==='MIKROSKOP'){
   const c=microCalc(p);
   $('gStats').innerHTML=
-   `<div class="stat"><small>Mob</small><b style="color:var(--warn)">${c.ok?fmt(c.Mob,2)+'×':'—'}</b></div>
+   `<div class="stat"><small>Mob</small><b style="color:var(--warn)">${c.ok?fmt(c.Mob,2)+'×':'-'}</b></div>
     <div class="stat"><small>Mok</small><b style="color:var(--acc2)">${fmt(c.ok?c.Mok:c.Sn/c.fok,2)}×</b></div>
-    <div class="stat"><small>M TOTAL</small><b style="color:var(--ok)">${c.ok?fmt(c.M,1)+'×':'—'}</b></div>`;
+    <div class="stat"><small>M TOTAL</small><b style="color:var(--ok)">${c.ok?fmt(c.M,1)+'×':'-'}</b></div>`;
   scatterChart($('ch1'),'sob (cm)','Mob',3,0,10,hidden('fob')?null:x=>x>c.fob?c.fob/(x-c.fob):null,S.pts.MIKROSKOP);
   const F2=chartFrame($('ch2'));
   if(F2){const{c:g,W,H,L,R,T,B}=F2;g.clearRect(0,0,W,H);axes(g,W,H,L,R,T,B);
@@ -202,9 +202,9 @@ export function drawCharts(){
  else if(e==='TEROPONG'){
   const c=teleCalc(p);
   $('gStats').innerHTML=
-   `<div class="stat"><small>M</small><b style="color:var(--warn)">${c.ok?fmt(c.M,1)+'×':'—'}</b></div>
+   `<div class="stat"><small>M</small><b style="color:var(--warn)">${c.ok?fmt(c.M,1)+'×':'-'}</b></div>
     <div class="stat"><small>fob/fok</small><b style="color:var(--acc2)">${fmt(c.fob/c.fok,1)}</b></div>
-    <div class="stat"><small>d</small><b style="color:var(--ok)">${c.ok?fmt(c.d,1)+' cm':'—'}</b></div>`;
+    <div class="stat"><small>d</small><b style="color:var(--ok)">${c.ok?fmt(c.d,1)+' cm':'-'}</b></div>`;
   scatterChart($('ch1'),'fob/fok','M',50,0,60,x=>x,S.pts.TEROPONG);
   const F2=chartFrame($('ch2'));
   if(F2){const{c:g,W,H,L,R,T,B}=F2;g.clearRect(0,0,W,H);axes(g,W,H,L,R,T,B);
@@ -220,8 +220,8 @@ export function drawCharts(){
   const sc=singleSlitCalc(p);
   $('gStats').innerHTML=
    `<div class="stat"><small>CELAH a</small><b style="color:var(--ok)">${fmt(sc.a_mm,2)} mm</b></div>
-    <div class="stat"><small>JARAK y₁</small><b style="color:var(--warn)">${sc.y1_mm!==null?fmt(sc.y1_mm,2)+' mm':'—'}</b></div>
-    <div class="stat"><small>2y₁ PUSAT</small><b style="color:var(--acc2)">${sc.width_mm!==null?fmt(sc.width_mm,2)+' mm':'—'}</b></div>`;
+    <div class="stat"><small>JARAK y₁</small><b style="color:var(--warn)">${sc.y1_mm!==null?fmt(sc.y1_mm,2)+' mm':'-'}</b></div>
+    <div class="stat"><small>2y₁ PUSAT</small><b style="color:var(--acc2)">${sc.width_mm!==null?fmt(sc.width_mm,2)+' mm':'-'}</b></div>`;
   const slope=sc.lam_nm*1e-6*sc.L*1e3;
   scatterChart($('ch1'),'1/a (mm⁻¹)','y₁ (mm)',50,0,60,x=>slope*x,S.pts.CELAH_TUNGGAL);
   const F2=chartFrame($('ch2'));
@@ -240,19 +240,19 @@ export function drawCharts(){
   const gc=gratingCalc(p),o1=gc.orders[1];
   $('gStats').innerHTML=
    `<div class="stat"><small>KONSTANTA d</small><b style="color:var(--ok)">${fmt(gc.d_um,2)} μm</b></div>
-    <div class="stat"><small>θ₁ ORDE 1</small><b style="color:var(--warn)">${o1?fmt(o1.th,2)+'°':'—'}</b></div>
+    <div class="stat"><small>θ₁ ORDE 1</small><b style="color:var(--warn)">${o1?fmt(o1.th,2)+'°':'-'}</b></div>
     <div class="stat"><small>ORDE MAKS</small><b style="color:var(--acc2)">${gc.mMax}</b></div>`;
   const slope=(gc.lam_nm*1e-9)/gc.d_m;
   scatterChart($('ch1'),'orde m','sin θₘ',6,0,1,hidden('lam')?null:x=>slope*x<=1?slope*x:null,S.pts.KISI_DIFRAKSI);
   const F2=chartFrame($('ch2'));
   if(F2){const{c,W,H}=F2;c.clearRect(0,0,W,H);
    c.fillStyle='rgba(148,166,195,.7)';c.textAlign='center';c.font='10px JetBrains Mono';
-   c.fillText(hidden('lam')?t('Gradien garis = λ / d — temukan λ dari datamu'):t('Gradien garis')+' = λ / d = '+fmt(slope,4),W/2,H/2)}}
+   c.fillText(hidden('lam')?t('Gradien garis = λ / d, cari λ dari datamu'):t('Gradien garis')+' = λ / d = '+fmt(slope,4),W/2,H/2)}}
  else if(e==='SPEKTROMETER_KISI'){
   const spc=spectroCalc(p);
   $('gStats').innerHTML=
    `<div class="stat"><small>KISI · ORDE</small><b style="color:var(--ok)">${spc.N} · m=${spc.mOrd}</b></div>
-    <div class="stat"><small>LEBAR Δy</small><b style="color:var(--warn)">${spc.fullVis?fmt(spc.dy_cm,2)+' cm':'—'}</b></div>
+    <div class="stat"><small>LEBAR Δy</small><b style="color:var(--warn)">${spc.fullVis?fmt(spc.dy_cm,2)+' cm':'-'}</b></div>
     <div class="stat"><small>TUMPANG TINDIH</small><b style="color:${spc.overlap?'var(--bad)':'var(--ok)'}">${spc.overlap?'YA':'TIDAK'}</b></div>`;
   scatterChart($('ch1'),'N (grs/mm)','lebar pita Δy (cm)',800,0,120,x=>{
    const t=spectroCalc({...p,N:Math.max(50,x)});return t.fullVis?t.dy_cm:null},S.pts.SPEKTROMETER_KISI);
@@ -311,7 +311,7 @@ export function drawCharts(){
     i?c.lineTo(px,py):c.moveTo(px,py)}
    c.stroke();
    c.fillStyle='rgba(148,166,195,.9)';c.textAlign='left';c.font='9px JetBrains Mono';
-   c.fillText('Profil Intensitas Radial I(r) — pusat r=0 selalu gelap',L+6,T+4)}}
+   c.fillText('Intensitas Radial I(r), pusat selalu gelap',L+6,T+4)}}
  else{const convex=e==='CEMBUNG';
   const cc=curvedCalc(p,convex);
   $('gStats').innerHTML=cc.inf?
@@ -346,7 +346,7 @@ export function drawCharts(){
    if(!cc.inf){c.fillStyle=accCol();c.shadowColor=accCol();c.shadowBlur=6;
     c.beginPath();c.arc(X(p.s),Yc(cc.M),4.4,0,7);c.fill();c.shadowBlur=0}
    c.fillStyle='rgba(148,166,195,.9)';c.textAlign='left';c.font='9px JetBrains Mono';
-   c.fillText(t('M vs s (asimtot di s = f)')+' — '+S.ptsM[e].length+' data',L+6,T+4)}}}
+   c.fillText(t('M vs s (asimtot di s = f)')+' · '+S.ptsM[e].length+' data',L+6,T+4)}}}
 export function dlCSV(name,rows){const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob(['﻿'+rows.join('\n')],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();toast(t('Diunduh: {f}',{f:name}))}
 export function expGraph(){
@@ -394,7 +394,7 @@ export function renderDataTable(){
  el.textContent=EXPS[e].short;
  th.innerHTML='<tr><th>#</th>'+cols.map(c=>`<th>${c[0]}</th>`).join('')+'</tr>';
  tb.innerHTML=R.length?R.map((r,i)=>`<tr><td>${r.n||i+1}</td>${cols.map(c=>`<td>${c[1](r)}</td>`).join('')}</tr>`).join('')
-  :`<tr><td colspan="${cols.length+1}" style="color:var(--dim)">Belum ada data — klik Catat Data untuk merekam percobaan.</td></tr>`}
+  :`<tr><td colspan="${cols.length+1}" style="color:var(--dim)">Belum ada data. Tekan Catat Data.</td></tr>`}
 export function expData(){
  const e=S.exp,cols=DATACOLS[e]||[],R=S.rows[e]||[];
  if(!R.length)return toast(t('Tabel data kosong'));
@@ -434,9 +434,32 @@ export function renderAIHead(){
  const m=MODULES[S.mod];
  $('aiCtx').innerHTML=`<b style="color:var(--acc)">${m.name}</b> · ${EXPS[S.exp].name}`;
  labChat.room(S.mod,t('Tanya tentang {m}…',{m:m.name}))}
+// Batas topik asisten lokal: kata khas tiap percobaan, kata umum tiap modul, dan kata tanya yang selalu boleh.
+const TOPIK={
+ DATAR:/cermin datar|plane mirror/,CEKUNG:/cermin cekung|concave mirror/,CEMBUNG:/cermin cembung|convex mirror|spion/,
+ SNELLIUS:/snell|\b(pem|di|mem)?bias(kan|an)?\b|refract|sudut kritis|critical angle|\btir\b|pemantulan internal|total internal|serat optik|optical fib/,
+ PRISMA:/prism|dispersi|deviasi|deviation/,LENSA_CEMBUNG:/lensa cembung|convex lens/,LENSA_CEKUNG:/lensa cekung|concave lens|miopi|myopia|rabun jauh/,
+ LUP:/\blup\b|kaca pembesar|magnif(ier|ying)|akomodasi|accommodat|titik dekat|near point/,MIKROSKOP:/mikroskop|microscop|objektif|okuler|objective|eyepiece/,
+ TEROPONG:/teropong|teleskop|telescop|galile|binocular/,OBSCURA:/obscura|lubang jarum|pinhole/,
+ CELAH_TUNGGAL:/celah tunggal|single.slit|fraunhofer/,KISI_DIFRAKSI:/\bkisi\b|grating|\borde\b/,SPEKTROMETER_KISI:/spektr|spectr|cahaya putih|white.light/,
+ CELAH_GANDA:/celah ganda|double.slit|young|frinji|fringe/,LAPISAN_TIPIS:/lapisan|thin.film|sabun|soap|anti.?refle/,CINCIN_NEWTON:/cincin|\brings?\b/};
+const TOPIK_MODUL=[
+ /cermin|mirror|pantul|reflect|bayangan|\bimages?\b|cekung|cembung|concave|convex|fokus|focal|zona|zone/,
+ /lensa|\blens(es)?\b|bayangan|warna|colou?r|sedotan|indeks|medium|\bimages?\b|cekung|cembung|concave|convex|fokus|focal|zona|zone/,
+ /alat optik|optical instrument|lensa|\blens(es)?\b|bayangan|\bimages?\b|perbesaran|magnification|fokus|focal/,
+ /difraksi|diffract|warna|colou?r|celah|\bslits?\b|pita gelap|dark band|terang pusat|panjang gelombang|wavelength/,
+ /interferen|celah|\bslits?\b|koheren|coheren|superpos|pembalikan fase|phase reversal|pita (terang|gelap)|panjang gelombang|wavelength/];
+const KATA_UMUM=new Set(('apa apakah itu ini yang dan atau dengan dari di ke pada untuk saya aku kamu tolong bagaimana mengapa kenapa berapa jelaskan sebutkan buatkan buat beri berikan hitung hitunglah '+
+ 'rumus rumusnya formula penting pentingnya saja soal latihan contoh nilai sekarang percobaan eksperimen praktikum modul konsep konsepnya data tabel grafik hasil kesimpulan simpulkan parameter variabel '+
+ 'cara kerja prinsip teori sifat cahaya sinar jarak sudut singkat secara lagi maksud maksudnya langkah membaca mencatat '+
+ 'what is are the this that a an of and or with from in on for to me my how why which explain give make create calculate using current values value practice questions question problems problem formulas matter key important '+
+ 'experiment module concept data table graph results result conclusion parameters variables principle theory light ray rays distance angle briefly work works does do').split(' '));
 function aiReply(q){
- const e=S.exp,lq=q.toLowerCase(),di=(...m)=>m.includes(S.mod);let a; // topik modul lain tidak dijawab
- if(lq.includes('rumus')||lq.includes('formula')){
+ const lq=q.toLowerCase(),di=(...m)=>m.includes(S.mod),sebut=EXPIDS.filter(k=>TOPIK[k].test(lq)),sini=sebut.filter(k=>EXPS[k].mod===S.mod);
+ const umum=TOPIK_MODUL[S.mod].test(lq),e=sini.includes(S.exp)?S.exp:sini[0]||S.exp;let a;
+ if(!sini.length&&(sebut.length||!umum&&(lq.match(/\p{L}+/gu)||['?']).some(w=>!KATA_UMUM.has(w))))
+  a=t('Pertanyaan itu di luar modul <b>{m}</b>. Untuk topik lain, buka halaman AXIOM AI di beranda. Contoh pertanyaan di modul ini: "Jelaskan {e}".',{m:MODULES[S.mod].name,e:EXPS[e].name});
+ else if(lq.includes('rumus')||lq.includes('formula')){
   a=`${t('Rumus kunci')} <b>${EXPS[e].short}</b>:${eqRows(EXPS[e].calc.f)}`}
  else if(di(4)&&(lq.includes('young')||lq.includes('celah ganda')||lq.includes('double slit')||lq.includes('frinji'))){
   a=t('Pada eksperimen <b>celah ganda Young</b>, jarak antar pita terang berdekatan memenuhi <b>Δy = λL / d</b>. Semakin rapat jarak celah <b>d</b> atau semakin jauh layar <b>L</b>, pita terang-gelap tampak semakin melebar.')}
@@ -447,7 +470,7 @@ function aiReply(q){
  else if(di(3)&&(lq.includes('kisi')||lq.includes('grating')||lq.includes('difraksi')||lq.includes('orde')||lq.includes('konstanta'))){
   a=t('Pada kisi difraksi dengan kerapatan <b>N garis/mm</b>, jarak antar celah adalah <b>d = 1/N</b>. Garis terang ke-m terbentuk pada sudut <b>d sin θₘ = m λ</b>. Semakin besar N (celah makin rapat), sudut belok θₘ dan jarak antar titik terang di layar semakin lebar.')}
  else if(di(3)&&(lq.includes('celah tunggal')||lq.includes('single slit')||lq.includes('fraunhofer')||lq.includes('gelap'))){
-  a=t('Pada difraksi celah tunggal selebar <b>a</b>, pita gelap ke-p memenuhi <b>a sin θ = p λ</b>. Lebar pita terang pusat (<b>2y₁ = 2λL/a</b>) berbanding terbalik dengan lebar celah a — makin sempit celah, makin melebar pola difraksinya.')}
+  a=t('Pada celah tunggal selebar <b>a</b>, pita gelap ke-p memenuhi <b>a sin θ = p λ</b>. Lebar terang pusat <b>2y₁ = 2λL/a</b>: makin sempit celah, makin lebar polanya.')}
  else if(di(3)&&(lq.includes('spektro')||lq.includes('spektrum')||lq.includes('spectrum')||lq.includes('warna')||lq.includes('panjang gelombang'))){
   a=t('Kisi difraksi menguraikan cahaya putih berdasarkan <b>sin θ = mλ/d</b>. Berbeda dari prisma, pada kisi difraksi cahaya <b>merah</b> (λ ≈ 680 nm) dibelokkan paling jauh dari pusat, sedangkan <b>ungu</b> (λ ≈ 400 nm) paling dekat.')}
  else if(di(1)&&(lq.includes('snell')||lq.includes('bias')||lq.includes('kritis')||lq.includes('critical')||lq.includes('tir')||lq.includes('serat'))){
@@ -466,10 +489,10 @@ function aiReply(q){
   a=t('<b>Lensa cembung (f > 0)</b> bersifat konvergen: menghasilkan bayangan nyata terbalik di kanan lensa (s > f) atau maya diperbesar di kiri lensa (s < f). <b>Lensa cekung (f < 0)</b> bersifat divergen: selalu menghasilkan bayangan maya, tegak, diperkecil.')}
  else if(di(0,1)&&(lq.includes('zona')||lq.includes('zone')||lq.includes('lima')||lq.includes('posisi'))){
   a=t('Pembagian zona cermin cekung / lensa cembung:<br>1. s < f → <b>maya, tegak, diperbesar</b><br>2. s = f → bayangan di <b>tak hingga</b><br>3. f < s < 2f → nyata, terbalik, diperbesar<br>4. s = 2f → nyata, terbalik, <b>sama besar</b><br>5. s > 2f → nyata, terbalik, diperkecil')}
- else if(lq.includes('apa')||lq.includes('jelaskan')||lq.includes('explain')||lq.includes('konsep')){
+ else if(sini.length||umum||lq.includes('apa')||lq.includes('what')||lq.includes('jelaskan')||lq.includes('explain')||lq.includes('konsep')){
   a=CONCEPT[e]}
  else a=`${t('Sedang memantau')} <b>${EXPS[e].short}</b>. ${CONCEPT[e].split('.')[0]}. ${t('Coba tanya: "rumus" atau "jelaskan percobaan ini".')}`;
- return a+'<br><small>'+t('— asisten lokal · berbasis konsep eksperimen')+'</small>'}
+ return a+'<br><small>'+t('Asisten lokal')+'</small>'}
 // Worker memotong konteks di 1000 karakter, jadi aturan dan larangan ditaruh di depan, nilai slider di belakang.
 const aiContext=()=>{const m=MODULES[S.mod],x=EXPS[S.exp];
  return `${x.name}. ATURAN UTAMA, mengalahkan izin membahas topik apa pun: kamu asisten khusus praktikum modul "${m.name}" (${EXPIDS.filter(k=>EXPS[k].mod===S.mod).map(k=>EXPS[k].name).join('; ')}). Jawab semua pertanyaan tentang modul ini: semua percobaannya (tidak hanya yang sedang dibuka), konsep, rumus, data, soal, hitungan, dan penerapan sehari-hari. Di luar itu (modul optika lain, pelajaran lain, foto soal lain) jangan jawab isinya: tolak sopan dalam 1-2 kalimat, arahkan ke halaman AXIOM AI di beranda, lalu beri satu contoh pertanyaan modul ini. ${LANG==='en'?'Always answer in English, including refusals':'Selalu pakai bahasa penanya'}`+
@@ -479,7 +502,7 @@ const labChat=mountChat($('labChat'),{
  placeholder:'Tanya apa saja…',
  chips:['Jelaskan percobaan ini','Hitung dengan nilai sekarang','Buatkan 3 soal latihan','Rumus pentingnya apa saja?'],
  context:aiContext,
- fallback:q=>aiReply(q).replace(t('— asisten lokal · berbasis konsep eksperimen'),t('— AI online tidak tersedia, memakai asisten lokal'))});
+ fallback:q=>aiReply(q).replace(t('Asisten lokal'),t('AI online tidak tersedia, memakai asisten lokal'))});
 
 /* ================= RIWAYAT PER EKSPERIMEN ================= */
 const HISTCOLS=tr({

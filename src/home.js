@@ -99,25 +99,25 @@ const HERO_DATA={
  refraction:{
   field:'Optika Geometri',
   title:'Pembiasan<br><span>Cahaya</span>',
-  desc:'Mengapa sedotan terlihat patah di dalam gelas berisi air? Amati pembelokan sinar lintas medium, dispersi prisma, hingga lensa optik.',
+  desc:'Mengapa sedotan terlihat patah di dalam gelas berisi air? Amati pembiasan, dispersi prisma, dan lensa.',
   cta:'Mulai Bereksperimen'
  },
  instruments:{
   field:'Optika Geometri',
   title:'Alat<br><span>Optik</span>',
-  desc:'Bagaimana lup, mikroskop, dan teropong membuat benda tampak lebih besar, dan bagaimana lubang jarum membentuk bayangan? Selidiki perbesaran anguler, akomodasi mata, dan ketajaman kamera obscura.',
+  desc:'Bagaimana lup, mikroskop, dan teropong membuat benda tampak lebih besar? Selidiki juga kamera obscura.',
   cta:'Mulai Bereksperimen'
  },
  diffraction:{
   field:'Optika Fisis',
   title:'Kisi<br><span>Difraksi</span>',
-  desc:'Bagaimana celah mikroskopis memecah berkas laser menjadi pola terang-gelap? Eksplorasi difraksi celah tunggal, kisi monokromatik, dan spektrometer.',
+  desc:'Bagaimana celah sempit mengubah laser menjadi pola terang-gelap? Selidiki celah tunggal, kisi, dan spektrometer.',
   cta:'Mulai Bereksperimen'
  },
  interference:{
   field:'Optika Fisis',
   title:'Interferensi<br><span>Cahaya</span>',
-  desc:'Apa yang terjadi ketika dua gelombang cahaya koheren saling bertemu? Eksplorasi celah ganda Young, lapisan tipis anti-refleksi, dan cincin Newton.',
+  desc:'Apa yang terjadi ketika dua gelombang cahaya bertemu? Selidiki celah ganda Young, lapisan tipis, dan cincin Newton.',
   cta:'Mulai Bereksperimen'
  }
 };

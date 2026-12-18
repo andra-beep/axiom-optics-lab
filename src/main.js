@@ -15,6 +15,7 @@ import {startChallenge,checkChallenge} from './challenge.js';
 import {openPanel,closePanel,renderCalc,renderAIHead,renderDataTable,expGraph,expData,clrData,doCalc,expHist,clrHist} from './panels.js';
 import {mountChat} from './ai.js';
 import {toggleRec,snapShot} from './recorder.js';
+import {showModHelp} from './help.js';
 import './shortcuts.js';
 import './info.js';
 
@@ -41,7 +42,7 @@ import {elkpdGoAct} from './elkpd.js';
 Object.assign(window,{
  enterLab,enterActiveMod,askMode,chooseMode,toggleFS,goHome,toggleDrawerLab,togglePop,
  openPanel,closePanel,resetRun,playPause,stepFrame,
- showKeys,toggleRec,toggleSnd,showTutor,hideOvl,showOvl,
+ showKeys,showModHelp,toggleRec,toggleSnd,showTutor,hideOvl,showOvl,
  startChallenge,checkChallenge,closeConsole,
  expGraph,expData,clrData,doCalc,expHist,clrHist,
  modEnter,moveMod,setExp,resetParams,toast,toggleLang,snapShot,elkpdGoAct});

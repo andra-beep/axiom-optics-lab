@@ -33,28 +33,28 @@ export function resetRun(silent){
 export function analyzeExp(){
  const p=P(),e=S.exp;let txt='',mis='',hit=null;
  if(e==='DATAR'){
-  txt=t('Konstruksi bayangan cermin datar: bayangan bersifat MAYA, TEGAK, SAMA BESAR — jarak bayangan s′ = s = {a} m, tinggi h′ = h = {b} m, terletak simetris di belakang cermin. Satu baris data masuk Tabel Data.',{a:fmt(p.s,1),b:fmt(p.h,1)});
-  if(S.o.viewer)mis=datarFull(p)?t('Mata pengamat (puncak benda) melihat bayangan seluruh tubuhnya di cermin.'):t('Sebagian bayangan tubuh tidak terlihat oleh mata — sinar dari kaki memantul di bawah tepi cermin.');
+  txt=t('Bayangan MAYA, TEGAK, SAMA BESAR: s′ = s = {a} m dan h′ = h = {b} m.',{a:fmt(p.s,1),b:fmt(p.h,1)});
+  if(S.o.viewer)mis=datarFull(p)?t('Mata pengamat (puncak benda) melihat bayangan seluruh tubuhnya di cermin.'):t('Sebagian bayangan tubuh tidak terlihat: sinar dari kaki memantul di bawah tepi cermin.');
  }
  else if(e==='SNELLIUS'){
   const c=snellCalc(p);
   if(c.tir&&hideTc()){
-   txt=t('Pemantulan Internal Total (TIR): pada sudut datang θ₁ = {a}°, tidak ada sinar bias yang keluar ke medium 2 — seluruh berkas dipantulkan sempurna.',{a:fmt(c.th1,0)});
+   txt=t('Pemantulan Internal Total (TIR): pada θ₁ = {a}° tidak ada sinar bias, seluruh berkas dipantulkan.',{a:fmt(c.th1,0)});
    mis='Sudut kritis disembunyikan: temukan sendiri batasnya dari datamu.';
   }else if(c.tir){
-   txt=t('Pemantulan Internal Total (TIR): karena n₁ ({a}) > n₂ ({b}) dan sudut datang θ₁ = {c}° melebihi sudut kritis θc = {d}°, tidak ada sinar bias yang keluar ke medium 2 — seluruh berkas dipantulkan sempurna dengan θᵣ = {e}°.',{a:fmt(c.n1,2),b:fmt(c.n2,2),c:fmt(c.th1,0),d:fmt(c.thC,2),e:fmt(c.th1,0)});
+   txt=t('Pemantulan Internal Total (TIR): n₁ ({a}) > n₂ ({b}) dan θ₁ = {c}° melebihi sudut kritis θc = {d}°, jadi seluruh berkas dipantulkan dengan θᵣ = {e}°.',{a:fmt(c.n1,2),b:fmt(c.n2,2),c:fmt(c.th1,0),d:fmt(c.thC,2),e:fmt(c.th1,0)});
    mis='Aplikasi nyata: prinsip pemantulan internal total ini digunakan pada kabel serat optik dan berlian.';
   }else{
    const arah=t(c.n2>c.n1?'mendekati garis normal (medium lebih rapat)':c.n2<c.n1?'menjauhi garis normal (medium kurang rapat)':'lurus tanpa pembelokan (n₁ = n₂)');
    txt=t('Hukum Snellius: n₁ sin {a}° = n₂ sin θ₂ → diperoleh sudut bias θ₂ = {b}°. Sinar dibiaskan {c}.',{a:fmt(c.th1,0),b:fmt(c.th2,2),c:arah});
-   if(c.thC!==null&&!hideTc())mis=t('Catatan: Sudut kritis batas medium ini adalah θc = {a}°. Naikkan θ₁ di atas {b}° untuk mengamati TIR.',{a:fmt(c.thC,2),b:fmt(c.thC,1)});
+   if(c.thC!==null&&!hideTc())mis=t('Sudut kritis batas medium ini adalah θc = {a}°. Naikkan θ₁ di atas {b}° untuk mengamati TIR.',{a:fmt(c.thC,2),b:fmt(c.thC,1)});
   }
  }
  else if(e==='PRISMA'){
   const c=prismCalc(p);
   if(c.tir){
    txt=t('Pada sudut datang θ₁ = {a}° dan prisma β = {b}° (n = {c}), sudut datang di sisi keluar (r₂ = {d}°) melampaui sudut kritis kaca → sinar mengalami pemantulan internal di dalam prisma.',{a:fmt(c.th1,0),b:c.beta,c:fmt(c.n,2),d:fmt(c.r2,1)});
-   mis='Catatan: Perbesar sudut datang θ₁ atau perkecil sudut pembias β agar sinar dapat menembus keluar sisi kanan prisma.';
+   mis='Perbesar sudut datang θ₁ atau perkecil sudut pembias β agar sinar dapat menembus keluar sisi kanan prisma.';
   }else{
    txt=t('Pembiasan prisma (β = {a}°, n = {b}): sinar datang θ₁ = {c}° dibiaskan di dalam kaca (r₁ = {d}°, r₂ = {e}°) dan keluar dengan sudut θ₂ = {f}°. Total pembelokan sudut deviasi δ = {g}° (deviasi minimum δmin = {h}°).',{a:c.beta,b:fmt(c.n,2),c:fmt(c.th1,0),d:fmt(c.r1,1),e:fmt(c.r2,1),f:fmt(c.th2,2),g:fmt(c.dev,2),h:fmt(c.devMin,2)});
    if(!S.o.disp)mis='Tips: Aktifkan overlay "Dispersi cahaya putih" di panel Parameter untuk melihat penguraian spektrum merah hingga ungu.';
@@ -66,23 +66,23 @@ export function analyzeExp(){
   const preset=S.presetMap[e];
   const nm=preset&&PRESET_NAMES[preset]?PRESET_NAMES[preset]:EXPS[e].short;
   if(c.inf){
-   txt=t('{a}: s = f = {b} m → s′ = ∞. Sinar bias keluar SEJAJAR sumbu utama — bayangan terbentuk di tak hingga.',{a:nm,b:fmt(p.f,2)});
-   mis='Catatan: Ketika benda berada tepat di titik fokus F₁ lensa cembung, berkas bias menjadi sejajar (kolimator).';
+   txt=t('{a}: s = f = {b} m → s′ = ∞. Sinar bias sejajar, bayangan di tak hingga.',{a:nm,b:fmt(p.f,2)});
+   mis='Ketika benda berada tepat di titik fokus F₁ lensa cembung, berkas bias menjadi sejajar (kolimator).';
   }else{
    const nm2=t(c.real?'NYATA':'MAYA')+', '+t(c.tegak?'TEGAK':'TERBALIK')+', '+c.size+' ('+fmt(Math.abs(c.M),2)+'×)';
    txt=t('{a}: s = {b} m, f = {c}{d} m → s′ = {e} m ({f} lensa). M = −s′/s = {g}. Bayangan: {h}. h′ = {i} m.',{a:nm,b:fmt(p.s,1),c:concave?'−':'',d:fmt(c.fAbs,2),e:fmt(c.sPrime,2),f:c.real?t('di kanan / belakang'):t('di kiri / depan'),g:fmt(c.M,3),h:nm2,i:fmt(c.hp,2)});
-   if(concave)mis='Catatan: Lensa cekung selalu menghasilkan bayangan maya, tegak, diperkecil di depan lensa — digunakan untuk mengoreksi rabun jauh (miopi).';
-   else if(p.s<p.f)mis='Catatan: s < f pada lensa cembung menghasilkan bayangan maya, tegak, diperbesar di depan lensa — prinsip kerja lup (kaca pembesar).';
+   if(concave)mis='Lensa cekung selalu menghasilkan bayangan maya, tegak, diperkecil. Dipakai pada kacamata miopi.';
+   else if(p.s<p.f)mis='s < f: bayangan maya, tegak, diperbesar. Ini prinsip kerja lup.';
   }
  }
  else if(e==='LUP'){
   const c=lupCalc(p);
   if(c.state==='nyata'){
    txt=t('Lup f = {a} cm dengan benda s = {b} cm (> f): bayangan NYATA terbalik di belakang lensa (s′ = {c} cm). Lensa tidak berfungsi sebagai lup.',{a:fmt(c.f,1),b:fmt(c.s,2),c:fmt(c.sPrime,2)});
-   mis='Catatan: Lup bekerja bila benda diletakkan di antara lensa dan titik fokus (s ≤ f).';
+   mis='Lup bekerja bila benda diletakkan di antara lensa dan titik fokus (s ≤ f).';
   }else if(c.inf){
    txt=t('Tanpa akomodasi: benda di titik fokus (s = f = {a} cm) → sinar masuk mata sejajar, bayangan di tak hingga, mata rileks. Perbesaran anguler M = Sn/f = {b}/{a} = {c}×.',{a:fmt(c.f,1),b:fmt(c.Sn,0),c:fmt(c.Ma,2)});
-   mis=t('Bandingkan dengan akomodasi maksimum: M = Sn/f + 1 = {a}× — lebih besar, tetapi mata cepat lelah.',{a:fmt(c.Mmaks,2)});
+   mis=t('Akomodasi maksimum: M = Sn/f + 1 = {a}×, lebih besar tetapi mata cepat lelah.',{a:fmt(c.Mmaks,2)});
   }else{
    txt=t('Lup f = {a} cm, s = {b} cm → bayangan maya, tegak, diperbesar pada {c} cm di depan lensa (s′ = {d} cm). Perbesaran anguler M = Sn/s = {e}/{b} = {f}×. {g}.',{a:fmt(c.f,1),b:fmt(c.s,2),c:fmt(c.x,1),d:fmt(c.sPrime,1),e:fmt(c.Sn,0),f:fmt(c.Ma,2),g:t(LUP_STATE[c.state])});
    if(c.state==='maks')mis=t('Akomodasi maksimum: M = Sn/f + 1 = {a} + 1 = {b}× (perbesaran terbesar lup ini).',{a:fmt(c.Mtanpa,2),b:fmt(c.Mmaks,2)});
@@ -94,7 +94,7 @@ export function analyzeExp(){
   const c=microCalc(p);
   if(!c.ok){
    txt=t('Benda diletakkan pada sob = {a} cm, tidak lebih jauh dari fokus objektif fob = {b} cm, sehingga objektif tidak membentuk bayangan nyata. Mikroskop tidak berfungsi.',{a:fmt(c.sob,1),b:hidden('fob')?'?':fmt(c.fob,1)});
-   mis='Catatan: Letakkan benda sedikit di luar fokus objektif (fob < sob < 2fob) agar bayangan objektif nyata dan diperbesar.';
+   mis='Letakkan benda sedikit di luar fokus objektif (fob < sob < 2fob) agar bayangan objektif nyata dan diperbesar.';
   }else{
    txt=t('Objektif fob = {a} cm, sob = {b} cm → s′ob = {c} cm, Mob = {d}×. Okuler fok = {e} cm ({f}) → sok = {g} cm, Mok = {h}×. Panjang tabung d = {i} cm. Perbesaran total M = Mob × Mok = {j}×; bayangan akhir maya dan terbalik terhadap benda.',
     {a:hidden('fob')?'?':fmt(c.fob,1),b:fmt(c.sob,1),c:fmt(c.spob,2),d:fmt(c.Mob,2),e:fmt(c.fok,1),f:t(c.maks?'akomodasi maksimum':'tanpa akomodasi'),g:fmt(c.sok,2),h:fmt(c.Mok,2),i:fmt(c.d,2),j:fmt(c.M,1)});
@@ -106,21 +106,21 @@ export function analyzeExp(){
   const c=obscuraCalc(p);
   txt=t('Lilin setinggi h = {h} cm pada jarak s = {s} cm dari lubang jarum membentuk bayangan nyata dan terbalik di layar s′ = {sp} cm: M = s′/s = {m}×, h′ = {hp} cm. Lubang D = {D} mm menghasilkan bercak buram B ≈ {B} mm (geometri {g} mm + difraksi {d} mm) → bayangan {k}.',
    {h:fmt(c.h,0),s:fmt(c.s,0),sp:fmt(c.sp,0),m:fmt(c.M,3),hp:fmt(Math.abs(c.hp),2),D:fmt(c.D,1),B:fmt(c.B,2),g:fmt(c.Bg,2),d:fmt(c.Bd,2),k:t(OBS_KET[c.ket]).toLowerCase()});
-  mis=Math.abs(c.D-c.Dopt)<.1?t('Catatan: D sudah mendekati diameter optimum {o} mm — bayangan paling tajam untuk s dan s′ ini.',{o:fmt(c.Dopt,2)})
-   :c.D>c.Dopt?t('Catatan: Lubang lebih besar dari optimum ({o} mm): bayangan terang tetapi buram karena berkas dari tiap titik benda melebar. Perkecil D.',{o:fmt(c.Dopt,2)})
-   :t('Catatan: Lubang lebih kecil dari optimum ({o} mm): difraksi mulai membuat bayangan buram dan bayangan juga redup. Perbesar D.',{o:fmt(c.Dopt,2)});
+  mis=Math.abs(c.D-c.Dopt)<.1?t('D mendekati diameter optimum {o} mm, bayangan paling tajam.',{o:fmt(c.Dopt,2)})
+   :c.D>c.Dopt?t('Lubang lebih besar dari optimum ({o} mm): bayangan terang tetapi buram karena berkas dari tiap titik benda melebar. Perkecil D.',{o:fmt(c.Dopt,2)})
+   :t('Lubang lebih kecil dari optimum ({o} mm): difraksi mulai membuat bayangan buram dan bayangan juga redup. Perbesar D.',{o:fmt(c.Dopt,2)});
  }
  else if(e==='TEROPONG'){
   const c=teleCalc(p);
   if(!c.ok){
-   txt=t('Pada akomodasi maksimum, okuler cekung harus berada {s} cm di depan bayangan objektif — lebih jauh dari panjang fokus objektif fob = {f} cm. Teropong panggung ini tidak dapat dibentuk.',{s:fmt(c.sok,2),f:fmt(c.fob,0)});
-   mis='Catatan: Perbesar fob atau perkecil fok.';
+   txt=t('Teropong tidak terbentuk: okuler cekung harus berada {s} cm di depan bayangan objektif, melebihi fob = {f} cm.',{s:fmt(c.sok,2),f:fmt(c.fob,0)});
+   mis='Perbesar fob atau perkecil fok.';
   }else{
    txt=t('{j}: fob = {a} cm, fok = {b} cm ({m}) → |sok| = {s} cm, perbesaran anguler M = fob/|sok| = {M}×. Benda yang tampak dengan sudut α = {al}° terlihat dengan sudut β = {be}°. Panjang teropong d = {d} cm; bayangan akhir {o}.',
     {j:t(TELE_JENIS[c.jenis]),a:fmt(c.fob,0),b:fmt(c.fok,1),m:t(c.maks?'akomodasi maksimum':'tanpa akomodasi'),s:fmt(c.sok,2),M:fmt(c.M,1),al:fmt(c.al,1),be:fmt(c.beta,1),d:fmt(c.d,2),o:t(c.tegak?'tegak':'terbalik')});
-   mis=c.jenis==='bintang'?'Catatan: Bayangan terbalik tidak menjadi masalah untuk mengamati bintang. Untuk benda di bumi dipakai lensa pembalik (teropong bumi) atau okuler cekung (teropong panggung).'
-    :c.jenis==='bumi'?t('Catatan: Lensa pembalik membalik bayangan tanpa mengubah perbesaran, tetapi menambah panjang teropong sebesar 4fp = {p} cm.',{p:fmt(4*c.fp,1)})
-    :'Catatan: Okuler cekung diletakkan sebelum bayangan objektif terbentuk, sehingga bayangan tegak dan teropong lebih pendek, tetapi medan pandangnya sempit.';
+   mis=c.jenis==='bintang'?'Bayangan terbalik tidak menjadi masalah untuk mengamati bintang. Untuk benda di bumi dipakai lensa pembalik (teropong bumi) atau okuler cekung (teropong panggung).'
+    :c.jenis==='bumi'?t('Lensa pembalik membalik bayangan tanpa mengubah perbesaran, tetapi menambah panjang teropong sebesar 4fp = {p} cm.',{p:fmt(4*c.fp,1)})
+    :'Okuler cekung diletakkan sebelum bayangan objektif terbentuk, sehingga bayangan tegak dan teropong lebih pendek, tetapi medan pandangnya sempit.';
   }
  }
  else if(e==='CELAH_TUNGGAL'){
@@ -167,13 +167,13 @@ export function analyzeExp(){
   const c=curvedCalc(p,convex);
   const preset=S.presetMap[e];
   const nm=preset&&PRESET_NAMES[preset]?PRESET_NAMES[preset]:EXPS[e].short;
-  if(c.inf){txt=t('{a}: s = f = {b} m → s′ = ∞. Sinar-sinar pantul SEJAJAR — bayangan terbentuk di tak hingga.',{a:nm,b:fmt(p.R/2,2)});
-   mis='Catatan: Sinar pantul paralel satu sama lain — prinsip reflektor senter.';}
+  if(c.inf){txt=t('{a}: s = f = {b} m → s′ = ∞. Sinar pantul sejajar, bayangan di tak hingga.',{a:nm,b:fmt(p.R/2,2)});
+   mis='Ini prinsip reflektor senter.';}
   else{const nm2=t(c.real?'NYATA':'MAYA')+', '+t(c.tegak?'TEGAK':'TERBALIK')+', '+c.size+' ('+fmt(Math.abs(c.M),2)+'×)';
    txt=t('{a}: s={b} m, f={c} m → s′ = {d} m ({e} cermin). M = −s′/s = {f}. Bayangan: {g}. h′ = {h} m.',{a:nm,b:fmt(p.s,1),c:hideF()?'?':fmt(c.fAbs,2),d:fmt(c.sPrime,2),e:c.real?t('di depan'):t('di belakang'),f:fmt(c.M,3),g:nm2,h:fmt(c.hp,2)});
-   if(e==='CEMBUNG')mis='Catatan: Cermin cembung selalu menghasilkan bayangan maya, tegak, diperkecil.';
-   if(e==='CEKUNG'&&p.s<p.R/2)mis='Catatan: s < f membuat sinar pantul divergen sehingga terbentuk bayangan maya tegak diperbesar.';
-   if(S.o.noise)mis='Catatan: Mode noise aktif — titik rekaman mengandung ketidakpastian ±2%.';}}
+   if(e==='CEMBUNG')mis='Cermin cembung selalu menghasilkan bayangan maya, tegak, diperkecil.';
+   if(e==='CEKUNG'&&p.s<p.R/2)mis='s < f membuat sinar pantul divergen sehingga terbentuk bayangan maya tegak diperbesar.';
+   if(S.o.noise)mis='Mode noise aktif: data menyimpang hingga ±2%.';}}
  return{txt,mis,hit}}
 
 let typeIv=0;
@@ -273,7 +273,7 @@ export function finishRun(){
   const y1m=c.y1_mm!==null?noisy(c.y1_mm):null; // mode noise E-LKPD: y₁ dan lebar terang pusat terukur ±2%
   if(S.o.noise&&y1m!==null)r.txt+=t(' [noise] lebar terang pusat terukur = {a} mm → error {b}% terhadap teori.',{a:fmt(2*y1m,2),b:fmt(Math.abs(y1m/c.y1_mm-1)*100,1)});
   row={n:nextN,a:c.a_mm,lam:c.lam_nm,L:c.L,nz:S.o.noise||undefined,
-   y1:y1m!==null?fmt(y1m,2):'—',lebar:y1m!==null?fmt(2*y1m,2):'—'};
+   y1:y1m!==null?fmt(y1m,2):'-',lebar:y1m!==null?fmt(2*y1m,2):'-'};
  }
  else if(S.exp==='KISI_DIFRAKSI'){
   const c=gratingCalc(p);
@@ -283,7 +283,7 @@ export function finishRun(){
   });
   const o1=c.orders[1];
   row={n:nextN,N:c.N,d_um:fmt(c.d_um,2),lam:hidden('lam')?undefined:c.lam_nm,mys:hidden('lam'),L:c.L,mMax:c.mMax,
-   th1:o1?fmt(o1.th,2)+'°':'—',y1:o1?fmt(o1.y_cm,2)+' cm':'—'};
+   th1:o1?fmt(o1.th,2)+'°':'-',y1:o1?fmt(o1.y_cm,2)+' cm':'-'};
  }
  else if(S.exp==='SPEKTROMETER_KISI'){
   const c=spectroCalc(p);
@@ -292,8 +292,8 @@ export function finishRun(){
    S.pts.SPEKTROMETER_KISI.push({x:c.N,y:c.dy_cm});
   }
   row={n:nextN,N:c.N,m:c.mOrd,L:c.L,
-   thV:c.vLine.vis?fmt(c.vLine.th,1)+'°':'—',
-   thR:c.rLine.vis?fmt(c.rLine.th,1)+'°':'—',
+   thV:c.vLine.vis?fmt(c.vLine.th,1)+'°':'-',
+   thR:c.rLine.vis?fmt(c.rLine.th,1)+'°':'-',
    dy:c.fullVis?fmt(c.dy_cm,2)+' cm':t('Terpotong')};
  }
  else if(S.exp==='CELAH_GANDA'){
@@ -343,7 +343,7 @@ export function finishRun(){
   dispatchEvent(new Event('axiom:data-changed'));
   const g=LKPD[S.exp];
   if(S.appMode==='guided'&&g&&R.length===g.minRows&&!hasElkpd(S.mod)){ // modul ber-E-LKPD memakai langkah sendiri
-   toast(t('Target {n} data LKPD tercapai — lanjutkan ke tahap analisis',{n:g.minRows}));
+   toast(t('Target {n} data tercapai',{n:g.minRows}));
   }
  }
  store.set('pts',S.pts);store.set('ptsM',S.ptsM);
@@ -381,12 +381,12 @@ export function updateHUD(){
   cells+=`<div class="tchip g"><small>n₁ → n₂</small><b style="color:var(--ok)">${fmt(c.n1,2)} → ${hidden('n2')?'?':fmt(c.n2,2)}</b></div>
    <div class="tchip g"><small>θ₁ DATANG</small><b style="color:var(--acc2)">${fmt(c.th1,0)}°</b></div>
    <div class="tchip g"><small>θ₂ BIAS</small><b style="color:${c.tir?'var(--bad)':'var(--warn)'}">${c.tir?'TIR':fmt(c.th2,1)+'°'}</b></div>
-   <div class="tchip g"><small>SUDUT KRITIS θc</small><b style="color:var(--acc)">${hideTc()?'?':c.thC!==null?fmt(c.thC,1)+'°':'—'}</b></div>`}
+   <div class="tchip g"><small>SUDUT KRITIS θc</small><b style="color:var(--acc)">${hideTc()?'?':c.thC!==null?fmt(c.thC,1)+'°':'-'}</b></div>`}
  else if(e==='PRISMA'){const c=prismCalc(p);
   cells+=`<div class="tchip g"><small>PRISMA (β · n)</small><b style="color:var(--ok)">${c.beta}° · ${fmt(c.n,2)}</b></div>
    <div class="tchip g"><small>θ₁ → θ₂</small><b style="color:var(--acc2)">${fmt(c.th1,0)}° → ${c.tir?'TIR':fmt(c.th2,1)+'°'}</b></div>
    <div class="tchip g"><small>DEVIASI δ</small><b style="color:var(--warn)">${c.tir?'TIR':fmt(c.dev,1)+'°'}</b></div>
-   <div class="tchip g"><small>δ MINIMUM</small><b style="color:var(--acc)">${c.devMin!==null?fmt(c.devMin,1)+'°':'—'}</b></div>`}
+   <div class="tchip g"><small>δ MINIMUM</small><b style="color:var(--acc)">${c.devMin!==null?fmt(c.devMin,1)+'°':'-'}</b></div>`}
  else if(e==='LENSA_CEMBUNG'||e==='LENSA_CEKUNG'){const concave=e==='LENSA_CEKUNG';
   const c=lensCalc(p,concave);
   cells+=`<div class="tchip g"><small>FOKUS f</small><b style="color:var(--ok)">${concave?'−':''}${fmt(p.f,1)} m</b></div>
@@ -399,7 +399,7 @@ export function updateHUD(){
   const col={tanpa:'var(--ok)',maks:'var(--ok)',sebagian:'var(--acc)',dekat:'var(--bad)',nyata:'var(--bad)'}[c.state];
   cells+=`<div class="tchip g"><small>FOKUS f · s</small><b style="color:var(--ok)">${fmt(c.f,1)} · ${fmt(c.s,2)} cm</b></div>
    <div class="tchip g"><small>BAYANGAN DARI MATA</small><b style="color:var(--acc2)">${c.state==='nyata'?t('nyata'):c.inf?'∞':fmt(c.x,1)+' cm'}</b></div>
-   <div class="tchip g"><small>M = Sn/s</small><b style="color:var(--warn)">${c.Ma===null?'—':fmt(c.Ma,2)+'×'}</b></div>
+   <div class="tchip g"><small>M = Sn/s</small><b style="color:var(--warn)">${c.Ma===null?'-':fmt(c.Ma,2)+'×'}</b></div>
    <div class="tchip g"><small>MATA</small><b style="color:${col}">${t({tanpa:'RILEKS',maks:'AKOMODASI MAKS',sebagian:'AKOMODASI',dekat:'KABUR',nyata:'BUKAN LUP'}[c.state])}</b></div>`}
  else if(e==='MIKROSKOP'){const c=microCalc(p);
   cells+=`<div class="tchip g"><small>FOKUS fob · fok</small><b style="color:var(--ok)">${hidden('fob')?'?':fmt(c.fob,1)} · ${fmt(c.fok,1)} cm</b></div>`;
@@ -420,17 +420,17 @@ export function updateHUD(){
    <div class="tchip g"><small>BAYANGAN</small><b style="color:var(--ok)">${t(c.tegak?'TEGAK':'TERBALIK')}</b></div>`}
  else if(e==='CELAH_TUNGGAL'){const c=singleSlitCalc(p);
   cells+=`<div class="tchip g"><small>CELAH a · λ</small><b style="color:var(--ok)">${fmt(c.a_mm,2)} mm · ${c.lam_nm} nm</b></div>
-   <div class="tchip g"><small>GELAP KE-1 (θ₁)</small><b style="color:var(--acc2)">${c.th1!==null?fmt(c.th1,2)+'°':'—'}</b></div>
-   <div class="tchip g"><small>JARAK y₁</small><b style="color:var(--warn)">${c.y1_mm!==null?fmt(c.y1_mm,2)+' mm':'—'}</b></div>
-   <div class="tchip g"><small>LEBAR PUSAT (2y₁)</small><b style="color:var(--acc)">${c.width_mm!==null?fmt(c.width_mm,2)+' mm':'—'}</b></div>`}
+   <div class="tchip g"><small>GELAP KE-1 (θ₁)</small><b style="color:var(--acc2)">${c.th1!==null?fmt(c.th1,2)+'°':'-'}</b></div>
+   <div class="tchip g"><small>JARAK y₁</small><b style="color:var(--warn)">${c.y1_mm!==null?fmt(c.y1_mm,2)+' mm':'-'}</b></div>
+   <div class="tchip g"><small>LEBAR PUSAT (2y₁)</small><b style="color:var(--acc)">${c.width_mm!==null?fmt(c.width_mm,2)+' mm':'-'}</b></div>`}
  else if(e==='KISI_DIFRAKSI'){const c=gratingCalc(p);const o1=c.orders[1];
   cells+=`<div class="tchip g"><small>KONSTANTA d</small><b style="color:var(--ok)">${fmt(c.d_um,2)} μm</b></div>
-   <div class="tchip g"><small>SUDUT ORDE 1 (θ₁)</small><b style="color:var(--acc2)">${o1?fmt(o1.th,2)+'°':'—'}</b></div>
-   <div class="tchip g"><small>${t('JARAK y₁')} (L=${fmt(c.L,1)}m)</small><b style="color:var(--warn)">${o1?fmt(o1.y_cm,2)+' cm':'—'}</b></div>
+   <div class="tchip g"><small>SUDUT ORDE 1 (θ₁)</small><b style="color:var(--acc2)">${o1?fmt(o1.th,2)+'°':'-'}</b></div>
+   <div class="tchip g"><small>${t('JARAK y₁')} (L=${fmt(c.L,1)}m)</small><b style="color:var(--warn)">${o1?fmt(o1.y_cm,2)+' cm':'-'}</b></div>
    <div class="tchip g"><small>ORDE MAKS (m_max)</small><b style="color:var(--acc)">${t('{n} orde',{n:c.mMax})}</b></div>`}
  else if(e==='SPEKTROMETER_KISI'){const c=spectroCalc(p);
   cells+=`<div class="tchip g"><small>KISI · ORDE</small><b style="color:var(--ok)">${c.N} ${t('grs/mm')} · m=${c.mOrd}</b></div>
-   <div class="tchip g"><small>θ UNGU → MERAH</small><b style="color:var(--acc2)">${c.vLine.vis?fmt(c.vLine.th,1)+'°':'—'} → ${c.rLine.vis?fmt(c.rLine.th,1)+'°':'—'}</b></div>
+   <div class="tchip g"><small>θ UNGU → MERAH</small><b style="color:var(--acc2)">${c.vLine.vis?fmt(c.vLine.th,1)+'°':'-'} → ${c.rLine.vis?fmt(c.rLine.th,1)+'°':'-'}</b></div>
    <div class="tchip g"><small>LEBAR PITA Δy</small><b style="color:var(--warn)">${c.fullVis?fmt(c.dy_cm,2)+' cm':'Terpotong'}</b></div>
    <div class="tchip g"><small>TUMPANG TINDIH</small><b style="color:${c.overlap?'var(--bad)':'var(--ok)'}">${c.overlap?'YA (m & m+1)':'TIDAK'}</b></div>`}
  else if(e==='CELAH_GANDA'){const c=youngCalc(p);

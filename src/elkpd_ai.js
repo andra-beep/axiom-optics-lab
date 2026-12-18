@@ -5,6 +5,7 @@
    Bila AI gagal/tidak ada, localCheck memberi daftar periksa berbasis aturan (tanpa tingkat).
    ============================================================ */
 import {AI_URL} from './config.js';
+import {noDash} from './core.js';
 import {LANG,t} from './i18n.js';
 
 export const FB_MIN=15; // kata minimal sebelum boleh minta umpan balik
@@ -21,7 +22,7 @@ export async function askFeedback(items){
  const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(60000),
   body:JSON.stringify({mode:'feedback',lang:LANG==='en'?'en':'id',items})});
  if(!r.ok)throw new Error('http_'+r.status);
- return r.json();
+ return JSON.parse(noDash(await r.text()));
 }
 
 // Pemeriksa cadangan (dokumen rubrik, bagian "Pemeriksa cadangan tanpa AI"); ns = nomor data yang ada di tabel siswa.

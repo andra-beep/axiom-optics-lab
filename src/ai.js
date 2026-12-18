@@ -6,7 +6,7 @@ import {Marked} from 'marked';
 import markedKatex from 'marked-katex-extension';
 import DOMPurify from 'dompurify';
 import 'katex/dist/katex.min.css';
-import {store,sfx,toast} from './core.js';
+import {store,sfx,toast,noDash} from './core.js';
 import {icon} from './icons.js';
 import {AI_URL} from './config.js';
 import {t} from './i18n.js'; // isi .chat-msgs tidak diterjemahkan otomatis
@@ -23,7 +23,7 @@ DOMPurify.addHook('afterSanitizeAttributes',n=>{if(n.tagName==='A'){n.setAttribu
 // \[..\] dan \(..\) diubah ke $$..$$ / $..$ supaya ikut dirender KaTeX
 const texDelims=t=>t.replace(/\\\[([\s\S]+?)\\\]/g,(_,x)=>`$$${x}$$`).replace(/\\\((.+?)\\\)/g,(_,x)=>`$${x}$`);
 // jawaban AI tidak tepercaya: Markdown + LaTeX dirender lalu disaring DOMPurify
-export const renderMd=t=>DOMPurify.sanitize(md.parse(texDelims(t)));
+export const renderMd=t=>DOMPurify.sanitize(md.parse(texDelims(noDash(t))));
 
 // Foto HP bisa belasan MB; kecilkan ke sisi terpanjang 1600 px (teks soal tetap terbaca) dalam JPEG.
 async function shrinkImage(file){
@@ -120,7 +120,7 @@ export function mountChat(root,o){
   foot.innerHTML=`<small>AXIOM AI · ${modelLabel(model)}</small>${cut&&!stopped?`<button class="retry" title="${t('Kirim ulang pertanyaan')}">${t('Ulangi')}</button>`:''}<button class="copy" title="${t('Salin jawaban')}">${icon('copy',12)}<span>${t('Salin')}</span></button>`;
   const re=foot.querySelector('.retry');
   if(re)re.onclick=()=>{if(ctrl)return;re.remove();image=img;if(img){att.querySelector('img').src=img.url;att.hidden=false}ta.value=text;go()};
-  foot.querySelector('.copy').onclick=()=>navigator.clipboard.writeText(out).then(()=>toast('Jawaban disalin'),()=>toast('Gagal menyalin'));
+  foot.querySelector('.copy').onclick=()=>navigator.clipboard.writeText(noDash(out)).then(()=>toast('Jawaban disalin'),()=>toast('Gagal menyalin'));
   b.appendChild(foot);
   if(nearBottom())msgs.scrollTop=1e9}
 

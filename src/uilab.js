@@ -43,7 +43,7 @@ export function renderExpList(){
  const curMod=S.mod||0;
  const modExps=EXPIDS.filter(id=>(EXPS[id].mod||0)===curMod);
  const ptEl=document.querySelector('#pMode .pt');
- if(ptEl)ptEl.textContent=t('PILIH PERCOBAAN')+' — '+MODULES[curMod].name.toUpperCase();
+ if(ptEl)ptEl.textContent=t('PILIH PERCOBAAN')+' · '+MODULES[curMod].name.toUpperCase();
 
  $('expList').innerHTML=modExps.map((id,idx)=>{const e=EXPS[id];
   return`<button class="mi ${id===S.exp?'on':''}" data-e="${id}">
@@ -218,7 +218,7 @@ export function renderLKPD(){
   <div class="lkHead">
    <span class="lkTag">${t('LKPD TERBIMBING · TAHAP {i}/{n}',{i:idx+1,n:guide.steps.length})}</span>
    <span class="lkBadge ${done?'done':''}">${done?t('SELESAI')+' · ':''}Data: ${recCount}/${guide.minRows}</span>
-   <button class="lkMinBtn" id="lkCollapse" title="Perkecil">—</button>
+   <button class="lkMinBtn" id="lkCollapse" title="Perkecil">−</button>
   </div>
   <div class="lkTitle">${step.t}</div>
   <div class="lkText">${step.d}</div>
@@ -251,6 +251,6 @@ export function setExp(id,silent){
   if(!store.get('tut_'+id,false)){store.set('tut_'+id,true);setTimeout(showTutor,650)}}}
 
 export function showTutor(){
- $('tutTitle').textContent='Tutorial — '+EXPS[S.exp].name;
+ $('tutTitle').textContent=EXPS[S.exp].name;
  $('tutText').textContent=EXPS[S.exp].tutorial;
  showOvl('ovlTutor')}

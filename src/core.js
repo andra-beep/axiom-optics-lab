@@ -16,6 +16,9 @@ function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){MEM[k]=v}}
 export const store={get(k,d){const v=lsGet(k);if(v===null)return d;try{return JSON.parse(v)}catch(e){return d}},
              set(k,v){lsSet(k,JSON.stringify(v))}};
 
+// Pemilik proyek tidak mau tanda pisah panjang di teks mana pun, termasuk jawaban AI.
+export const noDash=s=>s.replace(/(^|\|)([ \t]*)—/gm,'$1$2-').replace(/[ \t]*—[ \t]*/g,', ');
+
 export function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');
  clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2400)}
 export function showOvl(id){$(id).classList.add('show')}
