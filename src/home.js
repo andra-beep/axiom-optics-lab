@@ -232,7 +232,7 @@ function renderShowcase(instant,dir=1){
  homeEl.style.setProperty('--hm-p2',m.p2);
  homeEl.style.setProperty('--dir',String(dir));
 
- const hero=$('heroStage'),bg=$('hpBg');
+ const hero=$('heroStage');
  const applyContent=()=>{
   $('heroTag').textContent=`${m.tag} · ${info.field}`;
   $('heroTitle').innerHTML=info.title||m.name;
@@ -241,8 +241,6 @@ function renderShowcase(instant,dir=1){
   cta.classList.toggle('locked',!m.live);
   $('hpStartTxt').textContent=m.live?(info.cta||'Mulai Bereksperimen'):'Segera Hadir';
   $('hpStartIco').innerHTML=icon(m.live?'arrowRight':'lock',15);
-  bg.innerHTML=OPTICAL_ART[m.orb]||OPTICAL_ART.reflection;
-  bg.classList.remove('ignite');void bg.offsetWidth;bg.classList.add('ignite');
  };
 
  buildRail();
@@ -395,7 +393,7 @@ export function goHome(){
  show(PAGES[location.hash]||'exp');
 }
 
-// lapisan latar (nebula/ilustrasi) lebih lebar dari layar; overflow-x:hidden masih bisa tergeser lewat fokus/anchor → kunci ke 0
+// lapisan latar (nebula) lebih lebar dari layar; overflow-x:hidden masih bisa tergeser lewat fokus/anchor → kunci ke 0
 $('home').addEventListener('scroll',e=>{if(e.target.scrollLeft)e.target.scrollLeft=0});
 // Halaman di dalam beranda (header sama): #/ = Eksperimen, #/ai, #/panduan, #/tentang
 const PAGES={'#/ai':'ai','#/panduan':'panduan','#/tentang':'tentang','#/lkpd':'lkpd'};
