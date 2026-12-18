@@ -242,11 +242,11 @@ export function drawCharts(){
     <div class="stat"><small>θ₁ ORDE 1</small><b style="color:var(--warn)">${o1?fmt(o1.th,2)+'°':'—'}</b></div>
     <div class="stat"><small>ORDE MAKS</small><b style="color:var(--acc2)">${gc.mMax}</b></div>`;
   const slope=(gc.lam_nm*1e-9)/gc.d_m;
-  scatterChart($('ch1'),'orde m','sin θₘ',6,0,1,x=>slope*x<=1?slope*x:null,S.pts.KISI_DIFRAKSI);
+  scatterChart($('ch1'),'orde m','sin θₘ',6,0,1,hidden('lam')?null:x=>slope*x<=1?slope*x:null,S.pts.KISI_DIFRAKSI);
   const F2=chartFrame($('ch2'));
   if(F2){const{c,W,H}=F2;c.clearRect(0,0,W,H);
    c.fillStyle='rgba(148,166,195,.7)';c.textAlign='center';c.font='10px JetBrains Mono';
-   c.fillText(t('Gradien garis')+' = λ / d = '+fmt(slope,4),W/2,H/2)}}
+   c.fillText(hidden('lam')?t('Gradien garis = λ / d — temukan λ dari datamu'):t('Gradien garis')+' = λ / d = '+fmt(slope,4),W/2,H/2)}}
  else if(e==='SPEKTROMETER_KISI'){
   const spc=spectroCalc(p);
   $('gStats').innerHTML=
@@ -359,7 +359,7 @@ export function expGraph(){
  else if(e==='TEROPONG')rows=[t('no;jenis;fob_cm;fok_cm;sok_cm;d_cm;M;mode;bayangan'),...R.map(r=>`${r.n};${r.jenis};${fmt(r.fob,0)};${fmt(r.fok,1)};${fmt(r.sok,2)};${fmt(r.d,2)};${fmt(r.M,1)};${r.mode};${r.bay}`)];
  else if(e==='MIKROSKOP')rows=[t('no;fob_cm;fok_cm;sob_cm;spob_cm;d_cm;Mob;Mok;M;mode'),...R.map(r=>`${r.n};${r.fob==null?'?':fmt(r.fob,1)};${fmt(r.fok,1)};${fmt(r.sob,1)};${fmt(r.spob,2)};${fmt(r.d,2)};${fmt(r.Mob,2)};${fmt(r.Mok,2)};${fmt(r.M,1)};${r.mode}`)];
  else if(e==='CELAH_TUNGGAL')rows=[t('no;a_mm;lam_nm;L_m;y1_mm;lebar_pusat_mm'),...R.map(r=>`${r.n};${r.a};${r.lam};${r.L};${r.y1};${r.lebar}`)];
- else if(e==='KISI_DIFRAKSI')rows=[t('no;N_grs_mm;d_um;lam_nm;theta1;y1'),...R.map(r=>`${r.n};${r.N};${r.d_um};${r.lam};${r.th1};${r.y1}`)];
+ else if(e==='KISI_DIFRAKSI')rows=[t('no;N_grs_mm;d_um;lam_nm;theta1;y1'),...R.map(r=>`${r.n};${r.N};${r.d_um};${r.lam??'?'};${r.th1};${r.y1}`)];
  else if(e==='SPEKTROMETER_KISI')rows=[t('no;N_grs_mm;orde_m;theta_ungu;theta_merah;lebar_pita'),...R.map(r=>`${r.n};${r.N};${r.m};${r.thV};${r.thR};${r.dy}`)];
  else if(e==='CELAH_GANDA')rows=[t('no;d_mm;lam_nm;L_m;dy_mm;yg1_mm'),...R.map(r=>`${r.n};${r.d};${r.lam};${r.L};${r.dy};${r.yg1}`)];
  else if(e==='LAPISAN_TIPIS')rows=[t('no;n;d_nm;lam_nm;opd_nm;status'),...R.map(r=>`${r.n};${r.nf};${r.d};${r.lam};${r.opd};${r.status}`)];

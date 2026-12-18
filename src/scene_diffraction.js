@@ -3,7 +3,7 @@
    ============================================================ */
 import {t} from './i18n.js';
 import {fmt,clamp,DEG} from './core.js';
-import {S,P} from './state.js';
+import {S,P,hidden} from './state.js';
 import {singleSlitCalc,gratingCalc,spectroCalc,wavelengthToHex} from './physics.js';
 const uw=W=>W<600?W-78:W; // lebar terpakai: di HP menu kanan menutupi ±78 px
 
@@ -130,7 +130,7 @@ function drawSingleSlit(ctx,W,H,now){
  ctx.fillRect(laserX+10,cy-18,slitX-laserX-10,36);
  ctx.restore();
  drawPlaneWaves(ctx,laserX+16,slitX,cy,18,col,now);
- drawLaserEmitter(ctx,laserX,cy,col,`λ=${p.lam}nm`);
+ drawLaserEmitter(ctx,laserX,cy,col,hidden('lam')?'λ = ?':`λ=${p.lam}nm`);
 
  // Pelat celah tunggal (lebar celah visual proporsional terhadap a)
  const gapHalf=clamp(4+(p.a-0.02)*52,4,20);
@@ -308,7 +308,7 @@ function drawDiffractionGrating(ctx,W,H,now){
  ctx.beginPath();ctx.moveTo(laserX+10,cy);ctx.lineTo(gratX,cy);ctx.stroke();
  ctx.restore();
  drawPlaneWaves(ctx,laserX+16,gratX,cy,16,col,now);
- drawLaserEmitter(ctx,laserX,cy,col,`λ=${p.lam}nm`);
+ drawLaserEmitter(ctx,laserX,cy,col,hidden('lam')?'λ = ?':`λ=${p.lam}nm`);
 
  // Pelat kisi difraksi dengan banyak celah mikro
  const slitStep=clamp(18-(p.N/1000)*11,6,18);

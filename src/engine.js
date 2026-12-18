@@ -135,7 +135,7 @@ export function analyzeExp(){
  else if(e==='KISI_DIFRAKSI'){
   const c=gratingCalc(p);
   const o1=c.orders[1];
-  txt=t('Kisi difraksi N = {a} garis/mm (konstanta kisi d = {b} μm) disinari λ = {c} nm pada jarak layar L = {d} m. Teramati hingga orde m_max = {e}',{a:c.N,b:fmt(c.d_um,2),c:c.lam_nm,d:fmt(c.L,1),e:c.mMax})
+  txt=t('Kisi difraksi N = {a} garis/mm (konstanta kisi d = {b} μm) disinari λ = {c} nm pada jarak layar L = {d} m. Teramati hingga orde m_max = {e}',{a:c.N,b:fmt(c.d_um,2),c:hidden('lam')?'?':c.lam_nm,d:fmt(c.L,1),e:c.mMax})
    +(o1?t(', dengan orde pertama pada θ₁ = {a}° (y₁ = {b} cm).',{a:fmt(o1.th,2),b:fmt(o1.y_cm,2)}):'.');
   mis='Persamaan kisi: d sin θₘ = m λ. Semakin besar N (celah makin rapat), sudut belok θₘ semakin besar.';
  }
@@ -270,8 +270,10 @@ export function finishRun(){
    if(S.pts.CELAH_TUNGGAL.length>80)S.pts.CELAH_TUNGGAL.shift();
    S.pts.CELAH_TUNGGAL.push({x:1/c.a_mm,y:c.y1_mm});
   }
-  row={n:nextN,a:c.a_mm,lam:c.lam_nm,L:c.L,
-   y1:c.y1_mm!==null?fmt(c.y1_mm,2):'—',lebar:c.width_mm!==null?fmt(c.width_mm,2):'—'};
+  const y1m=c.y1_mm!==null?noisy(c.y1_mm):null; // mode noise E-LKPD: y₁ dan lebar terang pusat terukur ±2%
+  if(S.o.noise&&y1m!==null)r.txt+=t(' [noise] lebar terang pusat terukur = {a} mm → error {b}% terhadap teori.',{a:fmt(2*y1m,2),b:fmt(Math.abs(y1m/c.y1_mm-1)*100,1)});
+  row={n:nextN,a:c.a_mm,lam:c.lam_nm,L:c.L,nz:S.o.noise||undefined,
+   y1:y1m!==null?fmt(y1m,2):'—',lebar:y1m!==null?fmt(2*y1m,2):'—'};
  }
  else if(S.exp==='KISI_DIFRAKSI'){
   const c=gratingCalc(p);
@@ -280,7 +282,7 @@ export function finishRun(){
    S.pts.KISI_DIFRAKSI.push({x:o.m,y:o.sinTh});
   });
   const o1=c.orders[1];
-  row={n:nextN,N:c.N,d_um:fmt(c.d_um,2),lam:c.lam_nm,
+  row={n:nextN,N:c.N,d_um:fmt(c.d_um,2),lam:hidden('lam')?undefined:c.lam_nm,mys:hidden('lam'),L:c.L,mMax:c.mMax,
    th1:o1?fmt(o1.th,2)+'°':'—',y1:o1?fmt(o1.y_cm,2)+' cm':'—'};
  }
  else if(S.exp==='SPEKTROMETER_KISI'){
@@ -289,7 +291,7 @@ export function finishRun(){
    if(S.pts.SPEKTROMETER_KISI.length>80)S.pts.SPEKTROMETER_KISI.shift();
    S.pts.SPEKTROMETER_KISI.push({x:c.N,y:c.dy_cm});
   }
-  row={n:nextN,N:c.N,m:c.mOrd,
+  row={n:nextN,N:c.N,m:c.mOrd,L:c.L,
    thV:c.vLine.vis?fmt(c.vLine.th,1)+'°':'—',
    thR:c.rLine.vis?fmt(c.rLine.th,1)+'°':'—',
    dy:c.fullVis?fmt(c.dy_cm,2)+' cm':t('Terpotong')};

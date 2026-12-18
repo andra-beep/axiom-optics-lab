@@ -745,6 +745,8 @@ export default {
  "Zona I–IV":"Zones I–IV",
  "[noise] s′ terukur = {a} m → error {b}% terhadap teori.":" [noise] measured s′ = {a} m → {b}% error from theory.",
  "[noise] h′ terukur = {a} cm → error {b}% terhadap teori.":" [noise] measured h′ = {a} cm → {b}% error from theory.",
+ "[noise] lebar terang pusat terukur = {a} mm → error {b}% terhadap teori.":" [noise] measured central bright width = {a} mm → {b}% error from theory.",
+ "Gradien garis = λ / d — temukan λ dari datamu":"Line gradient = λ / d — find λ from your data",
  "a · sin θ = p · λ (pita gelap ke-p)  ·  Lebar terang pusat = 2 y₁":"a · sin θ = p · λ (p-th dark band)  ·  Central bright width = 2 y₁",
  "a — lebar celah (mm)":"a — slit width (mm)",
  "bayanganmu terlalu BESAR":"your image is too LARGE",

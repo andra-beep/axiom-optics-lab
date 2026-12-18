@@ -322,6 +322,9 @@ const TCOLS={DATAR:[['s','s (m)',r=>fmt(r.s,1)],['h','h (m)',r=>fmt(r.h,1)],['D'
  MIKROSKOP:[['fob','fob (cm)',r=>r.fob==null?'?':fmt(r.fob,1)],['sob','sob (cm)',r=>fmt(r.sob,1)],['spob','s′ob (cm)',r=>fmt(r.spob,2)],['Mob','Mob',r=>fmt(r.Mob,2)+'×'],['fok','fok (cm)',r=>fmt(r.fok,1)],['d','d (cm)',r=>fmt(r.d,2)],['M','M',r=>fmt(r.M,1)+'×']],
  OBSCURA:[['h','h (cm)',r=>fmt(r.h,0)],['s','s (cm)',r=>fmt(r.s,0)],['sp','s′ (cm)',r=>fmt(r.sp,0)],['hp','h′ (cm)',r=>fmt(r.hp,2)],['ket','Ketajaman',r=>r.ket]],
  TEROPONG:[['jenis','Jenis',r=>r.jenis],['fob','fob (cm)',r=>fmt(r.fob,0)],['fok','fok (cm)',r=>fmt(r.fok,1)],['d','d (cm)',r=>fmt(r.d,1)],['M','M',r=>fmt(r.M,1)+'×'],['bay','Bayangan',r=>r.bay]],
+ SPEKTROMETER_KISI:[['N','N (grs/mm)',r=>r.N],['m','Orde m',r=>r.m],['L','L (m)',r=>r.L==null?'—':fmt(r.L,1)],['thV','θ ungu',r=>r.thV],['thR','θ merah',r=>r.thR],['dy','Δy',r=>r.dy]],
+ KISI_DIFRAKSI:[['N','N (grs/mm)',r=>r.N],['d_um','d (μm)',r=>r.d_um],['lam','λ (nm)',r=>r.lam??'?'],['L','L (m)',r=>r.L==null?'—':fmt(r.L,1)],['th1','θ₁',r=>r.th1],['y1','y₁',r=>r.y1],['mMax','Orde maks',r=>r.mMax??'—']],
+ CELAH_TUNGGAL:[['a','a (mm)',r=>fmt(r.a,2)],['lam','λ (nm)',r=>r.lam],['L','L (m)',r=>fmt(r.L,1)],['y1','y₁ (mm)',r=>r.y1],['lebar','Lebar terang pusat (mm)',r=>r.lebar]],
  SNELLIUS:[['n1','n₁',r=>fmt(r.n1,2)],['n2','n₂',r=>r.n2==null?'?':fmt(r.n2,2)],['th1','θ₁ (°)',r=>r.th1],['th2','θ₂',r=>r.th2],['ket','Keterangan',r=>r.ket]]};
 function tableRows(a,R){
  let head,body;
