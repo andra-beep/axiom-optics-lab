@@ -10,6 +10,7 @@ import {resetRun} from './engine.js';
 import {fitScene} from './scene.js';
 import {renderElkpd,hasElkpd,elkpdLeaveLab} from './elkpd.js';
 import {syncMusic} from './music.js';
+import {tutupPanel} from './uilab.js';
 
 export const OPTICAL_ART={
  reflection:`<svg viewBox="0 0 220 220" fill="none">
@@ -168,14 +169,6 @@ window.closeLeftDrawer=function(){
  if(!dr)return;
  dr.classList.remove('open');
  syncDrawerLayout();
- sfx.click();
-};
-
-window.toggleResultCard=function(){
- const card=$('liveResultPanel'),btn=$('btnMinResult');
- if(!card||!btn)return;
- const isMin=card.classList.toggle('min');
- btn.textContent=isMin?'+':'−';
  sfx.click();
 };
 
@@ -410,7 +403,7 @@ function _showLab(){
  closeAllLayers();
  $('home').classList.remove('on');$('lab').classList.add('on');
  syncMusic();
- $('pDrawer')?.classList.remove('open');
+ tutupPanel();
  syncDrawerLayout();
  syncLabIndicators();
  syncModePill();

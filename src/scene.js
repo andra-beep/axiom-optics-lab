@@ -1196,8 +1196,3 @@ function drawObscura(W,H,t,c1,c2,p){
 /* ============================================================
    CONSOLE ANALISIS (Terparkir di Tumpukan Pojok Kiri Bawah)
    ============================================================ */
-export function positionConsole(){
- const c=document.getElementById('console');if(!c)return;
- c.style.left='';c.style.top='';
- c.classList.add('show');
-}

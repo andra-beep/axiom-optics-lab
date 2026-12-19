@@ -8,8 +8,10 @@ import {lupS} from './physics.js';
 import {icon} from './icons.js';
 import {t,tr} from './i18n.js';
 import {resetRun,updateHUD} from './engine.js';
-import {openPanel,renderCalc,renderAIHead,renderHist} from './panels.js';
+import {openPanel,closePanel,renderCalc,renderAIHead,renderHist} from './panels.js';
 import {elkpdLabBox} from './elkpd.js';
+import {tutupNyata} from './nyata.js';
+import {tutupHasil} from './analisis.js';
 
 export function togglePop(id){const el=$(id),was=el.classList.contains('show');
  document.querySelectorAll('.pop').forEach(p=>p.classList.remove('show'));
@@ -225,12 +227,15 @@ export function renderLKPD(){
 }
 addEventListener('axiom:data-changed',renderLKPD);
 
+// semua panel mulai tertutup, juga setiap berganti percobaan
+export function tutupPanel(){
+ closePanel();$('pDrawer').classList.remove('open');tutupNyata();tutupHasil()}
 export function setExp(id,silent){
  S.exp=id;
  S.mod=EXPS[id]?.mod||0;
- resetRun(true);
+ tutupPanel();resetRun(true);
  renderExpList();renderParams();renderOverlays();renderPresets();renderCalc();renderAIHead();renderHist();renderLKPD();
- updateHUD();$('console').classList.remove('show');
+ updateHUD();
  if(!silent){toast(t('Eksperimen: {e}',{e:EXPS[id].name}));sfx.param();
   if(!store.get('tut_'+id,false)){store.set('tut_'+id,true);setTimeout(showTutor,650)}}}
 

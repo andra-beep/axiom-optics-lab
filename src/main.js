@@ -9,13 +9,15 @@ import {S} from './state.js';
 import {LASERS} from './config.js';
 import {hydrateIcons} from './icons.js';
 import {buildCarousel,applyCar,modEnter,enterActiveMod,enterLab,goHome,chooseMode,askMode,route,moveMod} from './home.js';
-import {resetRun,playPause,stepFrame,updateHUD,loop,closeConsole} from './engine.js';
+import {resetRun,playPause,stepFrame,updateHUD,loop} from './engine.js';
 import {togglePop,toggleDrawerLab,renderExpList,renderLaserList,applyLaser,renderParams,renderOverlays,renderPresets,renderLKPD,setExp,showTutor,resetParams} from './uilab.js';
 import {startChallenge,checkChallenge} from './challenge.js';
 import {openPanel,closePanel,renderCalc,renderAIHead,renderDataTable,expGraph,expData,clrData,doCalc,expHist,clrHist} from './panels.js';
 import {mountChat} from './ai.js';
 import {toggleRec,snapShot} from './recorder.js';
 import {showModHelp} from './help.js';
+import {toggleNyata,besarNyata} from './nyata.js';
+import {pilihTab,toggleResultCard} from './analisis.js';
 import './shortcuts.js';
 import './info.js';
 
@@ -43,6 +45,6 @@ Object.assign(window,{
  enterLab,enterActiveMod,askMode,chooseMode,toggleFS,goHome,toggleDrawerLab,togglePop,
  openPanel,closePanel,resetRun,playPause,stepFrame,
  showKeys,showModHelp,toggleRec,toggleSnd,showTutor,hideOvl,showOvl,
- startChallenge,checkChallenge,closeConsole,
+ startChallenge,checkChallenge,pilihTab,toggleResultCard,
  expGraph,expData,clrData,doCalc,expHist,clrHist,
- modEnter,moveMod,setExp,resetParams,toast,toggleLang,snapShot,elkpdGoAct});
+ modEnter,moveMod,setExp,resetParams,toast,toggleLang,snapShot,elkpdGoAct,toggleNyata,besarNyata});

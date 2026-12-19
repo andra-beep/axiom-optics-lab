@@ -168,8 +168,8 @@
           <div><dt>Mode Sinar dan Mode Pengamatan</dt><dd>Mode Sinar mengatur sinar yang digambar pada cermin dan lensa. Mode Pengamatan mengatur akomodasi mata pada lup, mikroskop, dan teropong.</dd></div>
           <div><dt>Tampilan Diagram</dt><dd>Menyalakan atau mematikan lapisan bantu, seperti label, busur sudut, bayangan, perpanjangan sinar maya, dan kurva intensitas.</dd></div>
           <div><dt>Laser</dt><dd>Mengganti warna berkas dan antarmuka. Tombol ini tidak mengubah perhitungan; panjang gelombang percobaan diatur lewat slider λ.</dd></div>
-          <div><dt>Hasil Pengukuran</dt><dd>Kartu di kanan bawah yang menampilkan nilai besaran secara langsung.</dd></div>
-          <div><dt>Catat Data</dt><dd>Menyimpan pengukuran saat ini ke tabel, lalu menampilkan analisis otomatis singkat.</dd></div>
+          <div><dt>Analisis dan Hasil</dt><dd>Panel yang dapat dibuka, ditutup, dan digeser. Tab Analisis membahas data yang sudah dicatat, tab Hasil menampilkan nilai langsung.</dd></div>
+          <div><dt>Catat Data</dt><dd>Menyimpan pengukuran saat ini ke tabel, lalu memperbarui tab Analisis (mode bebas).</dd></div>
           <div><dt>Tangkapan dan rekaman layar</dt><dd>Menyimpan meja optik sebagai gambar .png atau video .webm untuk lampiran laporan.</dd></div>
           </dl>
           <p class="doc-note">Ubah satu variabel saja setiap kali mengambil data dan jaga variabel lain tetap.</p>
@@ -434,30 +434,39 @@
     </button>
   </nav>
 
-<!-- Panel Mandiri Hasil Pengukuran (Pojok Kanan Bawah — Khusus 5 Kartu Data Ukur) -->
-  <section id="liveResultPanel" class="g" onclick="event.stopPropagation()" aria-label="Hasil Pengukuran Real-Time">
+<!-- Panel mengambang: Hasil Pengukuran dan Analisis (src/analisis.js) -->
+  <section id="liveResultPanel" class="g min" onclick="event.stopPropagation()" aria-label="Analisis dan Hasil">
     <div class="lr-head">
-      <span class="lr-title"><i class="lr-dot"></i>HASIL PENGUKURAN</span>
-      <button class="lr-min-btn" id="btnMinResult" onclick="toggleResultCard()" title="Perkecil / Perluas Kartu Data">−</button>
+      <div class="lr-tabs" role="tablist">
+        <button id="lrTabAn" role="tab" aria-selected="false" onclick="pilihTab('analisis')">Analisis</button>
+        <button id="lrTabUk" role="tab" aria-selected="true" onclick="pilihTab('ukur')">Hasil</button>
+      </div>
+      <button class="lr-min-btn" id="btnMinResult" onclick="toggleResultCard()" title="Perkecil / perluas panel">+</button>
     </div>
 
     <div class="lr-body" id="liveResultBody">
       <div id="tcol"></div>
+      <div id="lrAn">
+        <p id="lrKosong">Belum ada analisis. Atur slider, lalu tekan Catat Data.</p>
+        <div id="lrAnIsi"></div>
+      </div>
     </div>
   </section>
 
-  <!-- Pojok Kiri Bawah: Analisis Otomatis & Panduan LKPD -->
+  <!-- Pojok Kiri Bawah: Panduan LKPD & tampilan nyata -->
   <div class="lab-bl-stack">
-    <div id="console" class="g" onclick="event.stopPropagation()">
-      <div class="ch">
-        <h5>ANALISIS OTOMATIS</h5>
-        <button class="cx" onclick="closeConsole()" title="Tutup" data-icon="close" data-icon-size="11"></button>
-      </div>
-      <p id="conTxt"></p>
-      <div class="mis" id="conMis" style="display:none"></div>
-    </div>
-
     <div id="lkpdBox" class="g" onclick="event.stopPropagation()" style="display:none"></div>
+
+    <section id="nyata" class="g" onclick="event.stopPropagation()" aria-label="Tampilan nyata">
+      <div class="ny-head">
+        <strong>Tampilan nyata</strong>
+        <button class="ny-big" onclick="besarNyata()" title="Perbesar / perkecil" data-icon="expand" data-icon-size="13"></button>
+        <button onclick="toggleNyata()" title="Tutup" data-icon="close" data-icon-size="13"></button>
+      </div>
+      <svg id="nyScene" viewBox="0 0 640 270" role="img" aria-label="Gambar keadaan sebenarnya"></svg>
+      <p id="nyKet"></p>
+      <p id="nyCat"></p>
+    </section>
   </div>
 
   <!-- Bilah Aksi Bawah -->
@@ -476,6 +485,9 @@
         <span>Reset</span>
       </button>
     </div>
+    <button id="btnNyata" class="lab-sec-btn" onclick="toggleNyata()" title="Lihat keadaan sebenarnya" aria-label="Lihat keadaan sebenarnya" hidden>
+      <span data-icon="eye" data-icon-size="15"></span>
+    </button>
     <div class="dock-sep"></div>
     <button class="dbtn" id="btnRec" onclick="toggleRec()" title="Rekam Layar (.webm)" data-icon="record" data-icon-size="15"></button>
     <button class="dbtn" id="btnShot" onclick="snapShot()" title="Tangkapan Layar (.png)" data-icon="camera" data-icon-size="15"></button>

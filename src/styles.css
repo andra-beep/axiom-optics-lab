@@ -338,13 +338,23 @@ kbd{font-family:var(--fm);font-size:10px;background:rgba(255,255,255,.08);border
   border-radius:16px;padding:11px 12px;
   background:rgba(10,15,28,.76);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
   border:1px solid var(--line2);box-shadow:0 14px 38px rgba(0,0,0,.45)}
+#liveResultPanel.an{width:340px}
 #liveResultPanel.min{width:auto;padding:8px 12px}
 #liveResultPanel.min .lr-body{display:none}
 
 .lr-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.lr-title{display:inline-flex;align-items:center;gap:7px;font-family:var(--fd);font-size:10.5px;font-weight:700;
-  letter-spacing:.6px;color:var(--mut)}
-.lr-dot{width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc)}
+.lr-head{cursor:move;touch-action:none;user-select:none}
+.lr-tabs{display:flex;gap:4px}
+.lr-tabs button{padding:5px 9px;border-radius:8px;font-family:var(--fd);font-size:11px;font-weight:700;color:var(--mut)}
+.lr-tabs button:hover{color:var(--tx)}
+.lr-tabs button[aria-selected=true]{color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.lr-tabs button[hidden],#lrAn,#liveResultPanel.an #tcol{display:none}
+#liveResultPanel.an #lrAn{display:block}
+#lrAnIsi{max-height:min(46vh,380px);overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+#lrAnIsi div+div{margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
+#lrAnIsi b{font-family:var(--fd);font-size:11.5px;color:var(--acc)}
+#lrAnIsi p,#lrKosong{font-family:var(--fu);font-size:12px;line-height:1.55;color:var(--tx);margin-top:2px}
+#lrKosong{color:var(--mut)}
 .lr-min-btn{width:22px;height:22px;border-radius:6px;border:1px solid var(--line);color:var(--mut);
   font-family:var(--fm);font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center;transition:.15s}
 .lr-min-btn:hover{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 45%,transparent)}
@@ -356,23 +366,11 @@ kbd{font-family:var(--fm);font-size:10px;background:rgba(255,255,255,.08);border
 .tchip small{display:block;font-family:var(--fu);font-size:10px;font-weight:500;color:var(--mut);line-height:1.2}
 .tchip b{display:block;font-family:var(--fm);font-size:12.5px;font-weight:600;color:var(--tx);margin-top:2px;font-variant-numeric:tabular-nums}
 
-/* Tumpukan Pojok Kiri Bawah (Analisis Otomatis & Panduan LKPD) */
+/* Tumpukan Pojok Kiri Bawah (Panduan LKPD & tampilan nyata) */
 .lab-bl-stack{position:fixed;bottom:14px;left:14px;z-index:20;
   width:296px;max-width:calc(100vw - 28px);
   display:flex;flex-direction:column;gap:8px;pointer-events:none}
 .lab-bl-stack > *{pointer-events:auto}
-
-#console{border-radius:14px;padding:11px 13px;display:none;border-left:3px solid var(--ok);
-  background:rgba(10,15,28,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-  max-height:190px;overflow-y:auto;box-shadow:0 14px 36px rgba(0,0,0,.45)}
-#console.show{display:block;animation:rise .22s ease}
-#console .ch{display:flex;align-items:center;gap:6px}
-#console .cx{margin-left:auto;width:22px;height:22px;border-radius:6px;border:1px solid var(--line);color:var(--mut);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-#console .cx:hover{color:var(--bad);border-color:rgba(255,107,129,.45)}
-#console h5{font-family:var(--fd);font-size:10.5px;font-weight:700;letter-spacing:.4px;color:var(--ok);display:flex;align-items:center;gap:6px}
-#console h5::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
-#console p{font-family:var(--fu);font-size:11.5px;line-height:1.58;color:#D5E0F2;margin-top:6px}
-#console .mis{margin-top:7px;padding-top:7px;border-top:1px dashed rgba(255,196,107,.35);color:var(--warn);font-family:var(--fu);font-size:11px;line-height:1.5}
 
 /* Panduan LKPD Terbimbing */
 #lkpdBox{width:100%;border-radius:14px;padding:11px 13px;border-left:3px solid var(--acc);
@@ -552,9 +550,40 @@ table.ht th{font-family:var(--fd);font-size:11px;font-weight:700;color:var(--dim
 table.ht td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.05);font-family:var(--fm);font-size:11.5px;color:var(--mut);vertical-align:top}
 
 @media (max-width:720px){
-  #liveResultPanel{bottom:58px;left:12px;right:12px;width:auto}
+  #liveResultPanel,#liveResultPanel.an{bottom:58px;left:12px;right:12px;width:auto}
+  .lr-head{cursor:auto;touch-action:auto}
+  #lrAnIsi{max-height:32vh}
   .lab-bl-stack{bottom:188px;left:12px;right:12px;width:auto}
 }
+
+/* Preview Nyata: kartu kecil di kiri bawah, bisa diperbesar */
+#btnNyata{width:32px;padding:0;justify-content:center}
+#btnNyata[hidden]{display:none}
+#btnNyata.on{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 45%,transparent)}
+#nyata{display:none;width:400px;max-width:calc(100vw - 28px);border-radius:16px;padding:8px;background:rgba(10,15,28,.94)}
+#nyata.show{display:block}
+.ny-head{display:flex;align-items:center;gap:6px;padding:0 2px 7px 6px}
+.ny-head strong{flex:1;font-family:var(--fd);font-size:12px}
+.ny-head button{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--mut);border:1px solid var(--line)}
+.ny-head button:hover{color:var(--acc)}
+#nyScene{display:block;width:100%;border-radius:10px;font:700 16px var(--fu)}
+#nyScene text{fill:#111827;text-anchor:middle}
+#nyata p{font-size:11px;line-height:1.5;color:var(--mut);padding:7px 6px 2px}
+#nyata #nyKet{color:var(--tx);font-weight:600;padding-bottom:0}
+#nyata.big{position:fixed;inset:0;margin:auto;width:min(1100px,92vw,165vh);height:max-content;max-width:none}
+#nyata.big #nyScene{font-size:10px}
+#nyata.big p{font-size:13px}
+.lab-bl-stack:has(#nyata.show){z-index:23}
+.lab-bl-stack:has(#nyata.big){z-index:60}
+@media (min-width:721px) and (max-width:1320px){.lab-bl-stack:has(#nyata.show){bottom:64px}}
+@media (min-width:961px){body.lab-drawer-open .lab-bl-stack:has(#nyata.show){left:364px;bottom:64px}}
+@media (max-width:720px){
+  .ny-head .ny-big{display:none}
+  .lab-bl-stack:has(#nyata.show){bottom:58px}
+  #nyata{width:100%;max-width:none}
+  #nyScene{font-size:19px}
+}
+@media (max-width:400px){#dock{gap:4px}.lab-pri-btn{padding:0 11px}.lab-sec-btn{padding:0 10px}}
 
 /* ================= OVERLAYS & TOAST ================= */
 .ovl{position:fixed;inset:0;z-index:70;background:rgba(3,5,10,.74);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center}

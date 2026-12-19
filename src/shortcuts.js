@@ -11,16 +11,19 @@ import {setExp,applyLaser,renderLaserList} from './uilab.js';
 import {openPanel,closePanel} from './panels.js';
 import {toggleRec,snapShot} from './recorder.js';
 import {showModHelp} from './help.js';
+import {tutupNyata} from './nyata.js';
 import {moveMod,jumpMod,enterActiveMod,goHome} from './home.js';
 
 const on=id=>$(id)?.classList.contains('on');
 
-// Esc menutup satu lapisan teratas: dialog → popover → panel kanan → panel parameter
+// Esc menutup satu lapisan teratas: dialog → popover → preview besar → panel kanan → panel parameter → preview
 function closeTop(){
  const ovl=document.querySelector('.ovl.show');if(ovl){ovl.classList.remove('show');return}
  const pop=document.querySelector('.pop.show');if(pop){pop.classList.remove('show');return}
+ if($('nyata').classList.contains('big')){$('nyata').classList.remove('big');return}
  if($('panel')?.classList.contains('open')){closePanel();return}
- if($('pDrawer')?.classList.contains('open'))window.closeLeftDrawer?.();
+ if($('pDrawer')?.classList.contains('open')){window.closeLeftDrawer?.();return}
+ tutupNyata();
 }
 
 // panel kanan: tombol yang sama membuka tab itu, atau menutupnya bila tab itu sedang terbuka
