@@ -88,7 +88,7 @@ function isi(i){
   S.mod<2&&['Tebak Posisi Bayangan','Latihan menebak jarak benda dari sifat bayangan yang diminta.'],
   ['Tampilan Diagram',t('Menyalakan atau mematikan: {x}.',{x:gabung(ids.flatMap(k=>EXPS[k].overlays.map(o=>o[0])))})],
   ['Laser','Mengganti warna tampilan. Hasil hitungan tidak berubah.'],['Bebas / LKPD','Mengganti mode belajar.'],
-  S.mod===0&&['Ikon mata','Membuka gambar keadaan sebenarnya untuk cermin datar. Nilainya mengikuti slider.'],
+  S.mod===0&&['Ikon mata','Membuka gambar keadaan sebenarnya untuk percobaan ini. Nilainya mengikuti slider.'],
   ['Catat Data','Menyimpan hasil ukur ke tabel dan grafik.'],['Reset','Memilih Reset Percobaan (ulangi simulasi) atau Reset Parameter (kembali ke nilai awal). Data tetap tersimpan.'],['Rekam dan kamera','Menyimpan video .webm atau gambar .png.'],
   ['Grafik','Menggambar data yang kamu catat.'],['Solver','Menghitung besaran dari nilai masukanmu.'],['Tanya AI','Menjawab pertanyaan tentang modul ini.'],['Data','Tabel data, riwayat, dan unduhan .csv.']].filter(Boolean);
  return `<dl class="mh-dl">${baris.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><button class="mbtn mh-keys">Pintasan keyboard</button>`}

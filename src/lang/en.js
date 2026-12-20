@@ -1233,7 +1233,7 @@ export default {
  "paha":"thighs",
  "pinggang":"waist",
  "perut":"stomach",
- "Membuka gambar keadaan sebenarnya untuk cermin datar. Nilainya mengikuti slider.":"Opens a real-life picture for the plane mirror. It follows the slider values.",
+ "Membuka gambar keadaan sebenarnya untuk percobaan ini. Nilainya mengikuti slider.":"Opens a real-life picture of this experiment. It follows the slider values.",
  "Ikon mata":"Eye icon",
  "Gambar keadaan sebenarnya":"Picture of the real situation",
  "Bayangan nyata":"Real image",
@@ -1467,4 +1467,7 @@ export default {
  "Simulasi ini ideal, jadi hasilnya tepat sama dengan hitungan.":"This simulation is ideal, so the results match the calculation exactly.",
  "Nyalakan Noise pengukuran agar mirip praktikum nyata.":"Turn on Measurement noise to make it more like a real lab.",
  "M = fob/sok (tanpa akomodasi, sok = fok)":"M = fob/sok (without accommodation, sok = fok)",
+ "Contoh: cermin cekung di ruang pamer sains.":"Example: a concave mirror in a science gallery.",
+ "Contoh: cermin cembung di minimarket.":"Example: a convex mirror in a minimarket.",
+ "Skala tinggi dan skala jarak berbeda.":"Height and distance use different scales.",
 };
