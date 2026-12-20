@@ -460,6 +460,10 @@
     <section id="nyata" class="g" onclick="event.stopPropagation()" aria-label="Tampilan nyata">
       <div class="ny-head">
         <strong>Tampilan nyata</strong>
+        <div class="lr-tabs" id="nyTabs" role="tablist">
+          <button id="nyTabS" role="tab" aria-selected="true" onclick="sisiNyata(false)">Dari samping</button>
+          <button id="nyTabM" role="tab" aria-selected="false" onclick="sisiNyata(true)">Yang terlihat</button>
+        </div>
         <button class="ny-big" onclick="besarNyata()" title="Perbesar / perkecil" data-icon="expand" data-icon-size="13"></button>
         <button onclick="toggleNyata()" title="Tutup" data-icon="close" data-icon-size="13"></button>
       </div>

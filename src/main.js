@@ -16,7 +16,7 @@ import {openPanel,closePanel,renderCalc,renderAIHead,renderDataTable,expGraph,ex
 import {mountChat} from './ai.js';
 import {toggleRec,snapShot} from './recorder.js';
 import {showModHelp} from './help.js';
-import {toggleNyata,besarNyata} from './nyata.js';
+import {toggleNyata,besarNyata,sisiNyata} from './nyata.js';
 import {pilihTab,toggleResultCard} from './analisis.js';
 import './shortcuts.js';
 import './info.js';
@@ -47,4 +47,4 @@ Object.assign(window,{
  showKeys,showModHelp,toggleRec,toggleSnd,showTutor,hideOvl,showOvl,
  startChallenge,checkChallenge,pilihTab,toggleResultCard,
  expGraph,expData,clrData,doCalc,expHist,clrHist,
- modEnter,moveMod,setExp,resetParams,toast,toggleLang,snapShot,elkpdGoAct,toggleNyata,besarNyata});
+ modEnter,moveMod,setExp,resetParams,toast,toggleLang,snapShot,elkpdGoAct,toggleNyata,besarNyata,sisiNyata});

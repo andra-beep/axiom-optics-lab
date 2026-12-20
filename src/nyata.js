@@ -7,7 +7,7 @@ import {$,fmt,sfx,clamp,DEG} from './core.js';
 import {S,P,l1} from './state.js';
 import {datarFull,curvedCalc,lensCalc,snellCalc,mediumName,prismCalc,wavelengthToHex,lupCalc,LUP_STATE,microCalc,teleCalc,TELE_JENIS,obscuraCalc,OBS_KET} from './physics.js';
 import {t} from './i18n.js';
-import {DEFS,ORANG,JENDELA,TANAMAN,ORANG2,POHON,BUNGA,RAMBU,LILIN,KEPIK,KUTU_AIR,BULAN,MERCUSUAR,MIKROSKOP,TEROPONG,LATAR} from './nyata_art.js';
+import {DEFS,ORANG,ORANG_DEPAN,ORANG2_DEPAN,JENDELA,TANAMAN,ORANG2,POHON,BUNGA,RAMBU,LILIN,KEPIK,KUTU_AIR,BULAN,MERCUSUAR,MIKROSKOP,TEROPONG,LATAR} from './nyata_art.js';
 
 const W=640,H=270,X0=W/2,LT=186,KAKI=206; // cermin datar di X0, batas lantai, garis kaki
 const teks=(x,y,isi)=>`<text x="${x}" y="${y}">${isi}</text>`;
@@ -45,6 +45,24 @@ function cerminDatar({s,h,D}){
   <rect x="${X0+9}" width="11" height="${KAKI+5}" fill="url(#ny-sekat)"/><rect x="${X0+1}" y="${KAKI-bawah-d-4}" width="10" height="${d+8}" rx="3" fill="url(#ny-bingkai)"/><rect x="${X0}" y="${KAKI-bawah-d}" width="6" height="${d}" rx="1.5" fill="url(#ny-kaca)" stroke="#3aa4dc"/>
   ${s*k>125?teks(X0+6,Math.max(20,KAKI-bawah-d-14),t('Cermin')):''}
   ${ukur(226,o,X0,X0-geser,`s = ${fmt(s,1)} m`)}${ukur(226,X0,b,X0+geser,`s′ = ${fmt(s,1)} m`)}${nama(o,t('Benda'))}${nama(b,t('Bayangan maya'))}`}
+
+// Yang terlihat oleh mata setinggi h di jarak s. Pada bidang cermin, bayangan (jarak 2s) selalu setinggi h/2.
+// m = piksel per meter pada bidang cermin, dipilih supaya tubuh dan cermin selalu cukup besar.
+export function tataDatar({h,D}){
+ const d=D/100,m=196/Math.max(Math.min(d,h),h/2),y0=44; // y0 = ketinggian mata
+ return{m,y0,tubuh:h/2*m,atas:y0-Math.max(0,d-h)*m,bawah:y0+Math.min(d,h)*m}}
+function lihatDatar(p){
+ const {s,h,D}=p,{m,y0,tubuh,atas,bawah}=tataDatar(p),w=clamp(tubuh*1.5,150,290),x=X0-w/2,q=m*s/(2*s+2.5),yd=y0+h*q; // q = skala dinding 2,5 m di belakang pengamat
+ const petak=(k,y)=>{let d='';for(let i=.25;i*k<X0;i+=.5)d+=`M${X0-i*k} 0V${y}M${X0+i*k} 0V${y}`;for(let j=y-.5*k;j>0;j-=.5*k)d+=`M0 ${j}H${W}`;return`<path d="${d}" stroke="#c9d6e5" stroke-width=".8"/>`};
+ let papan='';for(let i=-14;i<=14;i++)papan+=`M${X0+i*.5*q} ${yd}L${X0+i*.5*q*(H+60-y0)/(yd-y0)} ${H+60}`;
+ const lantai=y0+h*m,nampak=lantai<H; // lantai di depan cermin
+ const g=`<rect width="${W}" height="${H}" fill="url(#ny-dinding)"/>${petak(m,Math.min(lantai,H))}${nampak?`<rect y="${lantai-9}" width="${W}" height="9" fill="url(#ny-lis)"/><rect y="${lantai}" width="${W}" height="${H-lantai}" fill="url(#ny-lantai)"/>`:''}
+  <rect x="${x-3}" y="${atas-1}" width="${w+12}" height="${bawah-atas+10}" rx="6" fill="#0d1930" opacity=".16"/><rect x="${x-7}" y="${atas-7}" width="${w+14}" height="${bawah-atas+14}" rx="6" fill="url(#ny-bingkai)"/>
+  <clipPath id="ny-c"><rect x="${x}" y="${atas}" width="${w}" height="${bawah-atas}" rx="2"/></clipPath><g clip-path="url(#ny-c)"><rect width="${W}" height="${H}" fill="url(#ny-dinding)"/>${petak(q,yd)}<rect y="${yd}" width="${W}" height="${H}" fill="url(#ny-lantai)"/><path d="${papan}" stroke="#b3c1d3" stroke-width=".8"/><rect y="${yd-.09*q}" width="${W}" height="${.09*q}" fill="url(#ny-lis)"/><g transform="translate(${x+w*.88} ${yd+.08*q}) scale(${q/72})">${TANAMAN}</g>
+  <g transform="translate(${X0} ${y0+tubuh}) scale(${tubuh/175})">${ORANG_DEPAN}</g><path d="M${x} ${atas}H${W}V${H}H${x}Z" fill="#dff3ff" opacity=".14"/><path d="M${x+w*.06} ${bawah}L${x+w*.3} ${atas}H${x+w*.38}L${x+w*.14} ${bawah}Z" fill="#fff" opacity=".22"/></g>`;
+ const xr=x+w+22,xt=(x-7)/2,yt=Math.min(y0+tubuh*.45,bawah-10);
+ return g+(atas<8?'':`<path d="M${xr} ${atas}V${bawah}M${xr-5} ${atas}H${xr+5}M${xr-5} ${bawah}H${xr+5}" stroke="#111827" stroke-width="1.6"/>`)+teks(xr+62,(Math.max(atas,0)+bawah)/2+5,`D = ${fmt(D,0)} cm`)
+  +teks(xt,yt,t('Bayangan maya'))+`<path d="M${xt+70} ${yt-5}H${X0-tubuh*.13}" stroke="#111827" stroke-width="1.4"/><circle cx="${X0-tubuh*.13}" cy="${yt-5}" r="2.6" fill="#111827"/>`}
 
 /* ---------- CERMIN LENGKUNG & LENSA ---------- */
 // u = tinggi gambar; kiri/kanan = lebar gambar dari titik ukur, relatif terhadap tingginya
@@ -136,6 +154,31 @@ function cerminLengkung(p,cekung){
  if(!c.inf&&!tampak)ket+=' '+t('Jaraknya {x} m, di luar gambar.',{x:fmt(Math.abs(c.sPrime),1)});
  return[z,ket,t(cekung?(besar?'Contoh: cermin cekung besar di taman sains.':'Contoh: cermin cekung di ruang pamer sains.'):besar?'Contoh: cermin cembung di tikungan jalan.':'Contoh: cermin cembung di minimarket.')
   +(tampak?' '+t(c.real?'Layar digambar menghadap kita agar bayangannya terlihat.':'Di tempat bayangan tidak ada benda. Warna pucat hanya penanda.'):'')+' '+t('Skala tinggi dan skala jarak berbeda.')]}
+
+// Yang terlihat oleh mata di tempat benda. Titik setinggi y di jarak Z tampak di cermin pada u=(e+y·s/Z)/(1+s/Z-s/f),
+// e = tinggi mata dari tengah cermin. Cermin setinggi dada (a), jadi tubuh selalu tampak di tengah dengan skala f/(R-s).
+export const skalaLihat=({s},c)=>{const d=2*c.f-s;return Math.abs(d)<.03?Infinity:c.f/d};
+function lihatLengkung(p,cekung){
+ const c=curvedCalc(p,!cekung),{s,h}=p,besar=h>3,Dm=besar?5:1.2,r=112,cy=135,px=2*r/Dm,k0=skalaLihat(p,c),k=clamp(k0,-30,30);
+ const a=.715*h,e=.215*h,q=s/(s+2.5),n=1+q-s/c.f,nb=Math.abs(n)<.03?.03:n,kd=q/nb,yd=cy-(e-a*q)/nb*px; // dinding 2,5 m di belakang pengamat
+ const latar=LATAR[besar?(cekung?'taman':'jalan'):cekung?'galeri':'toko'],sk=clamp(kd*px/(besar?25:72),-30,30),as=clamp(yd,-9999,9999);
+ const [atas,dasar]=besar?['#7cc8f6',cekung?'#d3efc6':'#d8dfe8']:cekung?['#fdfbf7','#f0d9b8']:['#ffffff','#dbe4ee'];
+ const ruang=`<g transform="translate(${X0} ${as}) scale(${sk})"><rect x="-9999" y="-9999" width="19998" height="9999" fill="${atas}"/><rect x="-9999" width="19998" height="9999" fill="${dasar}"/><g id="ny-l" transform="translate(-320 -186)">${latar}</g><use href="#ny-l" x="-640"/><use href="#ny-l" x="640"/></g>`;
+ const u=besar?100:175,f=k*h*px/u,gambar=besar?`<g transform="translate(34 0)">${POHON}</g>`:cekung?ORANG_DEPAN:ORANG2_DEPAN;
+ const penuh=Math.abs(k)*h>Dm,nyata=s>2*c.f&&cekung&&k0!==Infinity;
+ let g=`${besar?latar:`<rect width="${W}" height="${H}" fill="url(#ny-${cekung?'galeri':'toko'})"/>`}<path d="M${X0} ${cy+r}V${H}" stroke="#33415a" stroke-width="12"/><circle cx="${X0+3}" cy="${cy+5}" r="${r+10}" fill="#0d1930" opacity=".16"/><circle cx="${X0}" cy="${cy}" r="${r+9}" fill="url(#ny-bingkai)"/>
+  <clipPath id="ny-c"><circle cx="${X0}" cy="${cy}" r="${r}"/></clipPath><g clip-path="url(#ny-c)">${ruang}<g transform="translate(${X0} ${cy}) scale(${f}) translate(0 ${u/2})">${gambar}</g>
+  <circle cx="${X0}" cy="${cy}" r="${r}" fill="url(#ny-${cekung?'cekung':'cembung'})"/><path d="M${X0-82} ${cy-38}Q${X0-64} ${cy-74} ${X0-30} ${cy-88}" fill="none" stroke="#fff" stroke-width="9" opacity="${cekung?.28:.55}" stroke-linecap="round"/></g>`;
+ const xt=(X0-r-9)/2,tepi=X0-Math.min(Math.abs(k)*h*px*(besar?.2:.11),r*.75);
+ g+=teks(xt,cy+5,t(k0===Infinity||c.inf||cekung&&!nyata&&s>c.f?'Yang tampak':nyata?'Bayangan nyata':'Bayangan maya'))+`<path d="M${xt+70} ${cy}H${tepi}" stroke="#111827" stroke-width="1.4"/><circle cx="${tepi}" cy="${cy}" r="2.6" fill="#111827"/>`
+  +teks(X0+r+9+xt,cy+5,t(cekung?'Cermin cekung':'Cermin cembung'));
+ let ket=k0===Infinity?t('Bayangan nyata jatuh tepat di mata, jadi benda tidak bisa dikenali.')
+  :nyata?t('Benda tampak terbalik. Bayangan nyatanya ada di depan pengamat, {d} m dari mata.',{d:fmt(s-c.sPrime,1)})
+  :c.inf?t('Benda tampak tegak dan diperbesar. Cahaya pantulnya sejajar, seolah datang dari tempat yang sangat jauh.')
+  :cekung&&s>c.f?t('Benda tampak tegak dan sangat besar. Bayangan nyatanya ada di belakang pengamat, jadi hanya bisa dilihat di layar.')
+  :t('Bayangan maya, tegak, {u}. Terlihat saat memandang ke cermin.',{u:c.size});
+ if(penuh&&k0!==Infinity)ket+=' '+t('Hanya sebagian yang muat di cermin.');
+ return[g,ket,t('Dilihat dari tempat benda, {s} m dari cermin. Besar yang tampak juga bergantung pada jarak bayangan ke mata, jadi tidak selalu sama dengan perbesaran M. Garis tengah cermin dalam gambar {d} m.',{s:fmt(s,1),d:fmt(Dm,1)})]}
 
 const badanLensa=cekung=>(x0,A,G)=>{
  const r=G-A-5,w=r*.2+4,d=cekung?`M${x0-w} ${A-r}H${x0+w}Q${x0+1} ${A} ${x0+w} ${A+r}H${x0-w}Q${x0-1} ${A} ${x0-w} ${A-r}Z`:`M${x0} ${A-r}Q${x0+w*2} ${A} ${x0} ${A+r}Q${x0-w*2} ${A} ${x0} ${A-r}Z`;
@@ -235,17 +278,23 @@ const ADEGAN={
 const SIAP=['DATAR','CEKUNG','CEMBUNG']; // adegan lain masih diperbaiki; tambahkan kuncinya di sini bila sudah pas
 const ada=()=>S.appMode!=='guided'&&SIAP.includes(S.exp);
 
-let kunci='';
+// tab "Yang terlihat": pemandangan dari mata pengamat
+const LIHAT={DATAR:p=>[lihatDatar(p),ketDatar(p),t('Dilihat dari jarak {s} m. Saat mundur, bayangan tampak lebih kecil karena lebih jauh, tetapi tingginya tetap {h} m dan bagian tubuh yang terlihat tidak berubah. Gambar diperbesar mengikuti cermin.',{s:fmt(p.s,1),h:fmt(p.h,1)})],
+ CEKUNG:p=>lihatLengkung(p,true),CEMBUNG:p=>lihatLengkung(p,false)};
+
+let kunci='',mata=false;
 export function updateNyata(){ // dipanggil tiap frame dari updateHUD, menggambar hanya saat nilai berubah
- const p=P(),k=ada()&&S.exp+S.laser+JSON.stringify(p);
+ const p=P(),k=ada()&&S.exp+S.laser+mata+JSON.stringify(p);
  if(k===kunci)return;
  kunci=k;$('btnNyata').hidden=!k;
  if(!k)return tutupNyata();
- const [gambar,ket,catatan]=ADEGAN[S.exp](p);
+ const lihat=mata&&LIHAT[S.exp],[gambar,ket,catatan]=(lihat||ADEGAN[S.exp])(p);
+ $('nyTabs').hidden=!LIHAT[S.exp];$('nyTabS').setAttribute('aria-selected',!lihat);$('nyTabM').setAttribute('aria-selected',!!lihat);
  $('nyScene').innerHTML=DEFS+gambar;$('nyKet').textContent=ket;$('nyCat').textContent=catatan}
 export function tutupNyata(){$('nyata').classList.remove('show','big');$('btnNyata').classList.remove('on')}
 export function toggleNyata(){
  const buka=!$('nyata').classList.contains('show');tutupNyata();
  if(buka){$('nyata').classList.add('show');$('btnNyata').classList.add('on')}
  sfx.click()}
+export function sisiNyata(m){mata=m;updateNyata();sfx.click()}
 export function besarNyata(){$('nyata').classList.toggle('big');sfx.click()}
