@@ -4,7 +4,7 @@
    Tersedia untuk percobaan di ADEGAN, di luar mode LKPD. Gambar benda ada di nyata_art.js.
    ============================================================ */
 import {$,fmt,sfx,clamp,DEG} from './core.js';
-import {S,P,l1} from './state.js';
+import {S,P} from './state.js';
 import {datarFull,curvedCalc,lensCalc,snellCalc,mediumName,prismCalc,wavelengthToHex,lupCalc,LUP_STATE,microCalc,teleCalc,TELE_JENIS,obscuraCalc,OBS_KET} from './physics.js';
 import {t} from './i18n.js';
 import {DEFS,ORANG,ORANG_DEPAN,ORANG2_DEPAN,JENDELA,TANAMAN,ORANG2,POHON,BUNGA,PION,LILIN,KEPIK,KUTU_AIR,BULAN,MERCUSUAR,MIKROSKOP,TEROPONG,LATAR} from './nyata_art.js';
@@ -218,28 +218,51 @@ function lihatLensa(p,cekung){
  return[g,ket,cekung?t('Dilihat dari mulut gelas, {e} cm dari dasarnya. Di luar dasar gelas terlihat pemandangan tanpa lensa. Garis tengah dasar gelas {d} cm.',{e:fmt(E,0),d:fmt(Dm,0)})
   :t('Dilihat dari dalam rumah, {e} cm dari kaca. Taman yang jauh selalu tampak terbalik di dalam tetes air. Garis tengah tetes {d} mm.',{e:fmt(E/10,0),d:fmt(Dm,1)})]}
 
-/* ---------- SNELLIUS: laser menembus dua medium ---------- */
-function laserMedium(p){
- const c=snellCalc(p),y0=136,x=X0,warna=l1(),sin=a=>Math.sin(a*DEG),cos=a=>Math.cos(a*DEG),i=c.th1;
- const medium=(n,y,h,ikan)=>{
-  if(n<1.03)return''; // udara
-  const air=n>=1.3&&n<1.4,berlian=n>2.3,segi=[];
-  for(let j=0;j<9&&berlian;j++)segi.push(`M${75+j*55} ${y}l27 ${h}l27 ${-h}`);
-  return `<rect x="70" y="${y}" width="500" height="${h}" fill="url(#ny-${air?'air':'balok'})" opacity=".88" stroke="#7fb6c9" stroke-width="1.5"/>`+
-   (!air?`<path d="${berlian?segi.join(''):`M86 ${y+h-8}l${h*.7} ${16-h}M108 ${y+h-8}l${h*.7} ${16-h}`}" stroke="#fff" stroke-width="${berlian?1.4:5}" opacity=".5" fill="none"/>`
-   :`<g fill="#fff" opacity=".6"><circle cx="112" cy="${y+h*.5}" r="4"/><circle cx="122" cy="${y+h*.35}" r="2.6"/><circle cx="106" cy="${y+h*.28}" r="2"/></g>${ikan?`<g transform="translate(515 ${y+h*.4})"><path d="M-22 0Q-4 -15 16 0Q-4 13 -22 0ZM-18 0L-32 -9V9Z" fill="#ff9a3d"/><circle cx="7" cy="-2" r="2" fill="#16202c"/><path d="M-4 -7Q-8 0 -4 6" stroke="#fff" stroke-width="2" fill="none"/></g>`:''}`)};
- const sinar=(dx,dy,op,maks=245)=>{const q=Math.min(maks,(dy>0?118:128)/Math.max(Math.abs(dy),.001),245/Math.max(Math.abs(dx),.001)),e=`M${x} ${y0}L${x+dx*q} ${y0+dy*q}`;
-  return `<g opacity="${op}" fill="none" stroke-linecap="round" stroke="${warna}"><path d="${e}" stroke-width="10" opacity=".3"/><path d="${e}" stroke-width="4"/><path d="${e}" stroke="#fff" stroke-width="1.4"/></g>`};
- const ux=-sin(i),uy=-cos(i),atas=c.n1<1.03?70:8,nama=(n,s)=>`${mediumName(n)}, ${s} = ${fmt(n,2)}`;
- const g=`${LATAR.ruang}${medium(c.n1,12,y0-12)}${medium(c.n2,y0,118,true)}<path d="M66 ${atas}V256H574V${atas}" fill="none" stroke="#8ea2bc" stroke-width="5" stroke-linejoin="round" opacity=".8"/><path d="M70 ${y0}H570" stroke="#fff" stroke-width="2" opacity=".9"/>
-  <path d="M${x} 24V248" stroke="#111827" stroke-width="1.2" stroke-dasharray="5 5" opacity=".7"/>
-  ${sinar(ux,uy,1,92)}${sinar(-ux,uy,c.tir?1:.22)}${c.tir?'':sinar(sin(c.th2),cos(c.th2),.95)}
-  <g transform="translate(${x+ux*92} ${y0+uy*92}) rotate(${-i})"><rect x="-7" y="-44" width="14" height="44" rx="4" fill="url(#ny-bingkai)"/><rect x="-5" y="-5" width="10" height="7" rx="1.5" fill="#c2d0e1"/><rect x="-3" y="-30" width="6" height="9" rx="3" fill="${warna}"/></g>`;
- return[g+teks(158,30,nama(c.n1,'n₁'))+teks(158,52,`θ₁ = ${fmt(i,0)}°`)+teks(158,c.tir?238:216,nama(c.n2,'n₂'))+(c.tir?'':teks(158,238,`θ₂ = ${fmt(c.th2,1)}°`)),
-  c.tir?t('Sinar laser tidak bisa keluar. Semuanya dipantulkan kembali.'):i===0?t('Sinar laser masuk tegak lurus, jadi arahnya tidak berubah.'):Math.abs(c.n1-c.n2)<.005?t('Kedua medium sama rapat, jadi sinar tidak membelok.'):c.n2>c.n1?t('Sinar laser membelok mendekati garis normal.'):t('Sinar laser membelok menjauhi garis normal.'),
-  t('Contoh: sinar laser masuk ke akuarium atau balok kaca.')]}
+/* ---------- SNELLIUS ---------- */
+const CAIR=n=>n>=1.3&&n<1.4,UDARA=n=>n<1.03;
+const namaMedium=(n,s)=>`${mediumName(n)}, ${s} = ${fmt(n,2)}`;
+// medium 1 di atas, medium 2 di bawah, sama dengan diagram
+function cahayaMedium(p){
+ const c=snellCalc(p),y0=136,i=c.th1,sin=a=>Math.sin(a*DEG),cos=a=>Math.cos(a*DEG),matahari=UDARA(c.n1);
+ const isi=(n,y,h,bawah)=>{
+  if(UDARA(n))return bawah?`<rect y="${y}" width="${W}" height="${h}" fill="url(#ny-dapur)"/>`
+   :`<rect y="${y}" width="${W}" height="${h}" fill="url(#ny-cerah)"/><g fill="#fff" opacity=".9"><ellipse cx="452" cy="40" rx="34" ry="10"/><ellipse cx="440" cy="33" rx="17" ry="11"/><ellipse cx="562" cy="72" rx="27" ry="8"/></g><path d="M0 120Q90 96 190 118T400 112T640 118V${y+h}H0Z" fill="#a9d9ae"/>`;
+  if(CAIR(n))return `<rect y="${y}" width="${W}" height="${h}" fill="url(#ny-air)"/><g fill="#fff" opacity=".6"><circle cx="212" cy="${y+h*.5}" r="4"/><circle cx="222" cy="${y+h*.35}" r="2.6"/><circle cx="206" cy="${y+h*.28}" r="2"/></g>
+   ${bawah?`<path d="M0 ${y+h}V${y+h-12}${Array.from({length:16},(_,j)=>`q20 ${-8-j%3*4} 40 0`).join('')}V${y+h}Z" fill="#8fa9b5"/>`:''}<g transform="translate(560 ${y+h*(bawah?.46:.7)})"><path d="M-22 0Q-4 -15 16 0Q-4 13 -22 0ZM-18 0L-32 -9V9Z" fill="#ff9a3d"/><circle cx="7" cy="-2" r="2" fill="#16202c"/><path d="M-4 -7Q-8 0 -4 6" stroke="#fff" stroke-width="2" fill="none"/></g>`;
+  let g=`<rect y="${y}" width="${W}" height="${h}" fill="url(#ny-balok)"/>`;
+  if(n>2.3){let d='';for(let j=0;j<8;j++)d+=`M${j*80} ${y}l40 ${h}l40 ${-h}M${j*80+20} ${y+h/2}h40`;g+=`<path d="${d}" stroke="#fff" stroke-width="1.6" opacity=".6" fill="none"/>`}
+  else g+=`<path d="M470 ${y+h}l${h*.8} ${-h}M500 ${y+h}l${h*.8} ${-h}" stroke="#fff" stroke-width="9" opacity=".4"/>`;
+  return g};
+ const sinar=(dx,dy,op,maks=400)=>{const q=Math.min(maks,(dy>0?H-y0+12:y0+12)/Math.max(Math.abs(dy),.001),(W/2+12)/Math.max(Math.abs(dx),.001)),e=`M${X0} ${y0}L${X0+dx*q} ${y0+dy*q}`;
+  return `<g opacity="${op}" fill="none" stroke-linecap="round"><path d="${e}" stroke="#ffb300" stroke-width="13" opacity=".35"/><path d="${e}" stroke="#f59e0b" stroke-width="6"/><path d="${e}" stroke="#fffbe0" stroke-width="3"/></g>`};
+ const ux=-sin(i),uy=-cos(i),sx=X0+ux*118,sy=y0+uy*118,busur=(a,d,r)=>a<3?'':`<path d="M${X0} ${y0+d*r}A${r} ${r} 0 0 ${0} ${X0+d*sin(a)*r} ${y0+d*cos(a)*r}" fill="none" stroke="#111827" stroke-width="1.6"/>`;
+ const g=`${isi(c.n1,0,y0)}${isi(c.n2,y0,H-y0,true)}<path d="M0 ${y0}H${W}" stroke="#fff" stroke-width="3" opacity=".9"/><path d="M${X0} 10V${H-8}" stroke="#111827" stroke-width="1.2" stroke-dasharray="5 5" opacity=".7"/>
+  ${sinar(ux,uy,1,118)}${sinar(-ux,uy,c.tir?1:.25)}${c.tir?'':sinar(sin(c.th2),cos(c.th2),.95)}${busur(i,-1,34)}${c.tir?'':busur(c.th2,1,40)}
+  ${matahari?`<circle cx="${sx}" cy="${sy}" r="30" fill="url(#ny-nyala)"/><circle cx="${sx}" cy="${sy}" r="15" fill="#ffc83d" stroke="#f59e0b" stroke-width="2"/>`
+   :`<g transform="translate(${sx} ${sy}) rotate(${-i})"><circle r="24" fill="url(#ny-nyala)"/><path d="M-9 -2H9L6 -15H-6Z" fill="url(#ny-bingkai)"/><ellipse rx="9" ry="3.5" fill="#fff6cf" stroke="#f59e0b"/></g>`}`;
+ const m1=mediumName(c.n1),m2=mediumName(c.n2),sama=Math.abs(c.n1-c.n2)<.005;
+ return[g+teks(92,24,namaMedium(c.n1,'n₁'))+teks(92,45,`θ₁ = ${fmt(i,0)}°`)+teks(92,c.tir?250:229,namaMedium(c.n2,'n₂'))+(c.tir?'':teks(92,250,`θ₂ = ${fmt(c.th2,1)}°`)),
+  c.tir?t('Cahaya tidak bisa keluar. Semuanya dipantulkan kembali.'):i===0?t('Cahaya masuk tegak lurus, jadi arahnya tidak berubah.'):sama?t('Kedua medium sama rapat, jadi cahaya tidak membelok.'):c.n2>c.n1?t('Cahaya membelok mendekati garis normal.'):t('Cahaya membelok menjauhi garis normal.'),
+  matahari?t('Contoh: cahaya matahari dari udara mengenai {b}.',{b:m2.toLowerCase()}):t('Contoh: lampu kecil di dalam {a}, cahayanya menuju {b}.',{a:m1.toLowerCase(),b:m2.toLowerCase()})]}
 
-/* ---------- PRISMA: cahaya putih di atas meja, dilihat dari atas ---------- */
+// Yang terlihat: buku bergaris di bawah balok setebal d, dipandang pada sudut i dari normal. Cahaya dari kertas ke mata
+// menempuh lintasan yang sama, hanya arahnya dibalik, jadi garisnya bergeser sejauh d·sin(θ₁-θ₂)/cos θ₂.
+export const geserGaris=(c,d)=>c.tir?null:d*Math.sin((c.th1-c.th2)*DEG)/Math.cos(c.th2*DEG);
+function lihatGaris(p){
+ const c=snellCalc(p),i=c.th1,si=Math.sin(i*DEG),co=Math.cos(i*DEG),d=78,D=82,x1=170,x2=470,cy=138+d/2*si,g0=geserGaris(c,d);
+ const kertas=dy=>{let b='';for(let j=-60;j<=60;j++)if(j){const y=cy-j*27*co-dy;if(y>-5&&y<H+5)b+=`M40 ${y}H600`}
+  return `<rect x="40" y="-9" width="560" height="${H+18}" fill="#fffdf6"/><path d="${b}" stroke="#9fc0e6" stroke-width="1.4"/><path d="M40 ${cy-dy}H600" stroke="#e0352f" stroke-width="5"/>`};
+ const ya=cy-D*co-d*si,yb=cy+D*co-d*si,yc=cy+D*co,udara=UDARA(c.n2),warna=udara?'#ffffff':CAIR(c.n2)?'#7fd0ee':'#8fd6c9';
+ const g=`<rect width="${W}" height="${H}" fill="url(#ny-kayu)"/>${kertas(0)}<rect x="${x1+6}" y="${ya+8}" width="${x2-x1+4}" height="${yc-ya}" fill="#0d1930" opacity=".14" filter="url(#ny-kabur)"/>
+  <clipPath id="ny-c"><rect x="${x1}" y="${ya}" width="${x2-x1}" height="${yb-ya}"/></clipPath><g clip-path="url(#ny-c)">${g0===null?`<rect x="${x1}" y="${ya}" width="${x2-x1}" height="${yb-ya}" fill="url(#ny-tiang)"/>`:kertas(g0)}</g>
+  <rect x="${x1}" y="${ya}" width="${x2-x1}" height="${yb-ya}" fill="${warna}" opacity="${g0===null?.1:.24}"/><rect x="${x1}" y="${yb}" width="${x2-x1}" height="${yc-yb}" fill="${warna}"/><rect x="${x1}" y="${yb}" width="${x2-x1}" height="${yc-yb}" fill="#0d1930" opacity="${udara?.06:.16}"/>
+  <path d="M${x1} ${yb}H${x2}M${x1} ${ya}H${x2}V${yc}H${x1}Z" fill="none" stroke="${udara?'#7c8ca6':'#3f9fb5'}" stroke-width="1.8"/>${UDARA(c.n1)?'':`<rect width="${W}" height="${H}" fill="${CAIR(c.n1)?'#5fbbe6':'#a6dcd6'}" opacity=".26"/>`}`;
+ const sama=Math.abs(c.n1-c.n2)<.005;
+ return[g+teks(X0,ya>26?ya-9:18,namaMedium(c.n2,'n₂')),
+  c.tir?t('Permukaannya tampak seperti cermin, karena sudut pandangnya melewati sudut kritis.'):i===0?t('Dilihat tegak lurus, garisnya tidak tampak patah.'):sama?t('Garisnya tidak tampak patah, karena kedua medium sama rapat.'):c.n2>c.n1?t('Garis tampak patah. Bagian di bawahnya tampak terangkat.'):t('Garis tampak patah. Bagian di bawahnya tampak lebih dalam.'),
+  t('Buku bergaris di bawah {b}, dipandang {i}° dari garis normal.',{b:t(udara||CAIR(c.n2)?'kotak bening berisi {b}':'balok {b}',{b:mediumName(c.n2).toLowerCase()}),i:fmt(i,0)})+(c.tir?'':' '+t('Sama seperti sedotan yang tampak patah di gelas air: yang membelok cahayanya, bukan bendanya.'))]}
+
+/* ---------- PRISMA: cahaya matahari dari jendela, meja dilihat dari atas ---------- */
 function prismaMeja(p){
  const c=prismCalc(p),hb=c.beta/2*DEG,sisi=150,ht=sisi*Math.cos(hb),hw=sisi*Math.sin(hb),A={x:290,y:134-ht*.55},B={x:290-hw,y:A.y+ht},C={x:290+hw,y:B.y};
  const M={x:A.x+(B.x-A.x)*.33,y:A.y+ht*.33},d0=hb-c.th1*DEG; // titik masuk; normal sisi kiri ke dalam = hb, sinar datang dari sisi alas
@@ -250,15 +273,21 @@ function prismaMeja(p){
  // rentang n(λ) sama dengan diagram
  const X=l=>1e6/(l*l),kipas=[];
  for(let i=0;i<=32;i++){const lam=690-285*i/32,j=jejak(c.n-.028+.062*(X(lam)-X(690))/(X(405)-X(690)));if(!j)break;kipas.push({...j,w:wavelengthToHex(lam)})}
- const z=kipas.at(-1),S0={x:M.x-Math.cos(d0)*118,y:M.y-Math.sin(d0)*118},segi=`M${A.x} ${A.y}L${B.x} ${B.y}L${C.x} ${C.y}Z`,berkas=`M${S0.x} ${S0.y}L${M.x} ${M.y}`;
- const g=`<rect width="${W}" height="${H}" fill="#aebdd1"/><rect width="${W}" height="${H}" fill="url(#ny-sinar)" opacity=".35"/><rect x="${W-34}" width="10" height="${H}" fill="#fff"/><rect x="${W-24}" width="5" height="${H}" fill="#7d8ea8"/>
-  <path d="${segi}" transform="translate(5 7)" fill="#0d1930" opacity=".25" filter="url(#ny-kabur)"/><path d="${segi}" fill="url(#ny-kaca)" fill-opacity=".7" stroke="#5aa9cf" stroke-width="2" stroke-linejoin="round"/>
-  ${kipas.map(f=>`<path d="M${M.x} ${M.y}L${f.x} ${f.y}L${f.ox} ${f.oy}L${z.ox} ${z.oy}L${z.x} ${z.y}Z" fill="${f.w}" stroke="${f.w}" stroke-width=".8"/>`).join('')}
-  <path d="${berkas}" stroke="#fff" stroke-width="11" opacity=".45"/><path d="${berkas}" stroke="#fff" stroke-width="4.5"/>
-  <g transform="translate(${S0.x} ${S0.y}) rotate(${d0/DEG})"><rect x="-58" y="-9" width="46" height="18" rx="5" fill="url(#ny-lis)"/><path d="M-14 -9L0 -14V14L-14 9Z" fill="url(#ny-tiang)"/><rect x="-40" y="-11" width="12" height="4" rx="2" fill="#3aa4dc"/></g>`;
- return[g+teks(A.x,B.y+22,`β = ${c.beta}°`)+teks(W-72,24,t('Layar'))+(c.tir?'':teks(420,24,`δ = ${fmt(c.dev,1)}°`)),
-  kipas.length===33?t('Cahaya putih terurai menjadi pelangi. Ungu membelok paling jauh.'):kipas.length?t('Sebagian warna terpantul total di dalam prisma.'):t('Cahaya terpantul total di dalam prisma. Tidak ada pelangi di layar.'),
-  t('Meja dilihat dari atas. Sebaran warna dilebihkan agar terlihat.')]}
+ const z=kipas.at(-1),S0={x:M.x-Math.cos(d0)*700,y:M.y-Math.sin(d0)*700},segi=`M${A.x} ${A.y}L${B.x} ${B.y}L${C.x} ${C.y}Z`,berkas=`M${S0.x} ${S0.y}L${M.x} ${M.y}`;
+ let dalam=''; // terpantul total: cahaya berbelok ke sisi alas
+ if(c.tir){const a=hb-c.r1*DEG,dx=Math.cos(a),dy=Math.sin(a),k=((C.x-A.x)*(A.y-M.y)-(C.y-A.y)*(A.x-M.x))/((C.x-A.x)*dy-(C.y-A.y)*dx),x=M.x+dx*k,y=M.y+dy*k;
+  const q=2*(dx*Math.cos(hb)-dy*Math.sin(hb)),ex=dx-q*Math.cos(hb),ey=dy+q*Math.sin(hb),m=ey>.01?(B.y-y)/ey:0,sk=c.n*ex;
+  dalam=`M${M.x} ${M.y}L${x} ${y}L${x+ex*m} ${y+ey*m}`+(Math.abs(sk)<1?`l${sk*90} ${Math.sqrt(1-sk*sk)*90}`:'')}
+ const yj=S0.y+(26-S0.x)*Math.tan(d0),celah=clamp(yj,24,H-24); // tempat cahaya masuk di jendela
+ const g=`<rect width="${W}" height="${H}" fill="#b98a5c"/><path d="M0 54H640M0 108H640M0 162H640M0 216H640" stroke="#9a6f45" stroke-width="1.2"/><rect x="52" y="10" width="${W-112}" height="${H-20}" fill="#0d1930" opacity=".16" transform="translate(4 5)"/><rect x="52" y="10" width="${W-112}" height="${H-20}" fill="#aebdd1"/>
+  <rect width="26" height="${H}" fill="#e8eef5"/><rect x="5" y="${celah-34}" width="14" height="68" rx="2" fill="#fff6cf" stroke="#fff" stroke-width="3"/><rect x="26" width="4" height="${H}" fill="#7d8ea8"/>
+  <rect x="${W-34}" width="34" height="${H}" fill="#f4f7fb"/><rect x="${W-34}" width="4" height="${H}" fill="#fff"/><path d="${segi}" transform="translate(5 7)" fill="#0d1930" opacity=".25" filter="url(#ny-kabur)"/>
+  <path d="${berkas}" stroke="#fff3c4" stroke-width="15" opacity=".5"/><path d="${berkas}" stroke="#fffdf2" stroke-width="6"/><path d="${segi}" fill="url(#ny-kaca)" fill-opacity=".7" stroke="#5aa9cf" stroke-width="2" stroke-linejoin="round"/>
+  ${kipas.map(f=>`<path d="M${M.x} ${M.y}L${f.x} ${f.y}L${f.ox} ${f.oy}L${z.ox} ${z.oy}L${z.x} ${z.y}Z" fill="${f.w}" stroke="${f.w}" stroke-width=".8"/>`).join('')}${dalam&&`<path d="${dalam}" fill="none" stroke="#fffdf2" stroke-width="5" stroke-linejoin="round" opacity=".9"/>`}
+  <path d="M${A.x+(C.x-A.x)*.12-9} ${A.y+ht*.2}L${A.x+(C.x-A.x)*.42-14} ${A.y+ht*.55}" stroke="#fff" stroke-width="4" opacity=".55" stroke-linecap="round"/>`;
+ return[g+teks(A.x,B.y+22,`β = ${c.beta}°`)+teks(W-74,26,t('Dinding'))+teks(74,26,t('Jendela'))+(c.tir?'':teks(420,26,`δ = ${fmt(c.dev,1)}°`)),
+  kipas.length===33?t('Cahaya putih terurai menjadi pelangi. Ungu membelok paling jauh.'):kipas.length?t('Sebagian warna terpantul total di dalam prisma.'):t('Cahaya terpantul total di dalam prisma. Tidak ada pelangi di dinding.'),
+  t('Contoh: cahaya matahari dari jendela mengenai prisma kaca. Meja dilihat dari atas. Sebaran warna dilebihkan agar terlihat.')]}
 
 /* ---------- ALAT OPTIK: apa yang dilihat mata ---------- */
 const KS=600; // piksel per radian, sama untuk gambar kiri dan lingkaran, jadi perbandingannya = perbesaran anguler
@@ -307,18 +336,18 @@ const ADEGAN={
  DATAR:p=>[cerminDatar(p),ketDatar(p),t('Bayangan maya hanya terlihat saat memandang ke cermin. Di balik cermin tidak ada benda. Warna pucat hanya penanda.')],
  CEKUNG:p=>cerminLengkung(p,true),CEMBUNG:p=>cerminLengkung(p,false),
  LENSA_CEMBUNG:p=>lensaSamping(p,false),LENSA_CEKUNG:p=>lensaSamping(p,true),
- SNELLIUS:laserMedium,PRISMA:prismaMeja,LUP:lihatLup,MIKROSKOP:lihatMikroskop,TEROPONG:lihatTeropong,OBSCURA:kotakObscura};
-const SIAP=['DATAR','CEKUNG','CEMBUNG','LENSA_CEMBUNG','LENSA_CEKUNG']; // adegan lain masih diperbaiki; tambahkan kuncinya di sini bila sudah pas
+ SNELLIUS:cahayaMedium,PRISMA:prismaMeja,LUP:lihatLup,MIKROSKOP:lihatMikroskop,TEROPONG:lihatTeropong,OBSCURA:kotakObscura};
+const SIAP=['DATAR','CEKUNG','CEMBUNG','SNELLIUS','PRISMA','LENSA_CEMBUNG','LENSA_CEKUNG']; // adegan lain masih diperbaiki; tambahkan kuncinya di sini bila sudah pas
 const ada=()=>S.appMode!=='guided'&&SIAP.includes(S.exp);
 
 // tab "Yang terlihat": pemandangan dari mata pengamat
 const LIHAT={DATAR:p=>[lihatDatar(p),ketDatar(p),t('Dilihat dari jarak {s} m. Saat mundur, bayangan tampak lebih kecil karena lebih jauh, tetapi tingginya tetap {h} m dan bagian tubuh yang terlihat tidak berubah. Gambar diperbesar mengikuti cermin.',{s:fmt(p.s,1),h:fmt(p.h,1)})],
  CEKUNG:p=>lihatLengkung(p,true),CEMBUNG:p=>lihatLengkung(p,false),
- LENSA_CEMBUNG:p=>lihatLensa(p,false),LENSA_CEKUNG:p=>lihatLensa(p,true)};
+ SNELLIUS:lihatGaris,LENSA_CEMBUNG:p=>lihatLensa(p,false),LENSA_CEKUNG:p=>lihatLensa(p,true)};
 
 let kunci='',mata=false;
 export function updateNyata(){ // dipanggil tiap frame dari updateHUD, menggambar hanya saat nilai berubah
- const p=P(),k=ada()&&S.exp+S.laser+mata+JSON.stringify(p);
+ const p=P(),k=ada()&&S.exp+mata+JSON.stringify(p);
  if(k===kunci)return;
  kunci=k;$('btnNyata').hidden=!k;
  if(!k)return tutupNyata();
