@@ -1500,4 +1500,9 @@ export default {
  "Jendela":"Window",
  "Cahaya terpantul total di dalam prisma. Tidak ada pelangi di dinding.":"The light is totally reflected inside the prism. No rainbow on the wall.",
  "Contoh: cahaya matahari dari jendela mengenai prisma kaca. Meja dilihat dari atas. Sebaran warna dilebihkan agar terlihat.":"Example: sunlight from a window hits a glass prism. The table is seen from above. The colour spread is exaggerated to make it visible.",
+ "Bayangannya nyata dan jatuh di belakang mata, jadi yang terlihat kabur.":"The image is real and falls behind the eye, so what you see is blurry.",
+ "Bayangan maya sangat jauh, jadi mata melihatnya tanpa berakomodasi.":"The virtual image is very far away, so the eye sees it without accommodating.",
+ "Bayangan maya {x} cm dari lup. Titik dekat mata {a} cm.":"The virtual image is {x} cm from the magnifier. The near point of the eye is {a} cm.",
+ "Contoh: mengamati kepik di batang tanaman dengan lup. Mata dekat lup.":"Example: looking at a ladybird on a plant stem with a magnifier. The eye is close to the magnifier.",
+ "Bayangannya di luar gambar.":"The image is outside the picture.",
 };

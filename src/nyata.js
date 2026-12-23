@@ -332,18 +332,46 @@ function kotakObscura(p){
   t('Bayangan nyata dan terbalik, tinggi {h} cm. {k}.',{h:fmt(hp,1),k:t(OBS_KET[c.ket])}),t('Dinding samping kotak dibuka agar bagian dalamnya terlihat. Layar digambar menghadap kita.')]}
 
 // tiap adegan mengembalikan [gambar, keterangan, catatan]
+// Dari samping: kepik di batang tanaman, lup, dan mata yang menempel di lup. Skala jarak k, skala tinggi B per cm.
+// Bayangan maya lebih dari 60 cm tidak digambar; s > f: bayangan nyata di belakang mata, juga tidak digambar.
+export function tataLup(c){
+ const sp=!c.real&&!c.inf?-c.sPrime:0,tampak=sp>0&&sp<=60,M=tampak?Math.abs(c.M):1,B=Math.min(90,150/M),kiri=.3*M*B+12,kanan=150;
+ const k=Math.min(100,(W-kiri-kanan)/Math.max(c.s,tampak?sp:0)),x0=W-kanan;
+ return{k,B,x0,xo:x0-c.s*k,xb:tampak?x0-sp*k:null,tb:M*B,tampak}}
+const KEPIK_SAMPING=`<path d="M-16 -6Q40 -8 40 -50Q40 -92 -16 -94Z" fill="#e0352f" stroke="#1b1512" stroke-width="3"/><g fill="#1b1512"><circle cx="16" cy="-70" r="6"/><circle cx="24" cy="-42" r="6"/><circle cx="10" cy="-22" r="5"/><ellipse cx="-6" cy="-100" rx="13" ry="10"/></g><path d="M-16 -20L-27 -14M-16 -50L-27 -46M-16 -78L-27 -74M-10 -108L-2 -122M-2 -104L10 -114" stroke="#1b1512" stroke-width="3.5" stroke-linecap="round"/><path d="M8 -80Q22 -76 26 -62" fill="none" stroke="#fff" stroke-width="4" opacity=".6" stroke-linecap="round"/>`;
+function lupSamping(p){
+ const c=lupCalc(p),Y=170,a=54,{k,B,x0,xo,xb,tb,tampak}=tataLup(c),w=clamp(3+30/c.f,5,16);
+ const taruh=(x,m,isi)=>`<g transform="translate(${x} ${Y}) scale(${m/100})">${isi}</g>`;
+ let z=`<rect width="${W}" height="${H}" fill="#dcefd2"/><g filter="url(#ny-kabur)" opacity=".7">${[[60,60,50,'#b6dba4'],[230,30,40,'#f3e7a6'],[400,90,60,'#a9d39a'],[560,40,46,'#c9e7b8'],[140,230,54,'#9fcf8f'],[480,240,50,'#b8dcaa']].map(([x,y,r,f])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`).join('')}</g>
+  <path d="M${xo-.27*B} ${H}V0" stroke="#4f9a3c" stroke-width="7"/><path d="M${xo-.27*B} ${Y+50}q-40 -6 -52 -34q34 -4 52 22Z" fill="#5fae47"/>`;
+ if(tampak)z+=`<g opacity=".45">${taruh(xb,tb,KEPIK_SAMPING)}</g>`;
+ z+=taruh(xo,B,KEPIK_SAMPING)+`<path d="M${x0+4} ${Y+a-2}L${x0+40} ${H+4}" stroke="#26344f" stroke-width="13" stroke-linecap="round"/><rect x="${x0-w/2-3}" y="${Y-a-3}" width="${w+6}" height="${2*a+6}" rx="4" fill="#26344f"/>
+  <path d="M${x0} ${Y-a}Q${x0+w} ${Y} ${x0} ${Y+a}Q${x0-w} ${Y} ${x0} ${Y-a}Z" fill="url(#ny-kaca)" stroke="#5aa9cf" stroke-width="1.5"/>
+  <g transform="translate(${x0+22} ${Y}) scale(.85)"><path d="M44 -120Q14 -106 16 -50Q16 -30 4 -12Q-2 -4 8 0Q14 16 10 30Q16 52 50 66L120 80V-120Z" fill="#f2c7a5"/><path d="M44 -120Q10 -104 18 -66Q40 -84 120 -84V-120Z" fill="#3b2a20"/><path d="M14 -24Q26 -32 40 -26" fill="none" stroke="#3b2a20" stroke-width="4" stroke-linecap="round"/><path d="M14 -10Q24 -18 34 -10Q24 -4 14 -10Z" fill="#fff" stroke="#8a5a3c"/><circle cx="19" cy="-10" r="3.6" fill="#2a1a10"/></g>`;
+ const yo=Y-1.25*B-8,ym=Y-1.25*tb-8;
+ z+=teks(clamp(xo,30,W-30),Math.max(17,yo),t('Benda'))+teks(x0,Y-a-12,t('Lup'));
+ if(tampak)z+=teks(clamp(Math.min(xb,x0-94),64,W-64),Math.max(17,Math.abs(xb-xo)<100&&Math.abs(ym-yo)<20?Math.min(ym,yo)-20:ym),t('Bayangan maya'));
+ const ls=`s = ${fmt(c.s,1)} cm`,y1=tampak?218:226;
+ z+=tampak?ukur(218,xo,x0,Math.min((xo+x0)/2,x0-60),ls)+ukur(244,xb,x0,(xb+x0)/2,`s′ = ${fmt(c.sPrime,1).replace('-','−')} cm`):ukur(226,xo,x0,(xo+x0)/2,ls);
+ const xf=x0-c.f*k;if(xf>8)z+=`<circle cx="${xf}" cy="${y1}" r="3.4" fill="#111827"/>${teks(xf+(Math.abs(xf-xo)<16?16:0),y1-6,'F')}`;
+ let ket=t(LUP_STATE[c.state])+'. ';
+ ket+=c.real?t('Bayangannya nyata dan jatuh di belakang mata, jadi yang terlihat kabur.'):c.inf?t('Bayangan maya sangat jauh, jadi mata melihatnya tanpa berakomodasi.')
+  :t('Bayangan maya {x} cm dari lup. Titik dekat mata {a} cm.',{x:fmt(-c.sPrime,1),a:fmt(c.Sn,0)});
+ if(!c.real&&!c.inf&&!tampak)ket+=' '+t('Bayangannya di luar gambar.');
+ return[z,ket,t('Contoh: mengamati kepik di batang tanaman dengan lup. Mata dekat lup.')+(tampak?' '+t('Di tempat bayangan tidak ada benda. Warna pucat hanya penanda.'):'')+' '+t('Skala tinggi dan skala jarak berbeda.')]}
+
 const ADEGAN={
  DATAR:p=>[cerminDatar(p),ketDatar(p),t('Bayangan maya hanya terlihat saat memandang ke cermin. Di balik cermin tidak ada benda. Warna pucat hanya penanda.')],
  CEKUNG:p=>cerminLengkung(p,true),CEMBUNG:p=>cerminLengkung(p,false),
  LENSA_CEMBUNG:p=>lensaSamping(p,false),LENSA_CEKUNG:p=>lensaSamping(p,true),
- SNELLIUS:cahayaMedium,PRISMA:prismaMeja,LUP:lihatLup,MIKROSKOP:lihatMikroskop,TEROPONG:lihatTeropong,OBSCURA:kotakObscura};
-const SIAP=['DATAR','CEKUNG','CEMBUNG','SNELLIUS','PRISMA','LENSA_CEMBUNG','LENSA_CEKUNG']; // adegan lain masih diperbaiki; tambahkan kuncinya di sini bila sudah pas
+ SNELLIUS:cahayaMedium,PRISMA:prismaMeja,LUP:lupSamping,MIKROSKOP:lihatMikroskop,TEROPONG:lihatTeropong,OBSCURA:kotakObscura};
+const SIAP=['DATAR','CEKUNG','CEMBUNG','SNELLIUS','PRISMA','LENSA_CEMBUNG','LENSA_CEKUNG','LUP']; // adegan lain masih diperbaiki; tambahkan kuncinya di sini bila sudah pas
 const ada=()=>S.appMode!=='guided'&&SIAP.includes(S.exp);
 
 // tab "Yang terlihat": pemandangan dari mata pengamat
 const LIHAT={DATAR:p=>[lihatDatar(p),ketDatar(p),t('Dilihat dari jarak {s} m. Saat mundur, bayangan tampak lebih kecil karena lebih jauh, tetapi tingginya tetap {h} m dan bagian tubuh yang terlihat tidak berubah. Gambar diperbesar mengikuti cermin.',{s:fmt(p.s,1),h:fmt(p.h,1)})],
  CEKUNG:p=>lihatLengkung(p,true),CEMBUNG:p=>lihatLengkung(p,false),
- SNELLIUS:lihatGaris,LENSA_CEMBUNG:p=>lihatLensa(p,false),LENSA_CEKUNG:p=>lihatLensa(p,true)};
+ SNELLIUS:lihatGaris,LENSA_CEMBUNG:p=>lihatLensa(p,false),LENSA_CEKUNG:p=>lihatLensa(p,true),LUP:lihatLup};
 
 let kunci='',mata=false;
 export function updateNyata(){ // dipanggil tiap frame dari updateHUD, menggambar hanya saat nilai berubah
