@@ -116,7 +116,7 @@ export const EXPS={
           {k:'s',l:'Jarak benda s',min:1,max:26,step:.5,u:'m',d:10},
           {k:'h',l:'Tinggi benda h',min:.5,max:4,step:.1,u:'m',d:1.5}],
   rays:'marginal',
-  presets:[['default','Bebas','presetFree'],['lup','Lup (s < f)','presetFlashlight'],['kamera','Kamera (s > 2f)','presetTelescope']],
+  presets:[['default','Bebas','presetFree'],['lup','Benda di dalam F (s < f)','presetFlashlight'],['kamera','Benda di luar 2F (s > 2f)','presetTelescope']],
   overlays:[['Titik Kedua (oranye)','titik2'],['Perpanjangan maya (dashed)','dash'],
    ['Bayangan','img'],['Label teks','labels'],['Label titik F₁, F₂ & 2F','fclabel'],
    ['Zona I–III','zone'],['Noise pengukuran ±2%','noise']],
@@ -134,7 +134,7 @@ export const EXPS={
           {k:'s',l:'Jarak benda s',min:1,max:26,step:.5,u:'m',d:9},
           {k:'h',l:'Tinggi benda h',min:.5,max:4,step:.1,u:'m',d:1.5}],
   rays:'marginal',
-  presets:[['default','Bebas','presetFree'],['miopi','Kacamata Miopi','presetCar']],
+  presets:[['default','Bebas','presetFree'],['miopi','Benda jauh (s > 2f)','presetCar']],
   overlays:[['Titik Kedua (oranye)','titik2'],['Perpanjangan maya (dashed)','dash'],
    ['Bayangan maya','img'],['Label teks','labels'],['Label titik F₁, F₂ & 2F','fclabel'],
    ['Noise pengukuran ±2%','noise']],
@@ -369,7 +369,7 @@ export const LKPD={
  LENSA_CEKUNG:{minRows:3,steps:[
   {t:'1 · Sifat Sinar Divergen',d:'Pilih Mode Sinar Principal dan geser jarak benda s dari dekat hingga jauh. Amati arah sinar bias yang menyebar dan perpanjangan putus-putusnya di depan lensa.'},
   {t:'2 · Pengumpulan Data (3 Variasi)',d:'Catat minimal 3 variasi jarak benda s berbeda ke dalam Tabel Data.'},
-  {t:'3 · Analisis Kacamata Miopi',d:'Periksa panel Grafik & Data, pastikan s′ selalu negatif (maya di depan lensa) dan 0 < M < 1, lalu uji preset Kacamata Miopi.'}
+  {t:'3 · Analisis Bayangan Maya',d:'Periksa panel Grafik & Data, pastikan s′ selalu negatif (maya di depan lensa) dan 0 < M < 1, lalu uji preset Benda jauh (s > 2f).'}
  ]},
  CELAH_TUNGGAL:{minRows:3,steps:[
   {t:'1 · Pengaruh Lebar Celah a',d:'Buka panel Parameter, geser lebar celah a dari 0.25 mm menuju 0.03 mm pada λ = 530 nm tetap. Amati melebarnya pita terang pusat pada layar.'},

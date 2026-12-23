@@ -164,7 +164,7 @@ function applyPreset(v){
  resetRun(true);renderParams();renderPresets();updateHUD();sfx.param();
  const nm=tr({spion:'Spion (cembung)',reflektor:'Reflektor (cekung)',teleskop:'Teleskop (cekung)',
   air:'Udara → Air',tir:'Kaca → Udara (TIR)',berlian:'Berlian → Udara',
-  lup:'Lup / Kaca Pembesar',kamera:'Kamera (s > 2f)',miopi:'Kacamata Miopi',
+  lup:'Benda di dalam F (s < f)',kamera:'Benda di luar 2F (s > 2f)',miopi:'Benda jauh (s > 2f)',
   merah:'Laser Merah 650 nm',celah_sempit:'Celah Sempit (a = 0,03 mm)',
   kisi100:'Kisi 100 garis/mm (d = 10 μm)',kisi600:'Kisi 600 garis/mm (d = 1,67 μm)',
   violet:'Laser Violet 405 nm',orde2:'Spektrum Orde ke-2',
