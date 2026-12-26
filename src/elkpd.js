@@ -524,45 +524,94 @@ const HINT=['Lengkapi seluruh identitas terlebih dahulu.','Lengkapi pengamatan, 
  'Tekan Yuk, kita uji!, tuliskan alasan ilmiahmu, dan nilai klaim teman.','Jawab semua pertanyaan kesimpulan dan refleksi diri.','Periksa evaluasi terlebih dahulu.',''];
 
 /* ---------- laporan PDF (dicetak lewat jendela cetak browser) ---------- */
+// memuat seluruh pekerjaan siswa: semua jawaban akhir, data, pilihan, dan riwayat umpan balik beserta jawaban saat dinilai
 function buildReport(s,d){
  let el=$('lkpdPrint');if(!el){el=document.createElement('div');el.id='lkpdPrint';document.body.appendChild(el)}
- const now=new Date().toLocaleString(document.documentElement.lang||'id');
- // jawaban akhir + riwayat umpan balik AI beserta jawaban saat itu (bukti revisi, indikator 6.2)
- const fbH=k=>fbList(s,k).map((x,j)=>`<div class="rp-fb"><b>${t('Umpan balik {n}',{n:j+1})} · ${x.local?t('pemeriksaan otomatis'):x.auto?t('pemeriksaan tahap'):t('diminta siswa')}${x.lvl?' · '+esc(t(x.lvl)):''}</b><br>
-   ${[fbText(x),x.ask].filter(Boolean).map(esc).join('<br>')}
-   <i>${t('Jawaban saat itu')}: ${esc(x.ans)}</i></div>`).join('');
- const ans=(v,k)=>`<div class="rp-ans">${esc(v||'-').replace(/\n/g,'<br>')}</div>${k?fbH(k):''}`;
- const pick=(o,j)=>j==null?'-':esc(t(o[j]));
- const tag=list=>`<span class="rp-ind">[${list.map(c=>t(FAC[c[0]])+' '+c).join('; ')}]</span>`;
- const so=d.orient.sort,c=d.claim;
- el.innerHTML=`
-  <h1>E-LKPD ${esc(t(d.title))}</h1><p class="rp-sub">${esc(t(d.subtitle))} · AXIOM ${t('Laboratorium Optik Virtual')}</p>
-  <table class="rp-id">${[['Nama Peserta Didik','nama'],['Kelas','kelas'],['Kelompok','kelompok'],['Asal Sekolah','sekolah']].map(([l,k])=>`<tr><th>${t(l)}</th><td>${esc(s.id[k])}</td></tr>`).join('')}
-   <tr><th>${t('Dicetak')}</th><td>${esc(now)}</td></tr></table>
-  <h2>1. ${t('Orientasi')}</h2><p><b>${esc(t(d.orient.question))}</b></p>${ans(s.obs,'obs')}
-  <p><b>${esc(t(so.q))}</b> ${tag(so.ind)}</p><table><tr><th>${t('Fenomena')}</th><th>${t(so.heads[0])}</th><th>${t(so.heads[1])}</th></tr>
-   ${so.items.map((it,k)=>`<tr><td>${esc(t(it))}</td><td>${esc(t(s.sort['m'+k]||'-'))}</td><td>${esc(t(s.sort['t'+k]||'-'))}</td></tr>`).join('')}</table>
-  <p><b>${esc(t(d.orient.meaning.q))}</b> ${tag(d.orient.meaning.ind)}</p>${ans(s.meaning,'meaning')}
-  <p><b>${t('Diagnostik Konsepsi Awal')}</b></p><ol>${d.diag.map((q,i)=>`<li>${esc(t(q.q))}<br><i>${t('Jawaban')}: ${pick(q.o,s.diag[i])}</i></li>`).join('')}</ol>
-  <h2>2. ${t('Hipotesis')} ${tag(d.hyp.ind)}</h2><p><b>${t('Rumusan masalah')}</b></p>${ans(s.prob,'prob')}<p><b>${t('Hipotesis')}</b></p>${ans(s.hypo,'hypo')}
-  <p>${t('Variabel bebas')}: <b>${esc(t(s.vb))}</b> · ${t('Variabel terikat')}: <b>${esc(t(s.vt))}</b> · ${t('Variabel kontrol')}: <b>${esc(t(s.vk))}</b></p>
-  <h2>3. ${t('Eksperimen')}</h2>${d.acts.map(a=>`<h3>${esc(t(a.title))} ${tag(a.ind)}</h3>
-   <p><b>${esc(t(a.preLabel))}:</b> ${esc(t(a.pre))}</p>${ans(s.pre[a.id],'pre.'+a.id)}
-   ${dataTable(a,actRows(s,a))||'<p>-</p>'}
-   ${a.fit?`<p><b>${t(d.mystery.label)}:</b> ${s.fTries.map(x=>fitVal(d,x.v)+' '+(x.ok?'✓':'✗')).join(', ')||'-'} · ${t('nilai sebenarnya')} ${d.mystery.sym} = ${fitVal(d,fTrue(s,d))}</p>`:''}
-   <p><b>${t('Kesimpulan')}:</b> ${esc(t(a.post))}</p>${ans(s.post[a.id],'post.'+a.id)}`).join('')}
-  <h2>4. ${t('Uji Hipotesis')}</h2><ul>${d.missions.map((x,i)=>`<li>${esc(t(x.title))} (${esc(t(x.goal))}): <b>${s.results[i]?t('tercapai'):t('belum tercapai')}</b></li>`).join('')}</ul>
-  <p><b>${t('Alasan ilmiah')}</b></p>${ans(s.reason,'reason')}
-  <p><b>${t('Menilai Klaim Teman')}</b> ${tag(c.ind)}<br>${esc(c.who)}: ${esc(t(c.text))}</p>
-  <p>a. ${esc(t(c.part.q))} <i>${pick(c.part.o,s.claimPart)} ${s.claimPart===c.part.ok?'✓':'✗'}</i><br>
-   b. ${esc(t(c.stanceQ))} <i>${pick(c.stance,s.stance)} ${s.stance===c.ok?'✓':'✗'}</i></p>${ans(s.evidence,'evidence')}
-  <h2>5. ${t('Kesimpulan')}</h2>${d.concl.map((q,i)=>`<p><b>${i+1}. ${esc(t(q.q))}</b> ${tag(q.ind)}</p>${ans(s.concl[i],'concl.'+i)}`).join('')}
-  <p><b>${t('Refleksi Diri')}</b> ${tag(d.reflect.ind)}</p><p>${esc(t(d.reflect.diagQ))}</p>${ans(s.reflDiag,'reflDiag')}
-  <p>${esc(t(d.reflect.hypQ))}</p>${ans(s.hypRev,'hypRev')}
-  <h2>6. ${t('Evaluasi')} · ${t('Nilai: {n}',{n:s.score??'-'})}</h2>
-  <table><tr><th>${t('Kecakapan')}</th><th>${t('Sub-kecakapan')}</th><th>${t('Hasil')}</th></tr>${Object.entries(s.byInd).map(([k,v])=>`<tr><td>${t(FAC[k[0]])}</td><td>${k} ${t(FAC[k])}</td><td>${v?'✓':'✗'}</td></tr>`).join('')}</table>
-  <ol>${d.eval.map((q,i)=>`<li>${esc(t(q.q))} ${tag([q.ind])}<br><i>${t('Jawaban')}: ${pick(q.o,s.eva[i])} ${s.eva[i]===q.ok?'✓':'✗'} · ${t('Alasan')}: ${pick(q.r,s.evr[i])} ${s.evr[i]===q.rok?'✓':'✗'}</i></li>`).join('')}</ol>
-  ${scoreReport(s,d)}`;
+ const L=document.documentElement.lang||'id',now=new Date().toLocaleString(L),o=d.orient,so=o.sort,c=d.claim;
+ const txt=v=>filled(v)?esc(v).replace(/\n/g,'<br>'):'-';
+ const tag=list=>list?.length?`<span class="rp-tags">${list.map(x=>`<span class="rp-tag">${x} ${esc(t(FAC[x]))}</span>`).join('')}</span>`:'';
+ const H=(n,title,ind)=>`<h2 class="rp-h"><span class="rp-no">${n}</span><span class="rp-ht">${title}</span>${tag(ind)}</h2>`;
+ const ok=b=>`<span class="rp-mk ${b?'ok':'bad'}">${b?'✓':'✗'}</span>`;
+ const opt=(list,j)=>j==null?'-':esc(t(list[j]));
+ const tm=x=>x.at?new Date(x.at).toLocaleString(L,{dateStyle:'short',timeStyle:'short'}):'';
+ const fbH=k=>{const F=fbList(s,k),fin=getPath(s,k);
+  if(!F.length)return `<p class="rp-none">${t('Belum ada umpan balik untuk isian ini.')}</p>`;
+  return `<div class="rp-fbs"><span class="rp-lbl">${t('Riwayat umpan balik')}</span>${F.map((x,j)=>`<div class="rp-fb">
+   <div class="rp-fb-h"><b>${t('Umpan balik {n}',{n:j+1})}</b><span>${x.local?t('pemeriksaan otomatis'):x.auto?t('pemeriksaan tahap'):t('diminta siswa')}${tm(x)?' · '+tm(x):''}</span>
+    <span class="rp-lv ${x.local?'loc':LV[x.lvl]||''}">${x.local?t('Belum dinilai'):esc(t(x.lvl))+' · '+t('skor {n}/3',{n:SKOR[x.lvl]})}</span></div>
+   <p>${esc(x.local&&x.fix?.length?x.fix.join(' '):fbText(x))}</p>${x.ask?`<p class="rp-ask">${esc(x.ask)}</p>`:''}
+   ${x.ans===fin?`<p class="rp-same">${t('Jawaban saat dinilai sama dengan jawaban akhir.')}</p>`:`<div class="rp-old"><span>${t('Jawaban saat dinilai')}</span>${txt(x.ans)}</div>`}</div>`).join('')}</div>`};
+ const Q=(title,ind,prompt,val,k)=>`<div class="rp-q"><div class="rp-qh"><b>${title}</b>${tag(ind)}</div>${prompt?`<p class="rp-prompt">${prompt}</p>`:''}
+  <div class="rp-ans"><span class="rp-lbl">${t('Jawaban siswa')}</span>${txt(val)}</div>${k?fbH(k):''}</div>`;
+ const box=(title,ind,body)=>`<div class="rp-q"><div class="rp-qh"><b>${title}</b>${tag(ind)}</div>${body}</div>`;
+ const R=scoreRows(s,d),nData=d.acts.reduce((p,a)=>p+actRows(s,a).length,0),E=Object.entries(s.byInd);
+ const stats=[['Nilai evaluasi',s.score??'-'],['Misi tercapai',`${s.results.filter(Boolean).length}/${d.missions.length}`],['Rata-rata skor akhir',avg(R.map(r=>r.final))],['Data dicatat',nData]];
+ el.innerHTML=`<div class="rp">
+  <header class="rp-cover"><div class="rp-brand">AXIOM · ${t('Laboratorium Optik Virtual')}</div>
+   <div class="rp-kick">${t('E-LKPD Interaktif')} · ${t('Model Inkuiri Terbimbing')} · ${t('Modul')} ${String(S.mod+1).padStart(2,'0')}</div>
+   <h1>${esc(t(d.title))}</h1><p>${esc(t(d.subtitle))}</p></header>
+  <div class="rp-two">
+   <table class="rp-kv">${[['Nama Peserta Didik','nama'],['Kelas','kelas'],['Kelompok','kelompok'],['Asal Sekolah','sekolah']].map(([l,k])=>`<tr><th>${t(l)}</th><td>${esc(s.id[k])}</td></tr>`).join('')}
+    <tr><th>${t('Dicetak')}</th><td>${esc(now)}</td></tr></table>
+   <table class="rp-kv">${d.info.map(([a,b])=>`<tr><th>${esc(t(a))}</th><td>${esc(t(b))}</td></tr>`).join('')}</table></div>
+  <div class="rp-stats">${stats.map(([a,b])=>`<div><b>${b}</b><span>${t(a)}</span></div>`).join('')}</div>
+  <div class="rp-box"><b>${t('Tujuan Pembelajaran')}</b><ol>${d.goals.map(g=>`<li>${esc(t(g))}</li>`).join('')}</ol></div>
+
+  ${H(1,t('Orientasi'))}
+  <div class="rp-box"><b>${esc(t(o.title))}</b>${o.text.map(p=>`<p>${esc(t(p))}</p>`).join('')}${o.videos.length?`<p class="rp-small">${t('Video')}: ${o.videos.map(esc).join(', ')}</p>`:''}</div>
+  ${Q(esc(t(o.question)),null,esc(t(o.prompt)),s.obs,'obs')}
+  ${box(esc(t(so.q)),so.ind,`<table><tr><th>${t('Fenomena')}</th><th>${t(so.heads[0])}</th><th>${t(so.heads[1])}</th></tr>
+   ${so.items.map((it,k)=>`<tr><td>${esc(t(it))}</td><td>${esc(t(s.sort['m'+k]||'-'))}</td><td>${esc(t(s.sort['t'+k]||'-'))}</td></tr>`).join('')}</table>`)}
+  ${Q(esc(t(o.meaning.q)),o.meaning.ind,'',s.meaning,'meaning')}
+  ${box(t('Diagnostik Konsepsi Awal')+` <span class="rp-small">(${t('tidak dinilai')})</span>`,null,`<table><tr><th>No</th><th>${t('Soal')}</th><th>${t('Jawaban siswa')}</th><th>${t('Kunci')}</th><th></th></tr>
+   ${d.diag.map((q,i)=>`<tr><td>${i+1}</td><td>${esc(t(q.q))}</td><td>${opt(q.o,s.diag[i])}</td><td>${esc(t(q.o[q.ok]))}</td><td>${ok(s.diag[i]===q.ok)}</td></tr>`).join('')}</table>`)}
+
+  ${H(2,t('Hipotesis'),d.hyp.ind)}
+  ${Q(t('Rumusan masalah'),null,'',s.prob,'prob')}
+  ${Q(t('Hipotesis'),null,'',s.hypo,'hypo')}
+  ${box(t('Variabel Penyelidikan'),null,`<table><tr><th>${t('Variabel bebas')}</th><th>${t('Variabel terikat')}</th><th>${t('Variabel kontrol')}</th></tr>
+   <tr><td>${esc(t(s.vb||'-'))}</td><td>${esc(t(s.vt||'-'))}</td><td>${esc(t(s.vk||'-'))}</td></tr></table>`)}
+
+  ${H(3,t('Eksperimen'))}
+  ${d.acts.map(a=>{const Ra=actRows(s,a),n=planDone(s,a),N=a.plan.length;
+   return `<div class="rp-act"><div class="rp-act-h"><span class="rp-act-id">${a.id}</span><b>${esc(t(a.title))}</b>${tag(a.ind)}</div>
+    ${Q('1. '+esc(t(a.preLabel)),null,esc(t(a.pre)),s.pre[a.id],'pre.'+a.id)}
+    ${box(`2. ${t('Kumpulkan data')} <span class="rp-small">(${t('{n} dari {N} langkah',{n,N})})</span>`,null,`<p class="rp-prompt">${esc(t(a.steps))}</p>
+     <ul class="rp-plan">${a.plan.map((p,j)=>`<li class="${j<n?'ok':''}"><span>${j<n?'✓':'○'}</span>${esc(t(p.txt))}</li>`).join('')}</ul>
+     ${dataTable(a,Ra)||`<p class="rp-none">${t('Belum ada data.')}</p>`}
+     ${a.fit?`<div class="rp-fit"><b>${esc(t(d.mystery.label))}</b><table><tr><th>${t('Percobaan ke-')}</th><th>${d.mystery.sym}</th><th>${t('Hasil')}</th></tr>
+      ${s.fTries.map((x,i)=>`<tr><td>${i+1}</td><td>${fitVal(d,x.v)}</td><td>${ok(x.ok)} ${x.ok?t('Tepat'):t('Belum tepat')}</td></tr>`).join('')||`<tr><td colspan="3">-</td></tr>`}</table>
+      <p class="rp-small">${t('Nilai sebenarnya')}: ${d.mystery.sym} = ${fitVal(d,fTrue(s,d))}</p></div>`:''}`)}
+    ${Q('3. '+t('Kesimpulan'),null,esc(t(a.post)),s.post[a.id],'post.'+a.id)}</div>`}).join('')}
+
+  ${H(4,t('Uji Hipotesis'))}
+  ${box(t('Misi Laboratorium'),null,`<table><tr><th>No</th><th>${t('Misi')}</th><th>${t('Target')}</th><th>${t('Hasil')}</th></tr>
+   ${d.missions.map((x,i)=>`<tr><td>${i+1}</td><td><b>${esc(t(x.title))}</b><br><span class="rp-small">${esc(t(x.text))}</span></td><td>${esc(t(x.goal))}</td><td>${ok(s.results[i])} ${s.results[i]?t('tercapai'):t('belum tercapai')}</td></tr>`).join('')}</table>`)}
+  ${Q(t('Alasan ilmiah'),null,esc(t('Mengapa rancanganmu berhasil atau belum berhasil? Jelaskan alasan ilmiahnya.')),s.reason,'reason')}
+  ${box(t('Menilai Klaim Teman'),c.ind,`<blockquote class="rp-claim"><b>${esc(c.who)}:</b> ${esc(t(c.text))}</blockquote>
+   <table><tr><th></th><th>${t('Pertanyaan')}</th><th>${t('Jawaban siswa')}</th><th>${t('Kunci')}</th><th></th></tr>
+    <tr><td>a</td><td>${esc(t(c.part.q))}</td><td>${opt(c.part.o,s.claimPart)}</td><td>${esc(t(c.part.o[c.part.ok]))}</td><td>${ok(s.claimPart===c.part.ok)}</td></tr>
+    <tr><td>b</td><td>${esc(t(c.stanceQ))}</td><td>${opt(c.stance,s.stance)}</td><td>${esc(t(c.stance[c.ok]))}</td><td>${ok(s.stance===c.ok)}</td></tr></table>`)}
+  ${Q('c. '+esc(t(c.evidence)),null,'',s.evidence,'evidence')}
+
+  ${H(5,t('Kesimpulan'))}
+  ${d.concl.map((q,i)=>Q(`${i+1}. ${esc(t(q.q))}`,q.ind,'',s.concl[i],'concl.'+i)).join('')}
+  <h3 class="rp-sub">${t('Refleksi Diri')} ${tag(d.reflect.ind)}</h3>
+  ${Q(esc(t(d.reflect.diagQ)),null,'',s.reflDiag,'reflDiag')}
+  ${Q(esc(t(d.reflect.hypQ)),null,`<span class="rp-quote"><b>${t('Hipotesis awalmu')}:</b> ${txt(s.hypo)}</span>`,s.hypRev,'hypRev')}
+
+  ${H(6,t('Evaluasi'))}
+  <p class="rp-p">${t('Nilai: {n}',{n:s.score??'-'})} · ${t('{n} dari {N} soal benar',{n:E.filter(([,v])=>v).length,N:E.length})}. ${t('Soal dinilai benar jika jawaban dan alasannya sama-sama benar.')}</p>
+  <table class="rp-eval"><tr><th>No</th><th>${t('Soal')}</th><th>${t('Tingkat 1 · Jawaban')}</th><th>${t('Tingkat 2 · Alasan')}</th><th>${t('Hasil')}</th></tr>
+   ${d.eval.map((q,i)=>{const a1=s.eva[i]===q.ok,a2=s.evr[i]===q.rok;
+    return `<tr><td>${i+1}</td><td>${esc(t(q.q))}<br>${tag([q.ind])}</td>
+     <td>${ok(a1)} ${opt(q.o,s.eva[i])}${a1?'':`<span class="rp-key">${t('Kunci')}: ${esc(t(q.o[q.ok]))}</span>`}</td>
+     <td>${ok(a2)} ${opt(q.r,s.evr[i])}${a2?'':`<span class="rp-key">${t('Kunci')}: ${esc(t(q.r[q.rok]))}</span>`}</td>
+     <td><b>${a1&&a2?t('Benar'):t('Salah')}</b></td></tr>`}).join('')}</table>
+  <table><tr><th>${t('Kecakapan')}</th><th>${t('Sub-kecakapan')}</th><th>${t('Hasil')}</th></tr>${E.map(([k,v])=>`<tr><td>${t(FAC[k[0]])}</td><td>${k} ${t(FAC[k])}</td><td>${ok(v)}</td></tr>`).join('')}</table>
+
+  ${scoreReport(s,d)}
+  <footer class="rp-foot">${t('Dicetak')}: ${esc(now)} · AXIOM Optics Laboratory · E-LKPD ${esc(t(d.title))} · ${esc(s.id.nama)}</footer></div>`;
 }
 
 /* ---------- rekap skor jawaban terbuka (data keterlaksanaan pembelajaran) ---------- */
@@ -575,7 +624,7 @@ function scoreRows(s,d){
 const avg=a=>{const v=a.filter(x=>x!=null);return v.length?fmt(v.reduce((p,x)=>p+x,0)/v.length,2):'-'};
 function scoreReport(s,d){
  const R=scoreRows(s,d),inds=[...new Set(R.flatMap(r=>r.ind))].sort();
- return `<h2>7. ${t('Rekap Skor Jawaban')}</h2>
+ return `<h2 class="rp-h"><span class="rp-no">7</span><span class="rp-ht">${t('Rekap Skor Jawaban')}</span></h2>
   <p>${t('Skor rubrik: Mahir = 3, Berkembang = 2, Perlu bimbingan = 1. Skor awal = penilaian pertama; skor akhir = penilaian jawaban yang dikumpulkan.')}</p>
   <table><tr><th>${t('Kode')}</th><th>${t('Isian')}</th><th>${t('Tahap')}</th><th>${t('Indikator')}</th><th>${t('Skor awal')}</th><th>${t('Skor akhir')}</th><th>${t('Analisis diminta')}</th></tr>
    ${R.map(r=>`<tr><td>${r.code}</td><td>${esc(r.label)}</td><td>${esc(r.stage)}</td><td>${r.ind.join(', ')}</td><td>${r.first??'-'}</td><td>${r.final??'-'}</td><td>${r.asked}</td></tr>`).join('')}
