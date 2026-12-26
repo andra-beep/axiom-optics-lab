@@ -8,7 +8,7 @@ import {$,store,syncSndBtns,toast,showOvl,hideOvl,toggleFS,showKeys,toggleSnd} f
 import {S} from './state.js';
 import {LASERS} from './config.js';
 import {hydrateIcons} from './icons.js';
-import {buildCarousel,applyCar,modEnter,enterActiveMod,enterLab,goHome,chooseMode,askMode,route,moveMod} from './home.js';
+import {buildCarousel,applyCar,modEnter,enterActiveMod,enterLab,goHome,chooseMode,askMode,route,moveMod,openExp} from './home.js';
 import {resetRun,playPause,stepFrame,updateHUD,loop} from './engine.js';
 import {togglePop,toggleDrawerLab,renderExpList,renderLaserList,applyLaser,renderParams,renderOverlays,renderPresets,renderLKPD,setExp,showTutor,resetParams} from './uilab.js';
 import {startChallenge,checkChallenge} from './challenge.js';
@@ -17,7 +17,7 @@ import {mountChat} from './ai.js';
 import {toggleRec,snapShot} from './recorder.js';
 import {showModHelp} from './help.js';
 import {toggleNyata,besarNyata,sisiNyata} from './nyata.js';
-import {pilihTab,toggleResultCard} from './analisis.js';
+import {pilihTab,tabDock,toggleResultCard} from './analisis.js';
 import './shortcuts.js';
 import './info.js';
 
@@ -28,8 +28,8 @@ applyLaser();
 renderExpList();renderLaserList();renderParams();renderOverlays();renderPresets();renderLKPD();
 renderCalc();renderAIHead();renderDataTable();
 mountChat($('homeChat'),{
+ full:true,openExp,
  placeholder:'Tanya apa saja…',
- chips:['Jelaskan hukum Snellius','Bedanya difraksi dan interferensi?','Buatkan 5 soal latihan optik','Bantu kerjakan soal fisika'],
  fallback:()=>t('AXIOM AI sedang tidak bisa dihubungi. Periksa koneksi internet, lalu coba lagi.')});
 document.querySelectorAll('.lang-code').forEach(e=>e.textContent=LANG.toUpperCase());
 // satu klik = pindah ke bahasa berikutnya (ID ↔ EN)
@@ -45,6 +45,6 @@ Object.assign(window,{
  enterLab,enterActiveMod,askMode,chooseMode,toggleFS,goHome,toggleDrawerLab,togglePop,
  openPanel,closePanel,resetRun,playPause,stepFrame,
  showKeys,showModHelp,toggleRec,toggleSnd,showTutor,hideOvl,showOvl,
- startChallenge,checkChallenge,pilihTab,toggleResultCard,
+ startChallenge,checkChallenge,pilihTab,tabDock,toggleResultCard,
  expGraph,expData,clrData,doCalc,expHist,clrHist,
  modEnter,moveMod,setExp,resetParams,toast,toggleLang,snapShot,elkpdGoAct,toggleNyata,besarNyata,sisiNyata});

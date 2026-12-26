@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>AXIOM OPTICS LABORATORY</title>
 <meta name="description" content="Laboratorium optik virtual untuk SMA: pemantulan, pembiasan, alat optik, difraksi, dan interferensi cahaya dengan simulasi interaktif, tabel data, dan panduan LKPD.">
 <meta property="og:title" content="AXIOM OPTICS LABORATORY">
@@ -54,6 +54,7 @@
     </a>
 
     <nav class="hp-nav" aria-label="Navigasi Utama">
+      <i class="nav-bar" aria-hidden="true"></i><i class="nav-ball" aria-hidden="true"></i>
       <a class="nav-link" href="#/" data-page="exp">
         <span data-icon="flask" data-icon-size="14"></span>
         <span>Eksperimen</span>
@@ -70,11 +71,11 @@
         <span data-icon="compass" data-icon-size="14"></span>
         <span>Tentang</span>
       </a>
-      <button class="nav-link" onclick="toggleLang()" aria-label="Ganti bahasa" title="Ganti bahasa">
-        <span data-icon="lang" data-icon-size="14"></span>
-        <span class="lang-code"></span>
-      </button>
     </nav>
+    <button class="nav-link hp-lang" onclick="toggleLang()" aria-label="Ganti bahasa" title="Ganti bahasa">
+      <span data-icon="lang" data-icon-size="14"></span>
+      <span class="lang-code"></span>
+    </button>
   </header>
 
   <main class="hp-main">
@@ -113,7 +114,7 @@
       <div class="ai-full-head">
         <div class="ai-full-title">
           <span data-icon="ai" data-icon-size="18"></span>
-          <div><strong>AXIOM AI</strong><small>Asisten belajar · tanya apa saja</small></div>
+          <strong>AXIOM AI</strong>
         </div>
       </div>
       <div id="homeChat"></div>
@@ -124,8 +125,8 @@
   <button class="hp-arrow" id="hpSnd" onclick="toggleSnd()" aria-label="Musik dan efek suara" title="Musik dan efek suara"></button>
 
   <section class="hp-page pg-text" data-pg="panduan" aria-label="Panduan">
+    <nav class="doc-nav" aria-label="Daftar isi"></nav>
     <div class="doc">
-      <nav class="doc-nav" aria-label="Daftar isi"></nav>
       <div class="doc-main">
         <header class="doc-hero">
           <svg class="doc-art" viewBox="0 0 380 200" fill="none" aria-hidden="true"><defs><linearGradient id="spA" gradientUnits="userSpaceOnUse" x1="112.5" y1="0" x2="269.0" y2="0"><stop stop-color="#fff"/><stop offset=".45" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="M150 30L225 159.9L75 159.9Z" fill="rgba(255,255,255,.05)" stroke="#E6EEFC" stroke-width="2" stroke-linejoin="round"/><g stroke-width=".8" stroke-linejoin="round"><path d="M112.5 95.0L185.9 92.3L371.6 132.7L361.2 175.0L188.3 96.3Z" fill="#ff0000" stroke="#ff0000"/><path d="M112.5 95.0L186.0 92.3L371.5 133.3L361.2 175.0L188.3 96.3Z" fill="#ff0000" stroke="#ff0000"/><path d="M112.5 95.0L186.0 92.4L371.4 133.9L361.2 175.0L188.3 96.3Z" fill="#ff0000" stroke="#ff0000"/><path d="M112.5 95.0L186.1 92.5L371.3 134.6L361.2 175.0L188.3 96.3Z" fill="#ff0000" stroke="#ff0000"/><path d="M112.5 95.0L186.1 92.5L371.2 135.3L361.2 175.0L188.3 96.3Z" fill="#ff0000" stroke="#ff0000"/><path d="M112.5 95.0L186.1 92.6L371.1 136.0L361.2 175.0L188.3 96.3Z" fill="#ff1200" stroke="#ff1200"/><path d="M112.5 95.0L186.2 92.7L371.0 136.7L361.2 175.0L188.3 96.3Z" fill="#ff4000" stroke="#ff4000"/><path d="M112.5 95.0L186.2 92.8L370.9 137.5L361.2 175.0L188.3 96.3Z" fill="#ff6700" stroke="#ff6700"/><path d="M112.5 95.0L186.3 92.9L370.8 138.3L361.2 175.0L188.3 96.3Z" fill="#ff8b00" stroke="#ff8b00"/><path d="M112.5 95.0L186.3 92.9L370.6 139.2L361.2 175.0L188.3 96.3Z" fill="#ffad00" stroke="#ffad00"/><path d="M112.5 95.0L186.4 93.0L370.5 140.1L361.2 175.0L188.3 96.3Z" fill="#ffce00" stroke="#ffce00"/><path d="M112.5 95.0L186.5 93.1L370.3 141.0L361.2 175.0L188.3 96.3Z" fill="#ffed00" stroke="#ffed00"/><path d="M112.5 95.0L186.5 93.2L370.1 142.0L361.2 175.0L188.3 96.3Z" fill="#f3ff00" stroke="#f3ff00"/><path d="M112.5 95.0L186.6 93.4L370.0 143.1L361.2 175.0L188.3 96.3Z" fill="#d6ff00" stroke="#d6ff00"/><path d="M112.5 95.0L186.6 93.5L369.8 144.2L361.2 175.0L188.3 96.3Z" fill="#b8ff00" stroke="#b8ff00"/><path d="M112.5 95.0L186.7 93.6L369.5 145.3L361.2 175.0L188.3 96.3Z" fill="#99ff00" stroke="#99ff00"/><path d="M112.5 95.0L186.8 93.7L369.3 146.6L361.2 175.0L188.3 96.3Z" fill="#78ff00" stroke="#78ff00"/><path d="M112.5 95.0L186.9 93.8L369.0 147.9L361.2 175.0L188.3 96.3Z" fill="#56ff00" stroke="#56ff00"/><path d="M112.5 95.0L186.9 94.0L368.7 149.2L361.2 175.0L188.3 96.3Z" fill="#2fff00" stroke="#2fff00"/><path d="M112.5 95.0L187.0 94.1L368.4 150.7L361.2 175.0L188.3 96.3Z" fill="#00ff0c" stroke="#00ff0c"/><path d="M112.5 95.0L187.1 94.3L368.0 152.3L361.2 175.0L188.3 96.3Z" fill="#00ff90" stroke="#00ff90"/><path d="M112.5 95.0L187.2 94.4L367.6 153.9L361.2 175.0L188.3 96.3Z" fill="#00fffa" stroke="#00fffa"/><path d="M112.5 95.0L187.3 94.6L367.2 155.7L361.2 175.0L188.3 96.3Z" fill="#00d9ff" stroke="#00d9ff"/><path d="M112.5 95.0L187.4 94.8L366.7 157.5L361.2 175.0L188.3 96.3Z" fill="#00afff" stroke="#00afff"/><path d="M112.5 95.0L187.5 95.0L366.2 159.5L361.2 175.0L188.3 96.3Z" fill="#0082ff" stroke="#0082ff"/><path d="M112.5 95.0L187.6 95.2L365.6 161.7L361.2 175.0L188.3 96.3Z" fill="#0052ff" stroke="#0052ff"/><path d="M112.5 95.0L187.7 95.4L364.9 163.9L361.2 175.0L188.3 96.3Z" fill="#0019ff" stroke="#0019ff"/><path d="M112.5 95.0L187.9 95.6L364.2 166.4L361.2 175.0L188.3 96.3Z" fill="#2900ff" stroke="#2900ff"/><path d="M112.5 95.0L188.0 95.8L363.3 169.0L361.2 175.0L188.3 96.3Z" fill="#5600ff" stroke="#5600ff"/><path d="M112.5 95.0L188.1 96.1L362.3 171.9L361.2 175.0L188.3 96.3Z" fill="#7500ec" stroke="#7500ec"/><path d="M112.5 95.0L188.3 96.3L361.2 175.0L361.2 175.0L188.3 96.3Z" fill="#8200cb" stroke="#8200cb"/></g><g stroke-width="3" stroke-linecap="round"><path d="M-28.5 146.3L112.5 95" stroke="#fff"/><path d="M112.5 95.0L186.7 93.6L269.0 116.9" stroke="url(#spA)"/></g></svg>
@@ -172,7 +173,6 @@
           <div><dt>Catat Data</dt><dd>Menyimpan pengukuran saat ini ke tabel, lalu memperbarui tab Analisis (mode bebas).</dd></div>
           <div><dt>Tangkapan dan rekaman layar</dt><dd>Menyimpan meja optik sebagai gambar .png atau video .webm untuk lampiran laporan.</dd></div>
           </dl>
-          <p class="doc-note">Ubah satu variabel saja setiap kali mengambil data dan jaga variabel lain tetap.</p>
         </section>
         <section class="doc-sec" id="gd-data" data-i18n="html.gd-data">
           <h2>Mengolah Data</h2>
@@ -183,7 +183,6 @@
           <div class="doc-card"><h3>AXIOM AI</h3><p>Menjawab pertanyaan tentang percobaan yang sedang dibuka. Periksa kembali jawabannya, karena AI dapat keliru.</p></div>
           <div class="doc-card"><h3>Data</h3><p>Menampilkan tabel data pengamatan dan riwayat percobaan. Tabel dapat dihapus untuk memulai pengambilan data baru.</p></div>
           </div>
-          <p>Tombol Export (.csv) mengunduh data untuk Excel atau Google Spreadsheet. Tabel menyimpan 300 data terakhir setiap percobaan.</p>
         </section>
         <section class="doc-sec" id="gd-elkpd" data-i18n="html.gd-elkpd">
           <h2>Alur E-LKPD</h2>
@@ -198,7 +197,6 @@
           <li><b>Evaluasi</b><p>Kerjakan soal dua tingkat. Soal dinilai benar jika jawaban dan alasannya sama-sama benar.</p></li>
           <li><b>Pengumpulan</b><p>Tekan Cetak / Unduh PDF, pilih Simpan sebagai PDF pada jendela cetak, lalu kirimkan file tersebut kepada gurumu.</p></li>
           </ol>
-          <p class="doc-note">Buka laboratorium lewat tombol Buka di Laboratorium pada setiap kegiatan. Tombol itu menyiapkan percobaan dan mode khusus yang dibutuhkan.</p>
         </section>
         <section class="doc-sec" id="gd-khusus" data-i18n="html.gd-khusus">
           <h2>Mode Khusus di E-LKPD</h2>
@@ -245,10 +243,6 @@
           <li>Skor dari AI adalah penilaian awal. Baca kembali jawaban siswa sebelum memakainya sebagai nilai.</li>
           </ul>
         </section>
-        <div class="hero-actions">
-          <button class="hero-cta" onclick="enterActiveMod()"><span>Mulai Sekarang</span><span data-icon="arrowRight" data-icon-size="16"></span></button>
-          <button class="hero-sec" onclick="showOvl('ovlHelp')"><span>Bantuan & Pintasan</span></button>
-        </div>
       </div>
     </div>
   </section>
@@ -257,8 +251,8 @@
   <section class="hp-page pg-lkpd" data-pg="lkpd" aria-label="E-LKPD"><div id="lkpdRoot" class="lk-wrap"></div></section>
 
   <section class="hp-page pg-text" data-pg="tentang" aria-label="Tentang">
+    <nav class="doc-nav" aria-label="Daftar isi"></nav>
     <div class="doc">
-      <nav class="doc-nav" aria-label="Daftar isi"></nav>
       <div class="doc-main">
         <header class="doc-hero">
           <svg class="doc-art" viewBox="0 0 380 200" fill="none" aria-hidden="true"><g stroke-width="2.4" stroke-linecap="round"><path d="M10 50H121.0L238.6 86.3L370 175.9" stroke="#FF5C7A"/><path d="M10 74H105.0L239.5 91.6L370 126.4" stroke="#41E8A5"/><path d="M10 100H370" stroke="#3ED6FF"/><path d="M10 126H105.0L239.5 108.4L370 73.6" stroke="#B48CFF"/><path d="M10 150H121.0L238.6 113.7L370 24.1" stroke="#FF5C7A"/></g><g stroke="#E6EEFC" stroke-width="2"><circle cx="170" cy="100" r="70" fill="rgba(255,255,255,.05)"/><ellipse cx="170" cy="100" rx="27" ry="70" opacity=".45"/></g></svg>
@@ -362,9 +356,6 @@
           <li>Tangkapan layar bila ada. Tutupi nama atau data pribadi siswa yang terlihat.</li>
           </ul>
         </section>
-        <div class="hero-actions">
-          <button class="hero-cta" onclick="location.hash='#/'"><span>Lihat Modul</span><span data-icon="arrowRight" data-icon-size="16"></span></button>
-        </div>
       </div>
     </div>
   </section>
@@ -474,6 +465,7 @@
   </div>
 
   <!-- Bilah Aksi Bawah -->
+  <div id="barBawah">
   <div id="dock" class="g">
     <button id="btnRecordObs" class="lab-pri-btn" onclick="playPause()" title="Catat hasil pengukuran saat ini ke tabel data">
       <span data-icon="table" data-icon-size="14"></span>
@@ -509,6 +501,13 @@
       <div id="labTR"><button></button><button></button></div>
       <div id="labBR"><button></button><button></button><button></button><button></button></div>
     </div>
+  </div>
+  <!-- HP: tab panel Analisis dan Hasil, kotak sendiri di kanan bilah aksi -->
+  <div id="dockTabs" class="g">
+    <button class="dock-tab" id="dockAn" onclick="tabDock('analisis')">Analisis</button>
+    <button class="dock-tab" id="dockUk" onclick="tabDock('ukur')">Hasil</button>
+    <button class="lr-min-btn" id="dockMin" onclick="toggleResultCard()" title="Perkecil / perluas panel">+</button>
+  </div>
   </div>
 </div>
 
@@ -649,17 +648,30 @@
   <button class="gho" onclick="hideOvl('ovlTan')">Nanti Saja</button>
 </div></div>
 
-<div class="ovl" id="ovlMode"><div class="mcard2">
-  <div class="ic2" data-icon="compass" data-icon-size="28"></div>
-  <h2>Pilih Mode Belajar</h2>
-  <button class="pri mode-choice" onclick="chooseMode('free')">
-    <span class="mc-title"><span data-icon="flask" data-icon-size="16"></span> Eksperimen Bebas</span>
-    <small>Atur parameter sendiri dan amati perubahannya</small>
-  </button>
-  <button class="gho mode-choice" onclick="chooseMode('guided')">
-    <span class="mc-title"><span data-icon="book" data-icon-size="16"></span> Pembelajaran Terbimbing</span>
-    <small>Kenali variabel, kumpulkan data, lalu analisis hasilnya</small>
-  </button>
+<div class="ovl" id="ovlMode"><div class="md-win" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="modeTitle">
+  <header class="md-head">
+    <h2 id="modeTitle">Pilih Mode Belajar</h2>
+    <button class="x" onclick="hideOvl('ovlMode')" title="Tutup" aria-label="Tutup" data-icon="close" data-icon-size="16"></button>
+  </header>
+  <div class="mode-list">
+    <button class="mode-choice" data-mode="free" onclick="chooseMode('free')">
+      <svg class="md-art" viewBox="0 0 200 200" fill="none" aria-hidden="true"><path class="dial" d="M184.0 100.0L194.0 100.0M187.6 115.5L192.6 116.3M183.6 130.4L188.3 132.1M172.7 142.0L181.4 147.0M168.2 157.2L172.0 160.4M157.2 168.2L160.4 172.0M142.0 172.7L147.0 181.4M130.4 183.6L132.1 188.3M115.5 187.6L116.3 192.6M100.0 184.0L100.0 194.0M84.5 187.6L83.7 192.6M69.6 183.6L67.9 188.3M58.0 172.7L53.0 181.4M42.8 168.2L39.6 172.0M31.8 157.2L28.0 160.4M27.3 142.0L18.6 147.0M16.4 130.4L11.7 132.1M12.4 115.5L7.4 116.3M16.0 100.0L6.0 100.0M12.4 84.5L7.4 83.7M16.4 69.6L11.7 67.9M27.3 58.0L18.6 53.0M31.8 42.8L28.0 39.6M42.8 31.8L39.6 28.0M58.0 27.3L53.0 18.6M69.6 16.4L67.9 11.7M84.5 12.4L83.7 7.4M100.0 16.0L100.0 6.0M115.5 12.4L116.3 7.4M130.4 16.4L132.1 11.7M142.0 27.3L147.0 18.6M157.2 31.8L160.4 28.0M168.2 42.8L172.0 39.6M172.7 58.0L181.4 53.0M183.6 69.6L188.3 67.9M187.6 84.5L192.6 83.7"/><circle class="dial" cx="100" cy="100" r="74"/>
+      <path class="em" d="M80 42h40a5 5 0 0 1 0 10h-3v31l31 52a14 14 0 0 1-12 21H64a14 14 0 0 1-12-21l31-52V52h-3a5 5 0 0 1 0-10Z"/>
+      <path class="cut" d="M75.5 112h49l14 24a6 6 0 0 1-5 9h-67a6 6 0 0 1-5-9Z"/>
+      <circle class="em" cx="90" cy="129" r="6"/><circle class="em" cx="109" cy="122" r="4"/><circle class="em" cx="113" cy="136" r="3"/>
+      <path class="ac" d="M152 46l4 11 11 4-11 4-4 11-4-11-11-4 11-4ZM136 30l2.5 6.5L145 39l-6.5 2.5L136 48l-2.5-6.5L127 39l6.5-2.5Z"/></svg>
+      <span class="md-tx"><b>Eksperimen Bebas</b><small>Atur parameter sendiri dan amati perubahannya</small></span>
+    </button>
+    <button class="mode-choice" data-mode="guided" onclick="chooseMode('guided')">
+      <svg class="md-art" viewBox="0 0 200 200" fill="none" aria-hidden="true"><path class="dial" d="M184.0 100.0L194.0 100.0M187.6 115.5L192.6 116.3M183.6 130.4L188.3 132.1M172.7 142.0L181.4 147.0M168.2 157.2L172.0 160.4M157.2 168.2L160.4 172.0M142.0 172.7L147.0 181.4M130.4 183.6L132.1 188.3M115.5 187.6L116.3 192.6M100.0 184.0L100.0 194.0M84.5 187.6L83.7 192.6M69.6 183.6L67.9 188.3M58.0 172.7L53.0 181.4M42.8 168.2L39.6 172.0M31.8 157.2L28.0 160.4M27.3 142.0L18.6 147.0M16.4 130.4L11.7 132.1M12.4 115.5L7.4 116.3M16.0 100.0L6.0 100.0M12.4 84.5L7.4 83.7M16.4 69.6L11.7 67.9M27.3 58.0L18.6 53.0M31.8 42.8L28.0 39.6M42.8 31.8L39.6 28.0M58.0 27.3L53.0 18.6M69.6 16.4L67.9 11.7M84.5 12.4L83.7 7.4M100.0 16.0L100.0 6.0M115.5 12.4L116.3 7.4M130.4 16.4L132.1 11.7M142.0 27.3L147.0 18.6M157.2 31.8L160.4 28.0M168.2 42.8L172.0 39.6M172.7 58.0L181.4 53.0M183.6 69.6L188.3 67.9M187.6 84.5L192.6 83.7"/><circle class="dial" cx="100" cy="100" r="74"/>
+      <path class="em" d="M62 50h20a18 18 0 0 1 36 0h20a9 9 0 0 1 9 9v91a9 9 0 0 1-9 9H62a9 9 0 0 1-9-9V59a9 9 0 0 1 9-9Z"/>
+      <circle class="cut" cx="100" cy="49" r="6"/>
+      <path class="tick" pathLength="100" d="M66 82l5 5 9-10M66 106l5 5 9-10M66 130l5 5 9-10"/><path class="rule" d="M92 82h41M92 106h41M92 130h26"/>
+      <path class="ac" d="M158 96l13 9-29 43-16 9 3-18Z"/></svg>
+      <span class="md-tx"><b>Pembelajaran Terbimbing</b><small>Kenali variabel, kumpulkan data, lalu analisis hasilnya</small></span>
+    </button>
+  </div>
+  <footer class="md-keys"><span><kbd>Esc</kbd> <span data-i18n="html.md-back">Kembali</span></span><span><kbd>← →</kbd> <span data-i18n="html.md-move">Pindah</span></span><span><kbd>Enter</kbd> <span data-i18n="html.md-pick">Pilih</span></span></footer>
 </div></div>
 
 <div id="toast"></div>

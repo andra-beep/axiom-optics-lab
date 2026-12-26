@@ -2,7 +2,7 @@
    AXIOM | home.js — split hero, optical transitions, lab HUD & back nav
    ============================================================ */
 import {$,sfx,store,toast,showOvl,hideOvl} from './core.js';
-import {MODULES} from './config.js';
+import {MODULES,EXPS} from './config.js';
 import {S,l1} from './state.js';
 import {icon} from './icons.js';
 import {t,tr} from './i18n.js';
@@ -10,7 +10,7 @@ import {resetRun} from './engine.js';
 import {fitScene} from './scene.js';
 import {renderElkpd,hasElkpd,elkpdLeaveLab} from './elkpd.js';
 import {syncMusic} from './music.js';
-import {tutupPanel} from './uilab.js';
+import {tutupPanel,setExp} from './uilab.js';
 
 export const OPTICAL_ART={
  reflection:`<svg viewBox="0 0 220 220" fill="none">
@@ -308,6 +308,9 @@ export function modEnter(ri){
  askMode();
 }
 
+// tombol "Buka percobaan" di AXIOM AI: langsung ke lab, mode bebas
+export function openExp(id){curIdx=EXPS[id].mod;setExp(id,true);applyCar();chooseMode('free')}
+
 /* ---------- ROUTING & RIWAYAT BACK (APLIKASI, HP & PC) ---------- */
 let layerPushed=false,ignorePop=false;
 
@@ -410,19 +413,31 @@ function _showLab(){
  fitScene();resetRun(true);
 }
 
+// penanda halaman aktif; di HP bola navbar melompat dari menu lama (--j) ke menu baru (--i), gerakannya di styles.css (.hop)
+function navTo(page){
+ const nav=document.querySelector('.hp-nav'),links=[...nav.querySelectorAll('.nav-link')];
+ const j=links.findIndex(a=>a.classList.contains('on')),i=links.findIndex(a=>a.dataset.page===page);
+ if(i===j)return; // show() bisa menggambar halaman yang sama dua kali; lompatannya jangan terpotong
+ links.forEach((a,n)=>{a.classList.toggle('on',n===i);a.classList.toggle('was',n===j&&n!==i);n===i?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+ if(i<0)return;
+ nav.style.setProperty('--i',i);nav.style.setProperty('--j',j<0?i:j);
+ nav.classList.remove('hop');
+ if(j>=0){void nav.offsetWidth;nav.classList.add('hop')}
+}
 function _showHome(page='exp'){
  closeAllLayers();
  const home=$('home');
- if(home.dataset.page!==page){home.dataset.page=page;home.scrollTop=0}
- home.querySelectorAll('.nav-link[data-page]').forEach(a=>a.classList.toggle('on',a.dataset.page===page));
+ if(home.dataset.page!==page){home.dataset.page=page;home.scrollTop=0;document.querySelector(`[data-pg="${page}"] .doc`)?.scrollTo(0,0)}
+ navTo(page);
  elkpdLeaveLab(); // mode khusus lab dari E-LKPD (cermin misterius, noise, pengamat) berakhir saat keluar lab
  if(page==='lkpd')renderElkpd();
- if(page==='ai')setTimeout(()=>$('homeChat')?.querySelector('textarea')?.focus({preventScroll:true}),60);
+ if(page==='ai'&&matchMedia('(hover:hover)').matches)setTimeout( /* di HP keyboard baru muncul saat kotaknya diketuk */()=>$('homeChat')?.querySelector('textarea')?.focus({preventScroll:true}),60);
  $('pDrawer')?.classList.remove('open');
  syncDrawerLayout();
+ const ikutLab=page==='lkpd'||$('lab').classList.contains('on'); // antarhalaman beranda, modul (dan warnanya) tetap yang terakhir dipilih
  $('lab').classList.remove('on');$('home').classList.add('on');
  syncMusic();
- if(typeof S.mod==='number'&&S.mod!==curIdx&&MODULES[S.mod]){
+ if(ikutLab&&typeof S.mod==='number'&&S.mod!==curIdx&&MODULES[S.mod]){
   curIdx=S.mod;
   renderShowcase(true,1);
  }
@@ -454,7 +469,17 @@ export function chooseMode(m){
 }
 export function askMode(){
  $('ovlMode').style.setProperty('--acc',MODULES[S.mod].pm); // warna modul, bukan warna laser
- showOvl('ovlMode')}
+ showOvl('ovlMode');
+ modeWin.focus()} // awal netral: sorotan = fokus, jadi belum ada kartu yang menyala
+const modeWin=document.querySelector('.md-win'),modeBtns=[...modeWin.querySelectorAll('.mode-choice')];
+modeWin.onkeydown=e=>{
+ const i=['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'].indexOf(e.key);
+ if(i>=0){e.preventDefault();e.stopPropagation();modeBtns[i>>1].focus()}};
+modeBtns.forEach(b=>{
+ // pointermove, bukan pointerenter: jendela yang muncul di bawah kursor diam tidak ikut menyala
+ b.onpointermove=e=>{if((e.movementX||e.movementY)&&document.activeElement!==b)b.focus()};
+ b.onpointerleave=()=>{if(document.activeElement===b)modeWin.focus()};
+});
 
 /* Pantau perubahan telemetri #tcol agar kapsul atas selalu sinkron */
 const tcolEl=$('tcol');

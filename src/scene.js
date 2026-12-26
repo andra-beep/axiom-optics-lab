@@ -59,10 +59,12 @@ function drawBackdrop(W,H,t,c1,c2){
  vc.fillStyle=hz;vc.fillRect(0,hor-60,W,60)}
 export function drawScene(now){
  if(!vc)fitScene();
- const W=innerWidth,H=innerHeight,t=(now||0)/1000;
+ // HP: diagram sedikit turun agar lepas dari menu samping, dan berhenti di atas bilah aksi
+ const hp=innerWidth<=720,atas=hp?60:0,W=innerWidth,H=innerHeight-atas-(hp?56:0),t=(now||0)/1000;
  const c1=l1(),c2=l2(),p=P(),f=curFrame(),e=S.exp;
- vc.clearRect(0,0,W,H);
- drawBackdrop(W,H,t,c1,c2);
+ vc.clearRect(0,0,W,innerHeight);
+ drawBackdrop(W,innerHeight,t,c1,c2);
+ vc.save();vc.translate(0,atas);
  if(e==='DATAR')drawDatar(W,H,t,c1,c2,p,f);
  else if(e==='SNELLIUS')drawSnellius(W,H,t,c1,c2,p);
  else if(e==='PRISMA')drawPrism(W,H,t,c1,c2,p);
@@ -78,7 +80,8 @@ export function drawScene(now){
   b.x+=b.vx/60;b.y+=b.vy/60;b.l-=.02;
   if(b.l<=0){burst.splice(i,1);continue}
   vc.fillStyle=(b.hit?'#41E8A5':c1)+Math.round(b.l*200).toString(16).padStart(2,'0');
-  vc.beginPath();vc.arc(b.x,b.y,2.6,0,7);vc.fill()}}
+  vc.beginPath();vc.arc(b.x,b.y,2.6,0,7);vc.fill()}
+ vc.restore()}
 /* ---- E1: cermin datar ---- */
 function drawDatar(W,H,t,c1,c2,p){
  const OX=Math.round(W*.5),OY=Math.round(H*.48),narrow=W<600;
@@ -491,9 +494,9 @@ function drawSnellius(W,H,t,c1,c2,p){
  const a1=clamp((sc.n1-1)*.18,0,.32);
  const a2=clamp((sc.n2-1)*.22,0,.38);
  vc.fillStyle=`rgba(94,160,255,${a1})`;
- vc.fillRect(0,0,W,OY);
+ vc.fillRect(0,-H,W,OY+H);
  vc.fillStyle=`rgba(157,123,255,${a2})`;
- vc.fillRect(0,OY,W,H-OY);
+ vc.fillRect(0,OY,W,H);
 
  /* Garis batas dua medium */
  const ig=vc.createLinearGradient(0,OY,W,OY);
@@ -951,7 +954,7 @@ function drawLens(W,H,t,c1,c2,p,lup){ // lup (opsional) = hasil lupCalc: satuan 
 
  if(cc.inf){
   vc.fillStyle='rgba(237,242,252,.85)';vc.font='11px JetBrains Mono';vc.textAlign='center';
-  if(lup)vc.fillText('s = f → sinar sejajar masuk mata → bayangan di tak hingga, mata rileks',W/2,cy-halfH-14);
+  if(lup)vc.fillText('s = f → sinar sejajar masuk mata → bayangan di tak hingga, mata rileks',W/2,cy-halfH-14,W-16);
   else vc.fillText('s = f → sinar bias SEJAJAR → bayangan di tak hingga (s′ = ∞)',cxS,cy-halfH-14)
  }else if(!imgVis){
   vc.fillStyle='rgba(255,196,107,.85)';vc.font='9px JetBrains Mono';vc.textAlign='center';
@@ -1056,7 +1059,7 @@ function drawMicroscope(W,H,t,c1,c2,p){
  vc.restore();
  /* mata di belakang okuler */
  eye(ok+34);
- if(!c.maks)lbl(tx('Sinar keluar okuler sejajar → bayangan akhir di tak hingga, mata rileks'),W/2,Math.max(24,cy-Math.max(halfOk,halfOb,40)-40),'rgba(237,242,252,.8)');
+ if(!c.maks)lbl(tx('Sinar keluar okuler sejajar → bayangan akhir di tak hingga, mata rileks'),W/2,narrow?H-60:Math.max(24,cy-Math.max(halfOk,halfOb,40)-40),'rgba(237,242,252,.8)');
  drawScaleBar(narrow?30:186,H-30,sc,'cm')}
 
 /* ============================================================
@@ -1124,7 +1127,7 @@ function drawTelescope(W,H,t,c1,c2,p){
    vc.beginPath();vc.moveTo(X(xOk),Y(r.pts[2][1]));vc.lineTo(X(c.fob),Y(yI));vc.stroke();vc.restore()}});
  vc.restore();
  eye(X(xOk)+34);
- const top=Math.max(24,cy-Math.max(...L.map(l=>half(l.x)),40)-40);
+ const top=narrow?H-88:Math.max(24,cy-Math.max(...L.map(l=>half(l.x)),40)-40); // HP: di bawah diagram, lepas dari menu samping
  lbl(tx('Benda sangat jauh · sudut pandang α = {a}° · {j} · bayangan {o}',{a:fmt(c.al,1),j:tx(TELE_JENIS[c.jenis]),o:tx(c.tegak?'tegak':'terbalik')}),W/2,top,'rgba(237,242,252,.8)');
  if(!c.maks)lbl('Sinar keluar okuler sejajar → bayangan akhir di tak hingga, mata rileks',W/2,top+16,'rgba(237,242,252,.6)');
  lbl('Skala tegak diperbesar agar sudut kecil terlihat',narrow?W/2:xL,H-52,'rgba(237,242,252,.45)',narrow?'center':'left');
@@ -1179,7 +1182,7 @@ function drawObscura(W,H,t,c1,c2,p){
   lbl('s = '+fmt(c.s,0)+' cm',(xo+x0)/2,dy-6);lbl('s′ = '+fmt(c.sp,0)+' cm',(x0+x1)/2,dy+14)}
  /* tampilan layar diperbesar: buram & kecerahan sesuai D */
  if(S.o.inset!==false){
-  const Sz=narrow?150:180,ix=narrow?(W-Sz)/2:W-150-Sz,iy=narrow?72:60; // HP: di bawah judul percobaan
+  const Sz=narrow?150:180,ix=narrow?(W-Sz)/2:W-150-Sz,iy=narrow?14:60;
   const ws=Math.max(hp*1.5+c.B/10*2,.3),z=Sz/ws; // cm layar yang tampak → px
   vc.save();vc.fillStyle='rgba(4,6,14,.96)';vc.strokeStyle='rgba(200,215,240,.55)';vc.lineWidth=1.2;
   vc.fillRect(ix,iy,Sz,Sz);vc.strokeRect(ix,iy,Sz,Sz);

@@ -11,7 +11,7 @@ import {resetRun,updateHUD} from './engine.js';
 import {openPanel,closePanel,renderCalc,renderAIHead,renderHist} from './panels.js';
 import {elkpdLabBox} from './elkpd.js';
 import {tutupNyata} from './nyata.js';
-import {tutupHasil} from './analisis.js';
+import {tutupHasil,toggleResultCard} from './analisis.js';
 
 export function togglePop(id){const el=$(id),was=el.classList.contains('show');
  document.querySelectorAll('.pop').forEach(p=>p.classList.remove('show'));
@@ -20,7 +20,23 @@ document.addEventListener('click',e=>{
  if(!e.target.closest('.pop')&&!e.target.closest('#labTR'))
   document.querySelectorAll('.pop').forEach(p=>p.classList.remove('show'));
  if($('pDrawer').classList.contains('open')&&!e.target.closest('#pDrawer')&&!e.target.closest('#labTL')&&!e.target.closest('.ovl')&&!e.target.closest('#panel'))
-  $('pDrawer').classList.remove('open')});
+  $('pDrawer').classList.remove('open');
+ // panel lain juga tertutup; bilah bawah dikecualikan karena Catat Data mengisi panel itu
+ // HP: Tampilan nyata dan Analisis/Hasil menempati tempat yang sama, jadi bergantian
+ if(innerWidth<=720&&S.appMode!=='guided'){
+  if(e.target.closest('#dockTabs,#btnRecordObs'))tutupNyata();
+  else if(e.target.closest('#btnNyata')&&!$('liveResultPanel').classList.contains('min'))toggleResultCard()}
+ if(e.target.closest('#barBawah,.ovl')||!e.target.closest('#lab'))return;
+ closePanel();if($('nyata').classList.contains('show'))tutupNyata();
+ if(S.appMode!=='guided'&&!$('liveResultPanel').classList.contains('min'))toggleResultCard()});
+// menu samping: membuka satu menutup yang lain (capture: berjalan sebelum onclick tombolnya).
+// Di laptop Parameter dan panel kanan boleh berdampingan karena tidak bertumpuk.
+document.addEventListener('click',e=>{
+ const b=e.target.closest('.rail-btn');if(!b)return;
+ const berdampingan=innerWidth>960&&(b.id==='btnRailParam'||b.dataset.panel);
+ if(b.id!=='btnPickLaser'&&b.id!=='btnPickExp')document.querySelectorAll('.pop').forEach(p=>p.classList.remove('show'));
+ if(b.id!=='btnRailParam'&&!berdampingan)$('pDrawer').classList.remove('open');
+ if(!b.dataset.panel&&!berdampingan)closePanel()},true);
 export function toggleDrawerLab(){$('pDrawer').classList.toggle('open')}
 
 export function setModule(modIdx,silent){

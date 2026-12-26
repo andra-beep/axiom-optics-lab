@@ -8,7 +8,8 @@
 import {$,store,sfx,fmt,toast} from './core.js';
 import {S} from './state.js';
 import {EXPS,MODULES} from './config.js';
-import {t,LANG} from './i18n.js';
+import {t} from './i18n.js';
+import {OPTICAL_ART} from './home.js';
 import {icon} from './icons.js';
 import {ELKPD} from './elkpd_data.js';
 import {dlCSV} from './panels.js';
@@ -129,7 +130,6 @@ export function elkpdLabBox(){
 }
 
 /* ---------- HALAMAN ---------- */
-const STEP_NO=i=>i===0?t('Mulai'):i===7?t('Akhir'):t('Tahap {n}',{n:i});
 const LEAD=['Lengkapi identitasmu, lalu baca tujuan pembelajaran.',
  'Amati peristiwa sehari-hari berikut, kelompokkan, lalu jawab soal pemahaman awal.',
  'Tuliskan rumusan masalah, hipotesis, dan variabel penyelidikanmu. Laboratorium akan terbuka setelah rancangan dikunci.',
@@ -141,18 +141,18 @@ const LEAD=['Lengkapi identitasmu, lalu baca tujuan pembelajaran.',
 const TITLE=['Selamat Datang','Orientasi Masalah','Rancang Penyelidikanmu','Laboratorium Virtual','Analisis Hasil Eksperimen','Kesimpulan & Refleksi','Penilaian Hasil Belajar','Kumpulkan E-LKPD'];
 
 // bilah atas sendiri: E-LKPD tampil sebagai ruang kerja penuh, navigasi beranda disembunyikan
-const topBar=(m,pct=0)=>{$('lkTop').innerHTML=`
+// tahap (tabs) ikut di bilah ini, di luar area gulir, supaya isi tenggelam di bawah garis tanpa latar penutup
+const topBar=(name,tabs='')=>{$('lkTop').innerHTML=`
   <button class="lk-back" onclick="location.hash='#/'" aria-label="${t('Beranda')}" title="${t('Beranda')}">${icon('arrowLeft',18)}</button>
-  <span class="brand-mark">${icon('book',20)}</span>
-  <div class="lk-top-tt"><small>E-LKPD · ${m.tag}</small><strong>${esc(t(m.name))}</strong></div>
-  <button class="nav-link" onclick="toggleLang()" aria-label="${t('Ganti bahasa')}" title="${t('Ganti bahasa')}">${icon('lang',16)}${LANG.toUpperCase()}</button>
-  <i class="lk-top-line" style="--pct:${pct}%"></i>`};
+  <strong class="lk-top-tt">${esc(t(name))}</strong>
+  ${tabs}
+  <i class="lk-top-line"></i>`};
 
 export function renderElkpd(){
  const root=$('lkpdRoot');if(!root)return;
  const d=ELKPD[S.mod],m=MODULES[S.mod];
  if(!d){
-  topBar(m);
+  topBar(m.name);
   root.innerHTML=`<div class="lk-hero"><div class="lk-chip">${t('E-LKPD Interaktif')}</div><h1>${esc(m.name)}</h1>
    <p>${t('E-LKPD untuk modul ini sedang disusun. Sementara itu, gunakan panduan LKPD singkat di dalam laboratorium.')}</p>
    <div class="lk-row"><button class="lk-btn pri" onclick="location.hash='#/lab'">${t('Buka Laboratorium')}</button></div></div>`;
@@ -160,34 +160,22 @@ export function renderElkpd(){
  }
  const s=st();
  if(!open(s.stage,s,d))s.stage=STAGES.findIndex((_,i)=>!done(i,s,d));
- const pct=Math.round(STAGES.filter((_,i)=>done(i,s,d)).length/STAGES.length*100),i=s.stage;
- // sampul hanya di tahap Identitas; tahap lain cukup bilah atas (judul modul) + kepala kartu
- topBar(m,pct);
+ const i=s.stage;
+ topBar(i?m.name:'E-LKPD',`<nav class="lk-tabs" aria-label="${t('Tahap')}">${STAGES.map((n,j)=>`<button class="lk-tab ${j===i?'on':''} ${done(j,s,d)?'ok':''}" data-go="${j}" aria-label="${t(n)}" ${j===i?'aria-current="step"':''} ${open(j,s,d)?'':'disabled'}>
+  <span class="lk-dotx">${icon('check',14)}</span><span class="lk-tab-tx">${t(n)}</span></button>`).join('')}</nav>`);
  root.innerHTML=`
-  ${i?'':`<header class="lk-hero">
-   <div class="lk-chip">${icon('book',13)} ${t('E-LKPD Interaktif')} · ${t('Model Inkuiri Terbimbing')}</div>
-   <h1>${esc(t(d.title))}</h1>
-   <h2>${esc(t(d.subtitle))}</h2>
-   <p>${esc(t(d.intro))}</p>
-  </header>`}
-  <div class="lk-shell">
-   <aside class="lk-side">
-    <div class="lk-prog"><div class="lk-prog-top"><span>${t('Progres kegiatan')}</span><b>${pct}%</b></div><div class="lk-bar"><i style="width:${pct}%"></i></div></div>
-    <nav class="lk-tabs">${STAGES.map((n,j)=>`<button class="lk-tab ${j===i?'on':''} ${done(j,s,d)?'ok':''}" data-go="${j}" ${open(j,s,d)?'':'disabled'}>
-     <span class="lk-num"><em>${j+1}</em>${icon('check',13)}${icon('lock',12)}</span><span class="lk-tab-tx"><small>${STEP_NO(j)}</small>${t(n)}</span></button>`).join('')}</nav>
-   </aside>
    <section class="lk-card">
-    ${i?`<div class="lk-head"><span class="lk-eyebrow">${t(STAGE_TAG[i])}</span><h3>${t(TITLE[i])}</h3><p class="lk-lead">${t(LEAD[i])}</p></div>`:''}
+    <header class="lk-head ${i?'':'cover'}">${i?`<span class="lk-eyebrow">${t(STAGE_TAG[i])}</span><h3>${t(TITLE[i])}</h3><p class="lk-lead">${t(LEAD[i])}</p>`
+     :`<span class="lk-art" aria-hidden="true">${OPTICAL_ART[m.orb]}</span><h1>${esc(t(d.title))}</h1><p class="lk-lead">${esc(t(d.subtitle))}</p>`}</header>
     <div class="lk-body">${STAGE_VIEW[i](s,d)}</div>
     <div class="lk-nav">
      ${i?`<button class="lk-btn gho" data-act="prev">${icon('chevronLeft',16)} ${t('Kembali')}</button>`:''}
      ${i<7?`<button class="lk-btn pri" data-act="next">${t('Lanjut ke {s}',{s:t(STAGES[i+1])})} ${icon('chevronRight',16)}</button>`:''}
     </div>
     <div class="lk-msg" id="lkMsg"></div>
-   </section>
-  </div>`;
+   </section>`;
  bind(root,s,d);
- const tabs=root.querySelector('.lk-tabs'),on=tabs.querySelector('.on');
+ const tabs=$('lkTop').querySelector('.lk-tabs'),on=tabs.querySelector('.on');
  if(tabs.scrollWidth>tabs.clientWidth)tabs.scrollLeft=on.offsetLeft-(tabs.clientWidth-on.offsetWidth)/2;
 }
 
@@ -438,9 +426,11 @@ async function finalize(s,d,btn){
 }
 const LV={'Mahir':'ok','Berkembang':'mid','Perlu bimbingan':'bad'};
 const fbCard=x=>`<div class="lk-fbk ${x.local?'loc':LV[x.lvl]||''}">
-  <div class="lk-fbk-h">${x.local?t('Belum dinilai'):`${t(x.lvl)} · ${t('skor {n}/3',{n:SKOR[x.lvl]})}`}</div>
+  <div class="lk-fbk-h"><span class="lk-fbk-ic">${icon(x.local?'help':{ok:'check',mid:'target',bad:'compass'}[LV[x.lvl]],18)}</span>
+   <b>${x.local?t('Belum dinilai'):t(x.lvl)}</b>
+   ${x.local?'':`<span class="lk-fbk-r" style="--n:${SKOR[x.lvl]}" role="img" aria-label="${t('skor {n}/3',{n:SKOR[x.lvl]})}">${SKOR[x.lvl]}/3</span>`}</div>
   <p>${esc(x.local&&x.fix.length?t('Penilaian belum bisa dilakukan sekarang. Sementara itu, periksa hal berikut:')+' '+x.fix.join(' '):fbText(x))}</p>
-  ${x.ask?`<p class="lk-fbk-q">${esc(x.ask)}</p>`:''}</div>`;
+  ${x.ask?`<div class="lk-fbk-q">${icon('help',16)}<div><small>${t('Coba pikirkan')}</small><p>${esc(x.ask)}</p></div></div>`:''}</div>`;
 function fbBox(s,k,dis){
  const last=fbList(s,k).at(-1),left=fbLeft(s,k);
  return `<div class="lk-ai" data-fb="${k}">${last?fbCard(last):''}
@@ -461,7 +451,7 @@ function bind(root,s,d){
    refreshTabs(root,s,d);
   });
  });
- root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+ document.querySelectorAll('.lk-tab').forEach(b=>b.onclick=()=>go(+b.dataset.go));
  root.querySelectorAll('[data-act-lab]').forEach(b=>b.onclick=()=>{
   const a=d.acts.find(x=>x.id===b.dataset.actLab);
   if(!filled(s.pre[a.id])){msg(t('Tuliskan dulu {p} sebelum membuka laboratorium.',{p:t(a.preLabel).toLowerCase()}));return}
@@ -470,11 +460,9 @@ function bind(root,s,d){
  root.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>ACT[b.dataset.act](s,d,b));
  root.querySelectorAll('[data-fbk]').forEach(b=>b.onclick=()=>askOne(s,d,b.dataset.fbk,b));
 }
-// perbarui progres & tab tanpa render ulang (agar fokus ketikan tidak hilang)
+// perbarui tab tanpa render ulang (agar fokus ketikan tidak hilang)
 function refreshTabs(root,s,d){
- const pct=Math.round(STAGES.filter((_,i)=>done(i,s,d)).length/STAGES.length*100);
- root.querySelector('.lk-prog b').textContent=pct+'%';document.querySelector('.lk-top-line').style.setProperty('--pct',pct+'%');root.querySelector('.lk-prog .lk-bar i').style.width=pct+'%';
- root.querySelectorAll('.lk-tab').forEach((b,i)=>{b.disabled=!open(i,s,d);b.classList.toggle('ok',done(i,s,d))});
+ document.querySelectorAll('.lk-tab').forEach((b,i)=>{b.disabled=!open(i,s,d);b.classList.toggle('ok',done(i,s,d))});
 }
 function go(i){
  const d=ELKPD[S.mod],s=st();

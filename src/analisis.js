@@ -68,7 +68,10 @@ export function analisis(e,rows){
 
 /* ---------- PANEL ---------- */
 let kunci='',mode=null,tulis=false,ketik=0;
-const lipat=min=>{$('liveResultPanel').classList.toggle('min',min);$('btnMinResult').textContent=min?'+':'−'};
+const lipat=min=>{$('liveResultPanel').classList.toggle('min',min);$('btnMinResult').textContent=$('dockMin').textContent=min?'+':'−';tandaiDock()};
+// tab di bilah bawah (HP): menyala selama panelnya terbuka
+const tandaiDock=()=>{const c=$('liveResultPanel').classList,an=c.contains('an'),buka=!c.contains('min');
+ $('dockAn').classList.toggle('on',buka&&an);$('dockUk').classList.toggle('on',buka&&!an)};
 export function bukaAnalisis(){lipat(false);tabHasil('analisis');tulis=true} // dipanggil saat data dicatat
 // mode bebas tertutup; E-LKPD terbuka karena langkahnya menyuruh membaca "panel Hasil Pengukuran"
 export function tutupHasil(){lipat(S.appMode!=='guided');tabHasil('ukur')}
@@ -83,7 +86,7 @@ function menulis(D){
 export function updateAnalisis(){
  const e=S.exp,R=S.rows[e],bebas=S.appMode!=='guided',q=[e,bebas,R.length,R.at(-1)?.n].join();
  if(q===kunci)return;kunci=q;
- $('lrTabAn').hidden=!bebas;
+ $('lrTabAn').hidden=$('dockAn').hidden=!bebas;
  if(mode!==bebas){mode=bebas;tutupHasil();$('lrTabUk').textContent=t(bebas?'Hasil':'Hasil Pengukuran')}
  clearInterval(ketik);
  const isi=bebas?analisis(e,R):[],D=isi.map(([j,x])=>{const d=document.createElement('div'),b=document.createElement('b'),p=document.createElement('p');
@@ -97,8 +100,9 @@ export function updateAnalisis(){
 export function tabHasil(k){
  const an=k==='analisis';
  $('liveResultPanel').classList.toggle('an',an);
- $('lrTabUk').setAttribute('aria-selected',!an);$('lrTabAn').setAttribute('aria-selected',an)}
+ $('lrTabUk').setAttribute('aria-selected',!an);$('lrTabAn').setAttribute('aria-selected',an);tandaiDock()}
 export function pilihTab(k){if($('liveResultPanel').classList.contains('min'))toggleResultCard();else sfx.click();tabHasil(k)}
+export function tabDock(k){$(k==='analisis'?'dockAn':'dockUk').classList.contains('on')?toggleResultCard():pilihTab(k)} // ketuk lagi = tutup
 export function toggleResultCard(){
  lipat(!$('liveResultPanel').classList.contains('min'));sfx.click()}
 
