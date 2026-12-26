@@ -466,9 +466,9 @@ kbd{font-family:var(--fm);font-size:10px;background:rgba(255,255,255,.08);border
 #liveResultPanel.an{width:340px}
 #liveResultPanel.min{width:auto;padding:8px 12px}
 #liveResultPanel.min .lr-body{display:none}
+@media (min-width:721px) and (max-width:1090px){#liveResultPanel:not(.min){bottom:64px}} /* terbuka: di atas bilah aksi */
 
 .lr-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.lr-head{cursor:move;touch-action:none;user-select:none}
 .lr-tabs{display:flex;gap:4px}
 .lr-tabs[hidden]{display:none}
 .lr-tabs button{padding:5px 9px;border-radius:8px;font-family:var(--fd);font-size:11px;font-weight:700;color:var(--mut)}

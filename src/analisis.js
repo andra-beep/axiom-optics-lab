@@ -4,7 +4,7 @@
    di E-LKPD kesimpulan harus ditulis siswa sendiri.
    Semua angka dihitung di sini; teksnya sudah disiapkan per kondisi, tanpa AI.
    ============================================================ */
-import {$,fmt,clamp,store,sfx} from './core.js';
+import {$,fmt,sfx} from './core.js';
 import {S} from './state.js';
 import {t} from './i18n.js';
 import {SPEK} from './analisis_data.js';
@@ -106,27 +106,5 @@ export function tabDock(k){$(k==='analisis'?'dockAn':'dockUk').classList.contain
 export function toggleResultCard(){
  lipat(!$('liveResultPanel').classList.contains('min'));sfx.click()}
 
-// Geser lewat kepala panel (tablet/laptop). pos = letak pilihan pengguna; yang tampil selalu dijepit ke layar.
-const kartu=$('liveResultPanel'),kepala=kartu.querySelector('.lr-head');
-let pos=store.get('panelPos',null);
-const pasang=()=>{
- const bisa=pos&&innerWidth>720,st=kartu.style;
- st.right=st.bottom=bisa?'auto':'';
- st.left=bisa?clamp(pos[0],8,Math.max(8,innerWidth-kartu.offsetWidth-8))+'px':'';
- st.top=bisa?clamp(pos[1],8,Math.max(8,innerHeight-kartu.offsetHeight-8))+'px':''};
-kepala.addEventListener('pointerdown',e=>{
- if(innerWidth<=720||e.button)return;
- const r=kartu.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;let geser=false;
- const gerak=v=>{
-  if(!geser&&Math.hypot(v.clientX-e.clientX,v.clientY-e.clientY)<5)return; // ketukan biasa tetap menekan tab
-  geser=true;pos=[v.clientX-dx,v.clientY-dy];pasang()};
- const lepas=()=>{
-  removeEventListener('pointermove',gerak);removeEventListener('pointerup',lepas);removeEventListener('pointercancel',lepas);
-  if(!geser)return;
-  const b=kartu.getBoundingClientRect();pos=[b.left,b.top];store.set('panelPos',pos);
-  const tahan=c=>{c.stopPropagation();c.preventDefault()}; // selesai menggeser bukan klik
-  kepala.addEventListener('click',tahan,{capture:true,once:true});setTimeout(()=>kepala.removeEventListener('click',tahan,true))};
- addEventListener('pointermove',gerak);addEventListener('pointerup',lepas);addEventListener('pointercancel',lepas)});
-new ResizeObserver(pasang).observe(kartu);addEventListener('resize',pasang);
 // menggeser slider = ingin melihat angka lagi
 $('pDrawer').addEventListener('input',()=>tabHasil('ukur'));
