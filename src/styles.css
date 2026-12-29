@@ -302,7 +302,7 @@ kbd{font-family:var(--fm);font-size:10px;background:rgba(255,255,255,.08);border
 .kt-form{display:grid;gap:14px;padding:20px 22px}
 .doc .kt-form h3{margin:0}
 .kt-form label{display:grid;gap:6px;font-size:14px;font-weight:600;color:var(--tx)}
-.kt-form :is(input,textarea){width:100%;padding:11px 14px;border:1px solid var(--line2);border-radius:11px;background:rgba(5,9,20,.6);color:var(--tx);font:400 16px/1.5 inherit;font-family:inherit;resize:vertical}
+.kt-form :is(input,textarea){width:100%;padding:11px 14px;border:1px solid var(--line2);border-radius:11px;background:rgba(5,9,20,.6);color:var(--tx);font:inherit;font-size:16px;font-weight:400;line-height:1.5;resize:vertical}
 .kt-form :is(input,textarea):focus{outline:none;border-color:var(--sc)}
 .kt-form p{font-size:13.5px}
 .kt-btn{min-height:44px;padding:10px 18px;border:0;border-radius:12px;background:var(--sc);color:#0B1122;font:inherit;font-weight:700;cursor:pointer}
