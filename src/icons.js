@@ -51,6 +51,8 @@ export const ICONS = {
   flask: '<path d="M9 3h6m-5 0v5l-4.5 8.5A2 2 0 0 0 7.2 19h9.6a2 2 0 0 0 1.7-2.5L14 8V3"/><line x1="7" y1="14" x2="17" y2="14"/>',
   keyboard: '<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="6" y1="10" x2="6.01" y2="10"/><line x1="10" y1="10" x2="10.01" y2="10"/><line x1="14" y1="10" x2="14.01" y2="10"/><line x1="18" y1="10" x2="18.01" y2="10"/><line x1="7" y1="15" x2="17" y2="15"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/>',
+  wa: '<path d="M3 21l1.6-5A9 9 0 1 1 8 19.4z"/><path d="M9 8.5c-.6 3.2 3.3 7 6.5 6.5l.6-1.7-2-1-1 .9a5 5 0 0 1-2.3-2.3l.9-1-1-2z"/>',
   send: '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
   cpu: '<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="2" x2="9" y2="5"/><line x1="15" y1="2" x2="15" y2="5"/><line x1="9" y1="19" x2="9" y2="22"/><line x1="15" y1="19" x2="15" y2="22"/><line x1="2" y1="9" x2="5" y2="9"/><line x1="2" y1="15" x2="5" y2="15"/><line x1="19" y1="9" x2="22" y2="9"/><line x1="19" y1="15" x2="22" y2="15"/>',
   mirrorFlat: '<line x1="14" y1="3" x2="14" y2="21"/><polyline points="5 6 14 12 5 18"/><line x1="14" y1="12" x2="7" y2="12" stroke-dasharray="2 2"/>',

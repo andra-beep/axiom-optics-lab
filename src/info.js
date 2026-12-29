@@ -1,11 +1,12 @@
 /* ============================================================
-   AXIOM | info.js — halaman Panduan & Tentang: daftar isi + daftar modul
+   AXIOM | info.js — halaman Panduan & Tentang: daftar modul, ikon, kontak
    Isi halaman ada di index.html (Inggris: kunci html.gd-* / html.ab-* di lang/en.js).
    ============================================================ */
 import {$} from './core.js';
-import {MODULES,EXPS,EXPIDS} from './config.js';
+import {MODULES,EXPS,EXPIDS,KONTAK} from './config.js';
 import {icon} from './icons.js';
 import {OPTICAL_ART} from './home.js';
+import foto from './assets/pengembang.webp';
 
 const num=i=>String(i+1).padStart(2,'0');
 $('docMods').innerHTML=MODULES.map((m,i)=>`<article class="doc-mod" style="--cc:${m.pm}">
@@ -21,28 +22,24 @@ $('ab-apa').insertAdjacentHTML('beforeend',`<div class="doc-strip">${MODULES.map
 
 // ikon kartu, urut sesuai kartu di index.html
 const CARD_ICONS={'gd-mode':['flask','book'],'gd-data':['chart','calc','ai','table'],
- 'ab-sasaran':['flask','compass','chart'],'ab-fitur':['sliders','table','calc','book','check','ai']};
+ 'ab-sasaran':['flask','compass','chart'],'ab-fitur':['sliders','eye','table','book','check','ai']};
 for(const id in CARD_ICONS)$(id).querySelectorAll('.doc-card').forEach((c,i)=>c.insertAdjacentHTML('afterbegin',`<span class="doc-ic">${icon(CARD_ICONS[id][i],20)}</span>`));
 
-// Daftar isi dari judul bagian. Pakai tombol, bukan tautan #id: hash dipakai routing.
-document.querySelectorAll('.doc').forEach(doc=>{
- const nav=doc.previousElementSibling,secs=[...doc.querySelectorAll('.doc-sec')];
- const mark=on=>[...nav.children].forEach((b,i)=>{
-  if(i!==on){b.removeAttribute('aria-current');return}
-  b.setAttribute('aria-current','true');
-  nav.scrollLeft=b.offsetLeft-(nav.clientWidth-b.offsetWidth)/2; // tab aktif tetap terlihat di layar sempit
- });
- secs.forEach(s=>{
-  const b=document.createElement('button');b.textContent=s.querySelector('h2').textContent;b.style.setProperty('--sc',getComputedStyle(s).getPropertyValue('--sc'));
-  // scrollIntoView ikut menggeser #home (overflow:hidden) dan menyembunyikan header di laptop
-  b.onclick=()=>{doc.scrollTo({top:doc.scrollTop+s.getBoundingClientRect().top-doc.getBoundingClientRect().top-18,
-    behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
-  nav.appendChild(b)});
- // bagian aktif = judul terakhir yang melewati sepertiga atas layar
- const sync=()=>{
-  if(!doc.offsetParent)return;
-  const end=doc.scrollTop>0&&doc.scrollTop+doc.clientHeight>=doc.scrollHeight-4;
-  mark(end?secs.length-1:Math.max(0,secs.filter(s=>s.getBoundingClientRect().top<innerHeight/3).length-1))};
- mark(0);
- doc.addEventListener('scroll',sync,{passive:true});
-});
+document.querySelector('.kt-nama span').innerHTML=`<img src="${foto}" alt="Riandra Izazi" width="132" height="132">`;
+
+// kontak: kartu WhatsApp dan email, kotak pesan membuka aplikasi email di HP, Gmail di laptop (sering tanpa aplikasi email)
+const KT={wa:{href:'https://wa.me/'+KONTAK.wa,teks:KONTAK.wa.replace(/^62(\d{3})(\d{4})(\d+)$/,'+62 $1-$2-$3')},
+ email:{href:'mailto:'+KONTAK.email,teks:KONTAK.email,ic:'mail'}};
+document.querySelectorAll('[data-kt]').forEach(a=>{const k=KT[a.dataset.kt];
+ if(!k.teks){a.remove();return}
+ a.href=k.href;a.querySelector('span').textContent=k.teks;
+ a.insertAdjacentHTML('afterbegin',`<i class="doc-ic">${icon(k.ic||'wa',20)}</i>`)});
+export function kirimEmail(e){
+ e.preventDefault();
+ const f=new FormData(e.target),su=encodeURIComponent('[AXIOM] '+f.get('perihal')),body=encodeURIComponent(f.get('pesan'));
+ if(matchMedia('(pointer:coarse)').matches)open(`mailto:${KONTAK.email}?subject=${su}&body=${body}`,'_self');
+ else open(`https://mail.google.com/mail/?view=cm&to=${KONTAK.email}&su=${su}&body=${body}`,'_blank','noopener');
+}
+
+// U+2060 setelah tanda hubung: "E-LKPD" tidak terpotong di ujung baris
+document.querySelectorAll('.doc :is(p,li,dd)').forEach(e=>{if(e.innerHTML.includes('E-LKPD'))e.innerHTML=e.innerHTML.replaceAll('E-LKPD','E-\u2060LKPD')});

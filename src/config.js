@@ -10,13 +10,13 @@ export const AI_URL='https://axiom-ai.andraizazi.workers.dev';
 
 export const MODULES=[
  {tag:'MODUL 01',name:'Pemantulan Cahaya',icon:'mirrorFlat',orb:'reflection',pm:'#3ED6FF',p1:'#1a6fd4',p2:'#4fe0c8',live:true,
-  desc:'Cermin datar, cermin cekung, dan cermin cembung.',
+  desc:'Cahaya yang mengenai cermin dipantulkan dan membentuk bayangan. Ubah jarak benda dan kelengkungan cermin, lalu amati kapan bayangannya nyata atau maya, tegak atau terbalik, dan bagaimana ukurannya berubah.',
   chips:['3 Eksperimen','Ray Diagram','Tabel Data']},
  {tag:'MODUL 02',name:'Pembiasan Cahaya',icon:'refract',orb:'refraction',pm:'#9D7BFF',p1:'#5b3cc4',p2:'#b18cff',live:true,
-  desc:'Hukum Snellius dan TIR, prisma, lensa cembung, dan lensa cekung.',
+  desc:'Cahaya bisa berbelok saat berpindah medium, misalnya dari udara ke air. Di sini kamu mempelajari sudut bias, pemantulan sempurna, penguraian cahaya putih menjadi warna pelangi, dan cara lensa membentuk bayangan.',
   chips:['4 Eksperimen','Hukum Snellius','Lensa Optik']},
  {tag:'MODUL 03',name:'Alat Optik',icon:'magnifier',orb:'instruments',pm:'#FFB547',p1:'#c4700f',p2:'#ffd27a',live:true,
-  desc:'Lup, mikroskop, teropong, dan kamera obscura.',
+  desc:'Lup dan mikroskop membuat benda kecil tampak besar, sedangkan teropong membuat benda jauh tampak dekat. Atur jarak fokus lensanya, bandingkan perbesaran saat mata berakomodasi dan tidak, lalu cari tahu apa yang membuat bayangan di kamera obscura menjadi tajam.',
   chips:['4 Eksperimen','Lup · Mikroskop · Teropong · Obscura','Akomodasi Mata']},
  {tag:'MODUL 04',name:'Kisi Difraksi',icon:'diffract',orb:'diffraction',pm:'#41E8A5',p1:'#0f8f5e',p2:'#7de38a',live:true,
   desc:'Celah tunggal, kisi difraksi, dan spektrometer cahaya putih.',
@@ -312,6 +312,10 @@ export const EXPS={
      ['Terang pertama',fmt(c.rBright1_mm,2)+' mm'],['Pusat pola','gelap']]}},
   tutorial:'Lapisan tipis antara lensa dan kaca datar membentuk cincin gelap pada rₘ = √(mλR/n). Pusatnya gelap karena pembalikan fase π.'}
 };
+// Modul 04 dan 05 disembunyikan (permintaan pemilik proyek). 5 = tampilkan semua; teks Panduan/Tentang (index.html, en.js) ikut disesuaikan.
+const MODUL_TAMPIL=3;
+MODULES.length=MODUL_TAMPIL;
+for(const id in EXPS)if(EXPS[id].mod>=MODUL_TAMPIL)delete EXPS[id];
 export const EXPIDS=Object.keys(EXPS);
 tr(MODULES);tr(LASERS);tr(EXPS);
 
@@ -443,3 +447,6 @@ export const DEF={
  LAPISAN_TIPIS:{nf:1.33,d:300,lam:530,i:15,ns:1.00},
  CINCIN_NEWTON:{R:1.5,lam:530,n:1.00}
 };
+
+// Kontak di halaman Tentang (tampil untuk umum). wa: angka saja, diawali 62; kosong = kartunya tidak tampil.
+export const KONTAK={email:'riandra.izazi23@mhs.uinjkt.ac.id',wa:''};

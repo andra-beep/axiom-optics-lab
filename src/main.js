@@ -19,7 +19,7 @@ import {showModHelp} from './help.js';
 import {toggleNyata,besarNyata,sisiNyata} from './nyata.js';
 import {pilihTab,tabDock,toggleResultCard} from './analisis.js';
 import './shortcuts.js';
-import './info.js';
+import {kirimEmail} from './info.js';
 
 /* ---------- INIT ---------- */
 hydrateIcons();
@@ -41,7 +41,7 @@ route();
 
 /* ---------- JEMBATAN onclick HTML ---------- */
 import {elkpdGoAct} from './elkpd.js';
-Object.assign(window,{
+Object.assign(window,{kirimEmail,
  enterLab,enterActiveMod,askMode,chooseMode,toggleFS,goHome,toggleDrawerLab,togglePop,
  openPanel,closePanel,resetRun,playPause,stepFrame,
  showKeys,showModHelp,toggleRec,toggleSnd,showTutor,hideOvl,showOvl,
