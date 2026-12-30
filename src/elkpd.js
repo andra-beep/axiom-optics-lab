@@ -193,7 +193,7 @@ function radios(key,opts,sel,ok,checked){
 // kartu bagian bernomor otomatis (CSS counter); ind = label Facione
 const sec=(title,body,ind,cls='')=>`<section class="lk-sec ${cls}"><header class="lk-sec-h"><h4>${title}</h4>${ind?inds(ind):''}</header>${body}</section>`;
 // soal bernomor; no = 1, 'a', dst.
-const qa=(no,q,body,ind)=>`<div class="lk-q"><span class="lk-qno">${no}</span><div class="lk-qb">${ind?inds(ind):''}<p class="lk-qt">${q}</p>${body}</div></div>`;
+const qa=(no,q,body,ind)=>`<div class="lk-q"><span class="lk-qno">${no}</span><div class="lk-qb">${ind?inds(ind):''}<p class="lk-qt">${q.replace(/ …/g,'\u00a0…')}</p>${body}</div></div>`;
 const mcq=(key,q,i,sel,checked)=>qa(i+1,esc(t(q.q)),radios(key+'.'+i,q.o,sel,q.ok,checked));
 const field=(label,inner,hint)=>`<label class="lk-field"><span>${label}</span>${inner}${hint?`<small>${hint}</small>`:''}</label>`;
 
@@ -201,9 +201,10 @@ const STAGE_VIEW=[
  // 0 Identitas
  (s,d)=>`${sec(t('Identitas Peserta Didik'),`<div class="lk-grid4">${[['nama','Nama Peserta Didik'],['kelas','Kelas'],['kelompok','Kelompok'],['sekolah','Asal Sekolah']].map(([k,l])=>
    field(t(l),`<input class="lk-in" data-k="id.${k}" value="${esc(s.id[k])}" placeholder="${esc(t(l))}">`)).join('')}</div>`)}
+  ${sec(t('Capaian Pembelajaran'),`<p class="lk-p">${esc(t(CP))}</p>`)}
   <div class="lk-grid2">
    ${sec(t('Informasi Pembelajaran'),`<dl class="lk-dl">${d.info.map(([a,b])=>`<div><dt>${esc(t(a))}</dt><dd>${esc(t(b))}</dd></div>`).join('')}</dl>`)}
-   ${sec(t('Tujuan Pembelajaran'),`<p class="lk-p"><b>${t('Capaian Pembelajaran')}.</b> ${esc(t(CP))}</p><p class="lk-p">${t('Setelah mengikuti kegiatan ini, kamu diharapkan dapat:')}</p><ul class="lk-goals">${d.goals.map(g=>`<li>${icon('target',14)}<span>${esc(t(g))}</span></li>`).join('')}</ul>`)}
+   ${sec(t('Tujuan Pembelajaran'),`<p class="lk-p">${t('Setelah mengikuti kegiatan ini, kamu diharapkan dapat:')}</p><ul class="lk-goals">${d.goals.map(g=>`<li>${icon('target',14)}<span>${esc(t(g))}</span></li>`).join('')}</ul>`)}
   </div>
   ${sec(t('Petunjuk Penggunaan'),`<ol class="lk-howto">${['Lengkapi identitas diri terlebih dahulu agar seluruh aktivitas tercatat di laporan.',
    'Amati fenomena yang disajikan dan jawab pertanyaan sebelum melakukan eksperimen.',

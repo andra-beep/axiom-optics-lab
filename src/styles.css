@@ -1170,7 +1170,7 @@ table.ht td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.05);font-f
 .lk-grid2,.lk-grid3,.lk-grid4{display:grid;gap:14px}
 .lk-grid2{grid-template-columns:repeat(2,minmax(0,1fr))}.lk-grid3{grid-template-columns:repeat(3,minmax(0,1fr))}.lk-grid4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .lk-body>.lk-grid2{gap:18px}
-.lk-p{font-size:14px;line-height:1.7;color:var(--mut);margin:0 0 10px}
+.lk-p{font-size:14px;line-height:1.7;color:var(--mut);margin:0 0 10px}.lk-sec>.lk-p:last-child{margin-bottom:0}
 .lk-center{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}
 .lk-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 
@@ -1213,6 +1213,7 @@ select.lk-in option{background:#0c1222}
 .lk-msg{display:none;margin-top:12px;padding:11px 14px;border-radius:11px;font-size:13.5px;color:var(--warn);
   background:color-mix(in srgb,var(--warn) 10%,transparent);border:1px solid color-mix(in srgb,var(--warn) 30%,transparent)}
 .lk-msg.show{display:block}
+[data-clm]{margin-bottom:16px}
 .lk-ok{color:var(--ok);font-size:13.5px;font-weight:600}
 
 /* identitas */
@@ -1220,13 +1221,14 @@ select.lk-in option{background:#0c1222}
 .lk-dl div{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px dashed var(--line)}
 .lk-dl div:last-child{border:0}
 .lk-dl dt{font-size:13px;color:var(--mut)}.lk-dl dd{margin:0;font-size:13.5px;font-weight:700;color:var(--tx);text-align:right}
+.lk-dl dt{white-space:nowrap}
 .lk-goals{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
 .lk-goals li{display:flex;gap:10px;font-size:13.5px;line-height:1.55;color:var(--tx)}
 .lk-goals svg{margin-top:3px;color:var(--ok)}
 .lk-howto{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.lk-howto li{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:12px;background:rgba(255,255,255,.025);border:1px solid var(--line);
+.lk-howto li{display:flex;gap:11px;padding:14px;border-radius:12px;background:rgba(255,255,255,.025);border:1px solid var(--line);
   font-size:13px;line-height:1.55;color:var(--mut)}
-.lk-howto b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-family:var(--fd);font-size:13px;color:#06101f;background:var(--hm-pm)}
+.lk-howto b{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-family:var(--fd);font-size:13px;color:#06101f;background:var(--hm-pm)}
 
 /* orientasi */
 .lk-story p{font-size:14.5px;line-height:1.75;color:var(--tx);margin:0 0 12px;opacity:.9}
@@ -1440,6 +1442,8 @@ select.lk-in option{background:#0c1222}
 @media (min-width:721px){
 .lk-lead,.lk-p,.lk-story p,.lk-callout,.lk-note span,.lk-lockbar span,.lk-tl-b>p,.lk-qt,.lk-opt-tx,.lk-goals span,.lk-howto span,.lk-mis p,.lk-claim blockquote,.lk-fbk p,.lk-plan span,
 .doc-sec :is(p,dd,li){text-align:justify;hyphens:auto}
+/* kotak sempit: rata kiri, supaya jarak antarkata tidak renggang */
+:is(.lk-grid2,.lk-howto,.lk-mis) :is(p,span){text-align:left}
 }
 
 /* --- responsif --- */
