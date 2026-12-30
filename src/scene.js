@@ -201,7 +201,7 @@ function drawDatar(W,H,t,c1,c2,p){
   if(S.o.img!==false){
    vc.fillStyle='#9D7BFF';vc.fillText('Bayangan Maya',img.x,OY+18);
    vc.fillStyle='rgba(237,242,252,.55)';vc.fillText('s='+fmt(p.s,1)+'m',(bx+OX)/2,OY+34);
-   vc.fillStyle='#9D7BFF';vc.fillText("s'="+fmt(p.s,1)+'m',(OX+img.x)/2,OY+34)}}
+   vc.fillStyle='#9D7BFF';vc.fillText('s′='+fmt(p.s,1)+'m',(OX+img.x)/2,OY+34)}}
 
  if(S.o.amb&&mode!=='none'){
   const h0=hitsFor(An.y)[0];
@@ -464,7 +464,7 @@ function drawCurved(W,H,t,c1,c2,p){
    vc.fillStyle=real?'#41E8A5':'#9D7BFF';
    const ly=real?Math.min(yb+16,H-10):cy+18;
    vc.fillText(real?'Bayangan Nyata':'Bayangan Maya',fitX(real?'Bayangan Nyata':'Bayangan Maya',xb,W),ly);
-   const info="s'="+fmt(Math.abs(cc.sPrime),2)+'m · '+tx(real?'nyata':'maya')+' '+tx(cc.tegak?'tegak':'terbalik')+' '+cc.size;
+   const info='s′='+fmt(cc.sPrime,2)+'m · '+tx(real?'nyata':'maya')+' '+tx(cc.tegak?'tegak':'terbalik')+' '+cc.size;
    vc.fillText(info,fitX(info,xb,W),ly+14)}}
 
  if(S.o.amb&&mode!=='none'){
@@ -973,7 +973,7 @@ function drawLens(W,H,t,c1,c2,p,lup){ // lup (opsional) = hasil lupCalc: satuan 
    vc.fillStyle=real?'#41E8A5':'#9D7BFF';
    const ly=real?Math.min(yb+16,H-10):cy+18;
    vc.fillText(real?'Bayangan Nyata':'Bayangan Maya',fitX(real?'Bayangan Nyata':'Bayangan Maya',xb,W),ly);
-   const info="s'="+fmt(Math.abs(cc.sPrime),2)+unit+' · '+tx(real?'nyata':'maya')+' '+tx(cc.tegak?'tegak':'terbalik')+' '+cc.size;
+   const info='s′='+fmt(cc.sPrime,2)+unit+' · '+tx(real?'nyata':'maya')+' '+tx(cc.tegak?'tegak':'terbalik')+' '+cc.size;
    vc.fillText(info,fitX(info,xb,W),ly+14)}}
 
  drawScaleBar(narrow?30:186,H-30,scale,unit)}
