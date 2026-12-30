@@ -10,8 +10,8 @@ import {icon} from './icons.js';
 import {t} from './i18n.js';
 
 const PAKAI=[
- 'Pilih Mode Sinar Principal untuk melihat sinar istimewa yang membentuk bayangan.',
- 'Pada lensa, pilih Mode Sinar Principal. Pada prisma, nyalakan Dispersi cahaya putih untuk melihat spektrum.',
+ 'Pilih Mode Sinar istimewa untuk melihat sinar yang membentuk bayangan. Satuan meter dipakai agar jaraknya mudah diatur; rumusnya sama untuk cm asalkan semua jarak satuannya sama.',
+ 'Pada lensa, pilih Mode Sinar istimewa. Pada prisma, nyalakan Dispersi cahaya putih untuk melihat spektrum.',
  'Pilih Mode Pengamatan sesuai keadaan mata. Pada teropong, pilih juga jenisnya. Kamera obscura tidak memakai mode ini.',
  'Atur λ dan jarak layar L lewat slider. Spektrometer memakai cahaya putih, jadi yang diatur adalah orde m.',
  'Atur λ lewat slider. Pada lapisan tipis, ubah juga tebal d dan sudut datang θ₁ untuk melihat terang dan gelap.'];
@@ -90,7 +90,7 @@ function isi(i){
   ['Laser','Mengganti warna tampilan. Hasil hitungan tidak berubah.'],['Bebas / LKPD','Mengganti mode belajar.'],
   !$('btnNyata').hidden&&['Ikon mata','Membuka gambar keadaan sebenarnya untuk percobaan ini. Nilainya mengikuti slider.'],
   ['Catat Data','Menyimpan hasil ukur ke tabel dan grafik.'],['Reset','Memilih Reset Percobaan (ulangi simulasi) atau Reset Parameter (kembali ke nilai awal). Data tetap tersimpan.'],['Rekam dan kamera','Menyimpan video .webm atau gambar .png.'],
-  ['Grafik','Menggambar data yang kamu catat.'],['Solver','Menghitung besaran dari nilai masukanmu.'],['Tanya AI','Menjawab pertanyaan tentang modul ini.'],['Data','Tabel data, riwayat, dan unduhan .csv.']].filter(Boolean);
+  ['Grafik','Menggambar data yang kamu catat.'],['Kalkulator','Menghitung besaran dari nilai masukanmu.'],['Tanya AI','Menjawab pertanyaan tentang modul ini.'],['Data','Tabel data, riwayat, dan unduhan .csv.']].filter(Boolean);
  return `<dl class="mh-dl">${baris.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><button class="mbtn mh-keys">Pintasan keyboard</button>`}
 
 function buka(i){

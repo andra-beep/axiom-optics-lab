@@ -200,7 +200,8 @@ export function renderLKPD(){
  const box=$('lkpdBox');if(!box)return;
  if(S.appMode!=='guided'){box.style.display='none';return}
  const ek=elkpdLabBox();
- if(ek){box.style.display='block';box.classList.remove('min');box.innerHTML=ek;return}
+ if(ek){box.style.display='block';box.classList.remove('min');box.innerHTML=ek;
+  $('lkMinE').onclick=()=>{S.lkpdMin=!S.lkpdMin;renderLKPD();sfx.click();$('lkMinE').focus()};return}
  const guide=LKPD[S.exp];if(!guide){box.style.display='none';return}
  box.style.display='block';
  box.classList.toggle('min',!!S.lkpdMin);

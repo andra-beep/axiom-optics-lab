@@ -24,8 +24,15 @@ export const noDash=s=>s.replace(/(^|\|)([ \t]*)â€”/gm,'$1$2-').replace(/[ \t]*â
 
 export function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');
  clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2400)}
-export function showOvl(id){$(id).classList.add('show')}
-export function hideOvl(id){$(id).classList.remove('show')}
+// dialog: fokus masuk ke jendela, isi di belakangnya nonaktif, lalu fokus kembali ke tombol asal
+let asal=null;
+const latar=on=>['home','lab','pDrawer','panel'].forEach(k=>$(k).inert=on);
+export function showOvl(id){const o=$(id),w=o.querySelector('[role=dialog]');
+ if(!document.querySelector('.ovl.show'))asal=document.activeElement;
+ o.classList.add('show');latar(true);w.tabIndex=-1;w.focus()}
+export function hideOvl(id){$(id).classList.remove('show');
+ if(document.querySelector('.ovl.show'))return;
+ latar(false);asal?.focus?.({preventScroll:true});asal=null}
 export function showKeys(){showOvl('ovlHelp')}
 export function toggleFS(){const el=document.documentElement;
  try{if(document.fullscreenElement){const p=document.exitFullscreen();if(p&&p.catch)p.catch(()=>{})}

@@ -321,17 +321,17 @@ tr(MODULES);tr(LASERS);tr(EXPS);
 
 export const LKPD={
  DATAR:{minRows:3,steps:[
-  {t:'1 · Identifikasi Variabel & Sinar',d:'Buka panel Parameter, ubah Mode Sinar ke Principal, lalu geser jarak benda s dan tinggi h. Amati titik temu perpanjangan sinar putus-putus di belakang cermin.'},
+  {t:'1 · Identifikasi Variabel & Sinar',d:'Buka panel Parameter, ubah Mode Sinar ke Sinar istimewa, lalu geser jarak benda s dan tinggi h. Amati titik temu perpanjangan sinar putus-putus di belakang cermin.'},
   {t:'2 · Pengumpulan Data (3 Variasi)',d:'Atur 3 nilai jarak benda s berbeda (mis. 2 m, 5 m, 8 m). Tekan Catat Data setiap kali mengubah s untuk merekam minimal 3 baris ke Tabel Data.'},
   {t:'3 · Analisis & Verifikasi',d:'Buka panel Grafik dan Data di sisi kanan. Bandingkan s dengan s′ serta h dengan h′, lalu simpulkan sifat bayangan cermin datar.'}
  ]},
  CEKUNG:{minRows:4,steps:[
-  {t:'1 · Eksplorasi 5 Zona Benda',d:'Pilih Mode Sinar Principal. Geser jarak benda s melewati titik fokus F (s < f, s = f, f < s < 2f, s > 2f) dan amati perubahan nyata/maya serta orientasi bayangan.'},
+  {t:'1 · Eksplorasi 5 Zona Benda',d:'Pilih Mode Sinar istimewa. Geser jarak benda s melewati titik fokus F (s < f, s = f, f < s < 2f, s > 2f) dan amati perubahan nyata/maya serta orientasi bayangan.'},
   {t:'2 · Pengumpulan Data (4 Zona)',d:'Rekam minimal 4 posisi benda s pada zona berbeda (termasuk s < f dan s > 2f) agar terpetakan di grafik 1/s vs 1/s′.'},
   {t:'3 · Analisis Grafik & Aplikasi',d:'Buka panel Grafik untuk memeriksa kelinieran 1/s + 1/s′ = 1/f, lalu uji preset Reflektor dan Teleskop di panel Parameter.'}
  ]},
  CEMBUNG:{minRows:3,steps:[
-  {t:'1 · Pengamatan Sifat Bayangan',d:'Buka panel Parameter, aktifkan Mode Sinar Principal, lalu geser jarak benda s dari dekat (1 m) hingga jauh (20 m). Amati posisi perpotongan sinar maya.'},
+  {t:'1 · Pengamatan Sifat Bayangan',d:'Buka panel Parameter, aktifkan Mode Sinar istimewa, lalu geser jarak benda s dari dekat (1 m) hingga jauh (20 m). Amati posisi perpotongan sinar maya.'},
   {t:'2 · Pengumpulan Data (3 Jarak)',d:'Rekam pada 3 variasi jarak benda s berbeda untuk menguji konsistensi sifat bayangan cermin cembung.'},
   {t:'3 · Analisis Bidang Pandang',d:'Buka panel Grafik & Data, pastikan s′ selalu bernilai negatif (maya) dan |M| < 1, lalu uji preset Spion di panel Parameter.'}
  ]},
@@ -346,7 +346,7 @@ export const LKPD={
   {t:'3 · Pengamatan Dispersi Spektrum',d:'Aktifkan overlay Dispersi cahaya putih di panel Parameter dan amati urutan pembelokan warna merah hingga ungu.'}
  ]},
  LENSA_CEMBUNG:{minRows:4,steps:[
-  {t:'1 · Eksplorasi Zona Lensa Positif',d:'Pilih Mode Sinar Principal. Geser jarak benda s melewati titik fokus F₁ (s < f, f < s < 2f, s > 2f) dan amati perpindahan posisi bayangan.'},
+  {t:'1 · Eksplorasi Zona Lensa Positif',d:'Pilih Mode Sinar istimewa. Geser jarak benda s melewati titik fokus F₁ (s < f, f < s < 2f, s > 2f) dan amati perpindahan posisi bayangan.'},
   {t:'2 · Pengumpulan Data (4 Posisi)',d:'Catat minimal 4 posisi benda pada jarak berbeda (termasuk s < f untuk mode Lup) agar terpetakan di grafik 1/s vs 1/s′.'},
   {t:'3 · Verifikasi Persamaan Lensa',d:'Buka panel Grafik & Data untuk memverifikasi 1/s + 1/s′ = 1/f dan perbesaran M = −s′/s.'}
  ]},
@@ -371,7 +371,7 @@ export const LKPD={
   {t:'3 · Analisis Perbesaran & Panjang',d:'Buka panel Grafik & Data. Periksa M = fob/fok dan bandingkan panjang ketiga jenis teropong. Mengapa teropong bintang tidak memerlukan bayangan tegak?'}
  ]},
  LENSA_CEKUNG:{minRows:3,steps:[
-  {t:'1 · Sifat Sinar Divergen',d:'Pilih Mode Sinar Principal dan geser jarak benda s dari dekat hingga jauh. Amati arah sinar bias yang menyebar dan perpanjangan putus-putusnya di depan lensa.'},
+  {t:'1 · Sifat Sinar Divergen',d:'Pilih Mode Sinar istimewa dan geser jarak benda s dari dekat hingga jauh. Amati arah sinar bias yang menyebar dan perpanjangan putus-putusnya di depan lensa.'},
   {t:'2 · Pengumpulan Data (3 Variasi)',d:'Catat minimal 3 variasi jarak benda s berbeda ke dalam Tabel Data.'},
   {t:'3 · Analisis Bayangan Maya',d:'Periksa panel Grafik & Data, pastikan s′ selalu negatif (maya di depan lensa) dan 0 < M < 1, lalu uji preset Benda jauh (s > 2f).'}
  ]},
@@ -383,7 +383,7 @@ export const LKPD={
  KISI_DIFRAKSI:{minRows:3,steps:[
   {t:'1 · Identifikasi Konstanta Kisi',d:'Atur kerapatan kisi N = 300 garis/mm (d = 3,33 μm) dan λ = 530 nm. Amati posisi titik terang orde m = 0, ±1, ±2 pada layar.'},
   {t:'2 · Pengukuran Berbagai Kisi & Warna',d:'Uji dan tekan Catat Data pada N = 100, 300, dan 600 garis/mm (atau ganti panjang gelombang λ ke merah 650 nm dan biru 450 nm).'},
-  {t:'3 · Verifikasi Hukum Kisi d·sinθ = mλ',d:'Buka panel Grafik untuk memeriksa kelinieran sin θₘ terhadap orde m, lalu bandingkan nilai λ dengan hasil kalkulator Solver.'}
+  {t:'3 · Verifikasi Hukum Kisi d·sinθ = mλ',d:'Buka panel Grafik untuk memeriksa kelinieran sin θₘ terhadap orde m, lalu bandingkan nilai λ dengan hasil Kalkulator.'}
  ]},
  SPEKTROMETER_KISI:{minRows:3,steps:[
   {t:'1 · Pengamatan Dispersi Cahaya Putih',d:'Amati urutan spektrum warna pada orde m = 1. Perhatikan warna mana yang paling dekat dengan terang pusat (ungu) dan paling jauh (merah).'},

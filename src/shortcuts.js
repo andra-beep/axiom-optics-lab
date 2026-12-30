@@ -2,7 +2,7 @@
    AXIOM | shortcuts.js — pintasan keyboard (beranda + lab) & Esc
    Daftar yang tampil ke pengguna ada di overlay #ovlHelp (index.html).
    ============================================================ */
-import {$,store,toast,toggleFS,showKeys,toggleSnd} from './core.js';
+import {$,store,toast,toggleFS,showKeys,hideOvl,toggleSnd} from './core.js';
 import {S} from './state.js';
 import {EXPS,EXPIDS,LASERS} from './config.js';
 import {t} from './i18n.js';
@@ -18,7 +18,7 @@ const on=id=>$(id)?.classList.contains('on');
 
 // Esc menutup satu lapisan teratas: dialog → popover → preview besar → panel kanan → panel parameter → preview
 function closeTop(){
- const ovl=document.querySelector('.ovl.show');if(ovl){ovl.classList.remove('show');return}
+ const ovl=document.querySelector('.ovl.show');if(ovl){hideOvl(ovl.id);return}
  const pop=document.querySelector('.pop.show');if(pop){pop.classList.remove('show');return}
  if($('nyata').classList.contains('big')){$('nyata').classList.remove('big');return}
  if($('panel')?.classList.contains('open')){closePanel();return}

@@ -122,11 +122,13 @@ export function elkpdLabBox(){
   :S.o.viewer&&S.exp==='DATAR'?t('Mode Pengamat aktif: ubah D, h, dan s, lalu catat data.')
   :S.o.noise?t('Mode noise ±2% aktif: data mengandung ketidakpastian pengukuran.'):'';
  return `<div class="lkHead"><span class="lkTag">${t('E-LKPD · TAHAP EKSPERIMEN')}</span>
-   <span class="lkBadge ${allOk?'done':''}">${allOk?t('DATA LENGKAP'):t('Catat Data')}</span></div>
+   <span class="lkBadge ${allOk?'done':''}">${allOk?t('DATA LENGKAP'):t('Catat Data')}</span>
+   <button class="lkMinBtn" id="lkMinE" aria-expanded="${!S.lkpdMin}" aria-label="${S.lkpdMin?t('Perluas panduan'):t('Perkecil')}">${S.lkpdMin?'+':'−'}</button></div>
+  ${S.lkpdMin?step:`
   ${s.locked?'':`<div class="lkText">${t('Lengkapi dan kunci rancangan penyelidikan (Hipotesis) di E-LKPD terlebih dahulu agar datamu terhitung.')}</div>`}
   ${note?`<div class="lkText">${note}</div>`:''}
   ${step}<div class="lkTasks">${lines}</div>
-  <div class="lkActions"><button class="pri" onclick="location.hash='#/lkpd'">${t('Kembali ke E-LKPD')}</button></div>`;
+  <div class="lkActions"><button class="pri" onclick="location.hash='#/lkpd'">${t('Kembali ke E-LKPD')}</button></div>`}`;
 }
 
 /* ---------- HALAMAN ---------- */
@@ -262,6 +264,7 @@ const STAGE_VIEW=[
    <div class="lk-center"><button class="lk-btn pri" data-act="test">${icon('target',16)} ${t('Yuk, kita uji!')}</button></div>`)}
   ${sec(t('Mengapa rancanganmu berhasil atau belum berhasil? Jelaskan alasan ilmiahnya.'),area('reason',s.reason)+fbBox(s,'reason'))}
   ${sec(t('Menilai Klaim Teman'),`<figure class="lk-claim"><span class="lk-ava">${esc(c.who[0])}</span><div><figcaption>${esc(c.who)}</figcaption><blockquote>${esc(t(c.text))}</blockquote></div></figure>
+   ${c.take?`<p class="lk-p">${esc(t(c.take))}</p><button class="lk-btn gho sm" data-clm>${icon('flask',14)} ${t('Buka di Laboratorium')}</button>`:''}
    ${qa('a',esc(t(c.part.q)),radios('claimPart',c.part.o,s.claimPart,c.part.ok,false))}
    ${qa('b',esc(t(c.stanceQ)),radios('stance',c.stance,s.stance,c.ok,false))}
    ${qa('c',esc(t(c.evidence)),area('evidence',s.evidence)+fbBox(s,'evidence'))}`,c.ind)}`},
@@ -463,6 +466,7 @@ function bind(root,s,d){
   if(!filled(s.pre[a.id])){msg(t('Tuliskan dulu {p} sebelum membuka laboratorium.',{p:t(a.preLabel).toLowerCase()}));return}
   toLab(a.exp,a.flag)});
  root.querySelectorAll('[data-mis]').forEach(b=>b.onclick=()=>{const x=d.missions[+b.dataset.mis];toLab(x.exp,x.flag)});
+ root.querySelectorAll('[data-clm]').forEach(b=>b.onclick=()=>toLab(d.claim.exp));
  root.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>ACT[b.dataset.act](s,d,b));
  root.querySelectorAll('[data-fbk]').forEach(b=>b.onclick=()=>askOne(s,d,b.dataset.fbk,b));
 }

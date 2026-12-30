@@ -18,7 +18,7 @@ export const S={laser:'cyan',mod:0,exp:'DATAR',appMode:store.get('mode','free'),
  histBy:store.get('histBy',{}),
  lkpdStep:store.get('lkpd_step',{DATAR:0,CEKUNG:0,CEMBUNG:0,SNELLIUS:0,PRISMA:0,LENSA_CEMBUNG:0,LENSA_CEKUNG:0,LUP:0,MIKROSKOP:0,TEROPONG:0,OBSCURA:0,
   CELAH_TUNGGAL:0,KISI_DIFRAKSI:0,SPEKTROMETER_KISI:0,CELAH_GANDA:0,LAPISAN_TIPIS:0,CINCIN_NEWTON:0}),
- lkpdMin:false,
+ lkpdMin:innerWidth<=720, // di HP kotak E-LKPD mulai ringkas agar diagram terlihat
  welcomed:store.get('welcomed',false),tan:null};
 EXPIDS.forEach(k=>{
  if(!S.pts[k])S.pts[k]=[];
