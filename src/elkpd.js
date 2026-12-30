@@ -5,7 +5,7 @@
    Setiap tugas diberi label sub-kecakapan berpikir kritis Facione (1990, The Delphi Report).
    Isi soal ada di elkpd_data.js. Jawaban disimpan per modul di localStorage (elkpd_v2).
    ============================================================ */
-import {$,store,sfx,fmt,toast} from './core.js';
+import {$,store,sfx,fmt,tirTeks,toast} from './core.js';
 import {S} from './state.js';
 import {EXPS,MODULES} from './config.js';
 import {t} from './i18n.js';
@@ -330,7 +330,7 @@ const TCOLS={DATAR:[['s','s (m)',r=>fmt(r.s,1)],['h','h (m)',r=>fmt(r.h,1)],['D'
  LAPISAN_TIPIS:[['nf','n lapisan',r=>r.nf],['ns','Di atas',r=>r.ns>1?t('kaca'):t('udara')],['d','Tebal (nm)',r=>r.d],['lam','λ (nm)',r=>r.lam],['i','θ₁',r=>r.i==null?'-':r.i+'°'],['opd','2nd cos r (nm)',r=>r.opd],['I','Pantulan',r=>r.I==null?'-':fmt(r.I,0)+'%'],['status','Status',r=>r.status]],
  CINCIN_NEWTON:[['R','R (m)',r=>r.R],['lam','λ (nm)',r=>r.lam],['n','n celah',r=>r.nMed??'?'],['r1','r₁ (mm)',r=>r.r1],['r2','r₂ (mm)',r=>r.r2]],
  CELAH_GANDA:[['d','d (mm)',r=>fmt(r.d,2)],['lam','λ (nm)',r=>r.lam],['L','L (m)',r=>fmt(r.L,1)],['dy','Δy (mm)',r=>r.dy]],
- SNELLIUS:[['n1','n₁',r=>fmt(r.n1,2)],['n2','n₂',r=>r.n2==null?'?':fmt(r.n2,2)],['th1','θ₁ (°)',r=>r.th1],['th2','θ₂',r=>r.th2],['ket','Keterangan',r=>r.ket]]};
+ SNELLIUS:[['n1','n₁',r=>fmt(r.n1,2)],['n2','n₂',r=>r.n2==null?'?':fmt(r.n2,2)],['th1','θ₁ (°)',r=>r.th1],['th2','θ₂',r=>tirTeks(r.th2)],['ket','Keterangan',r=>r.ket]]};
 function tableRows(a,R){
  let head,body;
  // kolom parameter misterius tidak ditampilkan (nilainya memang tidak tersimpan)

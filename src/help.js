@@ -17,7 +17,7 @@ const PAKAI=[
  'Atur λ lewat slider. Pada lapisan tipis, ubah juga tebal d dan sudut datang θ₁ untuk melihat terang dan gelap.'];
 const ISI={
  DATAR:['Ubah s ke 2, 4, 6, dan 8 m dengan h tetap.',
-  'Grafik s′ terhadap s berupa garis lurus dengan gradien 1, artinya s′ = s.',
+  'Grafik |s′| terhadap s berupa garis lurus dengan gradien 1, artinya |s′| = s.',
   'Atur s = 5 m dan h = 1,5 m. Bayangan terbentuk 5 m di belakang cermin, maya, dan sama besar.'],
  CEKUNG:['Dengan R tetap, ambil s di tiga zona: s < f, antara f dan 2f, lalu s > 2f.',
   'Grafik 1/s′ terhadap 1/s berupa garis lurus yang memotong sumbu tegak di 1/f. s′ positif berarti bayangan nyata, negatif berarti maya.',
@@ -25,8 +25,8 @@ const ISI={
  CEMBUNG:['Dengan R tetap, ubah s ke 2, 5, 10, dan 20 m.',
   's′ selalu negatif (maya) dan M selalu di antara 0 dan 1. Titik potong grafik bernilai negatif karena f negatif.',
   'Atur R = 8 m dan s = 6 m. Bayangan maya muncul di s′ = -2,4 m dengan M = 0,4.'],
- SNELLIUS:['Dengan n₁ dan n₂ tetap, ubah θ₁ ke 15°, 30°, 45°, dan 60°. Untuk melihat TIR, buat n₁ > n₂ lalu naikkan θ₁.',
-  'Gradien grafik sin θ₂ terhadap sin θ₁ sama dengan n₁/n₂. Data TIR hanya masuk tabel karena tidak ada sinar bias.',
+ SNELLIUS:['Dengan n₁ dan n₂ tetap, ubah θ₁ ke 15°, 30°, 45°, dan 60°. Untuk melihat pemantulan internal total, buat n₁ > n₂ lalu naikkan θ₁.',
+  'Gradien grafik sin θ₂ terhadap sin θ₁ sama dengan n₁/n₂. Data pantul total hanya masuk tabel karena tidak ada sinar bias.',
   'Atur n₁ = 1,00, n₂ = 1,50, dan θ₁ = 45°. Sinar mendekati normal dengan θ₂ = 28,13°.'],
  PRISMA:['Dengan β dan n tetap, ubah θ₁ dari 35° sampai 70° setiap 5°.',
   'Grafik δ terhadap θ₁ berbentuk lembah. Titik terendahnya adalah deviasi minimum.',
@@ -84,7 +84,7 @@ function isi(i){
  const baris=[['Percobaan','Pindah ke percobaan lain di modul ini.'],['Parameter','Membuka slider dan pilihan tampilan.'],
   S.mod<3&&['Mode Sinar','Memilih sinar yang digambar: sinar tepi, sinar istimewa, banyak sinar, atau tanpa sinar.'],
   S.mod===2&&['Mode Pengamatan','Mengatur akomodasi mata pada lup, mikroskop, dan teropong.'],
-  pre&&['Preset Aplikasi',t('Pengaturan siap pakai: {x}.',{x:pre})],
+  pre&&['Pengaturan Siap Pakai',t('Nilai dari contoh nyata: {x}.',{x:pre})],
   S.mod<2&&['Tebak Posisi Bayangan','Latihan menebak jarak benda dari sifat bayangan yang diminta.'],
   ['Tampilan Diagram',t('Menyalakan atau mematikan: {x}.',{x:gabung(ids.flatMap(k=>EXPS[k].overlays.map(o=>o[0])))})],
   ['Laser','Mengganti warna tampilan. Hasil hitungan tidak berubah.'],['Bebas / LKPD','Mengganti mode belajar.'],

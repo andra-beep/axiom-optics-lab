@@ -55,11 +55,11 @@ const ob=r=>obscuraCalc(r);
 export const SPEK={
  DATAR:{
   ubah:[V('s','s',1,'m'),V('h','h',1,'m')],
-  hasil:[V('s′','sp',1,'m'),V('h′','hp',1,'m')],
+  hasil:[V('jarak bayangan','sp',1,'m'),V('h′','hp',1,'m')],
   keadaan:z=>[['Sifat bayangan',akhir('s',fmt(z.s,1)+' m',t('bayangan maya, tegak, sama besar, berada {d} m di belakang cermin.',{d:fmt(z.sp,1)}))],
    ...(z.v?[['Panjang cermin',t(z.utuh?'Cermin {D} cm cukup untuk melihat seluruh tubuh. Minimal setengah tinggi benda, yaitu {m} cm.':'Cermin {D} cm belum cukup untuk melihat seluruh tubuh. Minimal setengah tinggi benda, yaitu {m} cm.',{D:z.D,m:fmt(z.h*50,0)})]]:[])],
   netral:{D:'Panjang cermin D hanya menentukan bagian tubuh yang terlihat, bukan letak atau tinggi bayangan.'},
-  rumus:'s′ = s, h′ = h',
+  rumus:'|s′| = s, h′ = h',
   simpul:{s:[1,t('Jarak bayangan ke cermin selalu sama dengan jarak benda ke cermin. Tinggi bayangan tidak dipengaruhi jarak.')],
    h:[0,t('Tinggi bayangan selalu sama dengan tinggi benda. Letak bayangan tidak dipengaruhi tinggi benda.')]}},
  CEKUNG:bayangan({cermin:true}),CEMBUNG:bayangan({cermin:true,sebar:true}),

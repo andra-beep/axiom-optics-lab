@@ -475,10 +475,10 @@ kbd{font-family:var(--fm);font-size:10px;background:rgba(255,255,255,.08);border
 #labRail{right:14px}
 
 .rail-sep{height:1px;background:var(--line);margin:2px 6px}
-.rail-btn{width:56px;height:48px;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+.rail-btn{width:62px;height:50px;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   color:var(--mut);transition:.2s}
-.rail-btn small{font-family:var(--fu);font-size:9.5px;font-weight:600;letter-spacing:.1px;
-  max-width:50px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rail-btn small{font-family:var(--fu);font-size:11px;font-weight:600;letter-spacing:0;
+  max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rail-btn:hover,.rail-btn.on{color:var(--acc);background:color-mix(in srgb,var(--acc) 13%,transparent)}
 #labModePill.guided{color:var(--ok)}
 
@@ -486,7 +486,7 @@ kbd{font-family:var(--fm);font-size:10px;background:rgba(255,255,255,.08);border
 .laser-dot{width:9px;height:9px;border-radius:50%;background:var(--acc);box-shadow:0 0 9px var(--acc);transition:.2s}
 
 /* Popover Percobaan & Laser di Samping Rail Kiri */
-.pop.pop-left{position:fixed;top:68px;left:90px;right:auto;z-index:60;
+.pop.pop-left{position:fixed;top:68px;left:96px;right:auto;z-index:60;
   width:max-content;max-width:min(330px,calc(100vw - 96px));border-radius:16px;padding:10px;display:none;max-height:76vh;overflow-y:auto}
 .pop.pop-left.show{display:block;animation:slideRight .2s ease}
 @keyframes slideRight{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
@@ -985,11 +985,10 @@ table.ht td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.05);font-f
   #labLeftRail{left:6px}
   #labRail{right:6px}
   .rail-sep{margin:0 6px}
-  .rail-btn{width:46px;height:38px;gap:2px}
-  .rail-btn small{font-size:7.5px;letter-spacing:0;max-width:none}
-  .pop.pop-left{top:8px;left:62px;max-width:calc(100vw - 124px)}
+  .rail-btn{width:52px;height:40px;gap:2px}
+  .pop.pop-left{top:8px;left:68px;max-width:calc(100vw - 136px)}
   .pop.pop-left button.mi{padding-inline:8px;gap:8px}
-  .rail-btn small{font-size:9px}
+  .rail-btn small{font-size:10px}
   .lab-right-col{width:168px;right:64px}
   .tchip{padding:6px 8px}
   .tchip b{font-size:12px}

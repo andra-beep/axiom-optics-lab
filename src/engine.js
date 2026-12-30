@@ -206,7 +206,7 @@ export function updateHUD(){
  const e=S.exp,p=P();let cells='';
  cells+=`<div class="tchip g"><small>EKSPERIMEN</small><b style="color:var(--acc)">${EXPS[e].short}</b></div>`;
  if(e==='DATAR'){
-  cells+=`<div class="tchip g"><small>s′ = s</small><b style="color:var(--ok)">${fmt(p.s,1)} m</b></div>
+  cells+=`<div class="tchip g"><small>|s′| = s</small><b style="color:var(--ok)">${fmt(p.s,1)} m</b></div>
    <div class="tchip g"><small>h′ = h</small><b style="color:var(--acc2)">${fmt(p.h,1)} m</b></div>
    <div class="tchip g"><small>SIFAT</small><b style="color:var(--warn)">MAYA·TEGAK</b></div>
    <div class="tchip g"><small>${S.o.viewer?'PANJANG CERMIN':'DIAMETER'}</small><b style="color:var(--acc)">${p.D} cm</b></div>`+
@@ -214,12 +214,12 @@ export function updateHUD(){
  else if(e==='SNELLIUS'){const c=snellCalc(p);
   cells+=`<div class="tchip g"><small>n₁ → n₂</small><b style="color:var(--ok)">${fmt(c.n1,2)} → ${hidden('n2')?'?':fmt(c.n2,2)}</b></div>
    <div class="tchip g"><small>θ₁ DATANG</small><b style="color:var(--acc2)">${fmt(c.th1,0)}°</b></div>
-   <div class="tchip g"><small>θ₂ BIAS</small><b style="color:${c.tir?'var(--bad)':'var(--warn)'}">${c.tir?'TIR':fmt(c.th2,1)+'°'}</b></div>
+   <div class="tchip g"><small>θ₂ BIAS</small><b style="color:${c.tir?'var(--bad)':'var(--warn)'}">${c.tir?t('PANTUL TOTAL'):fmt(c.th2,1)+'°'}</b></div>
    <div class="tchip g"><small>SUDUT KRITIS θc</small><b style="color:var(--acc)">${hideTc()?'?':c.thC!==null?fmt(c.thC,1)+'°':'-'}</b></div>`}
  else if(e==='PRISMA'){const c=prismCalc(p);
   cells+=`<div class="tchip g"><small>PRISMA (β · n)</small><b style="color:var(--ok)">${c.beta}° · ${fmt(c.n,2)}</b></div>
-   <div class="tchip g"><small>θ₁ → θ₂</small><b style="color:var(--acc2)">${fmt(c.th1,0)}° → ${c.tir?'TIR':fmt(c.th2,1)+'°'}</b></div>
-   <div class="tchip g"><small>DEVIASI δ</small><b style="color:var(--warn)">${c.tir?'TIR':fmt(c.dev,1)+'°'}</b></div>
+   <div class="tchip g"><small>θ₁ → θ₂</small><b style="color:var(--acc2)">${fmt(c.th1,0)}° → ${c.tir?t('PANTUL TOTAL'):fmt(c.th2,1)+'°'}</b></div>
+   <div class="tchip g"><small>DEVIASI δ</small><b style="color:var(--warn)">${c.tir?t('PANTUL TOTAL'):fmt(c.dev,1)+'°'}</b></div>
    <div class="tchip g"><small>δ MINIMUM</small><b style="color:var(--acc)">${c.devMin!==null?fmt(c.devMin,1)+'°':'-'}</b></div>`}
  else if(e==='LENSA_CEMBUNG'||e==='LENSA_CEKUNG'){const concave=e==='LENSA_CEKUNG';
   const c=lensCalc(p,concave);
@@ -290,7 +290,8 @@ export function updateHUD(){
    <div class="tchip g"><small>SINAR PANTUL</small><b style="color:var(--warn)">SEJAJAR</b></div>`;
   else cells+=`<div class="tchip g"><small>s′ BAYANGAN</small><b style="color:var(--warn)">${fmt(c.sPrime,2)} m</b></div>
    <div class="tchip g"><small>M = −s′/s</small><b style="color:${c.tegak?'var(--ok)':'var(--bad)'}">${fmt(c.M,2)}×</b></div>`}
- if(cells!==_lastCells){$('tcol').innerHTML=cells;_lastCells=cells}
+ if(cells!==_lastCells){$('tcol').innerHTML=cells;_lastCells=cells;
+  $('bench').setAttribute('aria-label',t('Diagram percobaan')+'. '+[...$('tcol').children].map(x=>[...x.children].map(y=>t(y.textContent)).join(' ')).join(', '))}
  const f=curFrame(),maxU=EXPS[e].photon?2:1;
  $('tCur').textContent=EXPS[e].photon?fmt((f.u||0)/2*physDatar(p).tns,1):fmt((f.u||0)/maxU*100,0);
  $('tUnit').textContent=EXPS[e].photon?' ns':'%';

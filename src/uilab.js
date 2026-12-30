@@ -179,7 +179,7 @@ function applyPreset(v){
  Object.assign(S.p[S.exp],pv?JSON.parse(JSON.stringify(pv)):JSON.parse(JSON.stringify(DEF[S.exp])));
  resetRun(true);renderParams();renderPresets();updateHUD();sfx.param();
  const nm=tr({spion:'Spion (cembung)',reflektor:'Reflektor (cekung)',teleskop:'Teleskop (cekung)',
-  air:'Udara → Air',tir:'Kaca → Udara (TIR)',berlian:'Berlian → Udara',
+  air:'Udara → Air',tir:'Kaca → Udara (pantul total)',berlian:'Berlian → Udara',
   lup:'Benda di dalam F (s < f)',kamera:'Benda di luar 2F (s > 2f)',miopi:'Benda jauh (s > 2f)',
   merah:'Laser Merah 650 nm',celah_sempit:'Celah Sempit (a = 0,03 mm)',
   kisi100:'Kisi 100 garis/mm (d = 10 μm)',kisi600:'Kisi 600 garis/mm (d = 1,67 μm)',
@@ -188,7 +188,7 @@ function applyPreset(v){
   merah_yg:'Laser Merah 650 nm',celah_rapat:'Celah Ganda Rapat (d = 0,10 mm)',
   minyak:'Lapisan Minyak di Udara (n = 1,46)',anti_refleksi:'Anti-Refleksi MgF₂ di atas Kaca (d ≈ λ/4n)',
   celah_air:'Celah Lensa Terisi Air (n = 1,33)',lensa_landai:'Lensa Plan-Konveks Landai (R = 3,0 m)'})[v]||t('Standar');
- toast(t('Preset: {p}',{p:nm}))}
+ toast(t('Pengaturan: {p}',{p:nm}))}
 
 export function resetParams(){
  Object.assign(S.p[S.exp],JSON.parse(JSON.stringify(DEF[S.exp])));

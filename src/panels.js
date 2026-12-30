@@ -2,7 +2,7 @@
    AXIOM | panels.js — grafik, solver, AI, data & riwayat
    ============================================================ */
 import katex from 'katex';
-import {$,fmt,clamp,DEG,store,sfx,toast} from './core.js';
+import {$,fmt,tirTeks,clamp,DEG,store,sfx,toast} from './core.js';
 import {MODULES,EXPS,EXPIDS,CONCEPT} from './config.js';
 import {mountChat} from './ai.js';
 import {LANG,t,tr} from './i18n.js';
@@ -64,10 +64,10 @@ export function drawCharts(){
  const e=S.exp,p=P();
  if(e==='DATAR'){
   $('gStats').innerHTML=
-   `<div class="stat"><small>s′ = s</small><b style="color:var(--ok)">${fmt(p.s,1)} m</b></div>
+   `<div class="stat"><small>|s′| = s</small><b style="color:var(--ok)">${fmt(p.s,1)} m</b></div>
     <div class="stat"><small>h′ = h</small><b style="color:var(--acc2)">${fmt(p.h,1)} m</b></div>
     <div class="stat"><small>SIFAT</small><b style="color:var(--warn)">MAYA·TEGAK</b></div>`;
-  scatterChart($('ch1'),'s (m)',"s′ (m)",10,0,10,x=>x,
+  scatterChart($('ch1'),'s (m)','|s′| (m)',10,0,10,x=>x,
    S.rows.DATAR.map(r=>({x:r.s,y:r.sp})));
   const F2=chartFrame($('ch2'));
   if(F2){const{c,W,H}=F2;c.clearRect(0,0,W,H);
@@ -77,7 +77,7 @@ export function drawCharts(){
   const sc=snellCalc(p);
   $('gStats').innerHTML=
    `<div class="stat"><small>n₁ / n₂</small><b style="color:var(--ok)">${hidden('n2')?'?':fmt(sc.n1/sc.n2,2)}</b></div>
-    <div class="stat"><small>θ₂ BIAS</small><b style="color:${sc.tir?'var(--bad)':'var(--warn)'}">${sc.tir?'TIR':fmt(sc.th2,1)+'°'}</b></div>
+    <div class="stat"><small>θ₂ BIAS</small><b style="color:${sc.tir?'var(--bad)':'var(--warn)'}">${sc.tir?t('PANTUL TOTAL'):fmt(sc.th2,1)+'°'}</b></div>
     <div class="stat"><small>θc KRITIS</small><b style="color:var(--acc2)">${hideTc()?'?':sc.thC!==null?fmt(sc.thC,1)+'°':'-'}</b></div>`;
   scatterChart($('ch1'),'sin θ₁','sin θ₂',1,0,1,hidden('n2')?null:x=>{const y=(sc.n1/sc.n2)*x;return y<=1?y:null},S.pts.SNELLIUS);
   const F2=chartFrame($('ch2'));
@@ -88,7 +88,7 @@ export function drawCharts(){
   const pc=prismCalc(p);
   $('gStats').innerHTML=
    `<div class="stat"><small>β · n</small><b style="color:var(--ok)">${pc.beta}° · ${fmt(pc.n,2)}</b></div>
-    <div class="stat"><small>DEVIASI δ</small><b style="color:var(--warn)">${pc.tir?'TIR':fmt(pc.dev,1)+'°'}</b></div>
+    <div class="stat"><small>DEVIASI δ</small><b style="color:var(--warn)">${pc.tir?t('PANTUL TOTAL'):fmt(pc.dev,1)+'°'}</b></div>
     <div class="stat"><small>δ MINIMUM</small><b style="color:var(--acc2)">${pc.devMin!==null?fmt(pc.devMin,1)+'°':'-'}</b></div>`;
   scatterChart($('ch1'),'θ₁ (°)','deviasi δ (°)',85,0,75,x=>{
    const r1=Math.asin(clamp(Math.sin(x*DEG)/pc.n,-1,1))/DEG;
@@ -353,8 +353,8 @@ export function expGraph(){
  const e=S.exp,R=S.rows[e]||[];if(!R.length)return toast(t('Belum ada data'));
  let rows=null;
  if(e==='DATAR')rows=[t('no;s_m;sp_m;h_m;hp_m;sifat'),...R.map(r=>`${r.n};${fmt(r.s,1)};${fmt(r.sp,1)};${fmt(r.h,1)};${fmt(r.hp,1)};${r.sifat}`)];
- else if(e==='SNELLIUS')rows=[t('no;n1;n2;theta1;theta2;keterangan'),...R.map(r=>`${r.n};${r.n1};${r.n2??'?'};${r.th1};${r.th2};${r.ket}`)];
- else if(e==='PRISMA')rows=[t('no;beta;n;theta1;theta2;deviasi'),...R.map(r=>`${r.n};${r.beta};${r.nKaca};${r.th1};${r.th2};${r.dev}`)];
+ else if(e==='SNELLIUS')rows=[t('no;n1;n2;theta1;theta2;keterangan'),...R.map(r=>`${r.n};${r.n1};${r.n2??'?'};${r.th1};${tirTeks(r.th2)};${r.ket}`)];
+ else if(e==='PRISMA')rows=[t('no;beta;n;theta1;theta2;deviasi'),...R.map(r=>`${r.n};${r.beta};${r.nKaca};${r.th1};${tirTeks(r.th2)};${tirTeks(r.dev)}`)];
  else if(e==='LUP')rows=[t('no;f_cm;s_cm;Sn_cm;jarak_bayangan_cm;M;keadaan_mata'),...R.map(r=>`${r.n};${fmt(r.f,1)};${fmt(r.s,2)};${fmt(r.Sn,0)};${r.x==null?'inf':fmt(r.x,1)};${fmt(r.M,2)};${r.mata}`)];
  else if(e==='OBSCURA')rows=[t('no;h_cm;s_cm;s_aksen_cm;h_aksen_cm;M;D_mm;buram_mm;ketajaman'),...R.map(r=>`${r.n};${fmt(r.h,0)};${fmt(r.s,0)};${fmt(r.sp,0)};${fmt(r.hp,2)};${fmt(r.M,3)};${fmt(r.D,1)};${fmt(r.B,2)};${r.ket}`)];
  else if(e==='TEROPONG')rows=[t('no;jenis;fob_cm;fok_cm;sok_cm;d_cm;M;mode;bayangan'),...R.map(r=>`${r.n};${r.jenis};${fmt(r.fob,0)};${fmt(r.fok,1)};${fmt(r.sok,2)};${fmt(r.d,2)};${fmt(r.M,1)};${r.mode};${r.bay}`)];
@@ -370,11 +370,11 @@ export function expGraph(){
 
 /* ================= TABEL DATA PERCOBAAN ================= */
 const DATACOLS=tr({
- DATAR:[['s (m)',r=>fmt(r.s,1)],["s′ (m)",r=>fmt(r.sp,1)],['h (m)',r=>fmt(r.h,1)],["h′ (m)",r=>fmt(r.hp,1)],['Sifat Bayangan',r=>r.sifat]],
+ DATAR:[['s (m)',r=>fmt(r.s,1)],['|s′| (m)',r=>fmt(r.sp,1)],['h (m)',r=>fmt(r.h,1)],["h′ (m)",r=>fmt(r.hp,1)],['Sifat Bayangan',r=>r.sifat]],
  CEKUNG:[['s (m)',r=>fmt(r.s,1)],["s′ (m)",r=>fmt(r.sp,2)],['M',r=>fmt(r.M,3)],['Sifat Bayangan',r=>r.sifat]],
  CEMBUNG:[['s (m)',r=>fmt(r.s,1)],["s′ (m)",r=>fmt(r.sp,2)],['M',r=>fmt(r.M,3)],['Sifat Bayangan',r=>r.sifat]],
- SNELLIUS:[['n₁',r=>fmt(r.n1,2)],['n₂',r=>r.n2==null?'?':fmt(r.n2,2)],['θ₁ (°)',r=>r.th1],['θ₂',r=>r.th2],['Keterangan',r=>r.ket]],
- PRISMA:[['β (°)',r=>r.beta],['n',r=>fmt(r.nKaca,2)],['θ₁ (°)',r=>r.th1],['θ₂',r=>r.th2],['Deviasi δ',r=>r.dev]],
+ SNELLIUS:[['n₁',r=>fmt(r.n1,2)],['n₂',r=>r.n2==null?'?':fmt(r.n2,2)],['θ₁ (°)',r=>r.th1],['θ₂',r=>tirTeks(r.th2)],['Keterangan',r=>r.ket]],
+ PRISMA:[['β (°)',r=>r.beta],['n',r=>fmt(r.nKaca,2)],['θ₁ (°)',r=>r.th1],['θ₂',r=>tirTeks(r.th2)],['Deviasi δ',r=>tirTeks(r.dev)]],
  LENSA_CEMBUNG:[['s (m)',r=>fmt(r.s,1)],["s′ (m)",r=>fmt(r.sp,2)],['M',r=>fmt(r.M,3)],['Sifat Bayangan',r=>r.sifat]],
  LENSA_CEKUNG:[['s (m)',r=>fmt(r.s,1)],["s′ (m)",r=>fmt(r.sp,2)],['M',r=>fmt(r.M,3)],['Sifat Bayangan',r=>r.sifat]],
  LUP:[['f (cm)',r=>fmt(r.f,1)],['s (cm)',r=>fmt(r.s,2)],['Bayangan (cm)',r=>r.x==null?'∞':fmt(r.x,1)],['M',r=>fmt(r.M,2)+'×'],['Mata',r=>r.mata]],
@@ -474,7 +474,7 @@ function aiReply(q){
  else if(di(3)&&(lq.includes('spektro')||lq.includes('spektrum')||lq.includes('spectrum')||lq.includes('warna')||lq.includes('panjang gelombang'))){
   a=t('Kisi difraksi menguraikan cahaya putih berdasarkan <b>sin θ = mλ/d</b>. Berbeda dari prisma, pada kisi difraksi cahaya <b>merah</b> (λ ≈ 680 nm) dibelokkan paling jauh dari pusat, sedangkan <b>ungu</b> (λ ≈ 400 nm) paling dekat.')}
  else if(di(1)&&(lq.includes('snell')||lq.includes('bias')||lq.includes('kritis')||lq.includes('critical')||lq.includes('tir')||lq.includes('serat'))){
-  a=t('Hukum Snellius: <b>n₁ sin θ₁ = n₂ sin θ₂</b>. Jika cahaya menuju medium lebih rapat (n₂ > n₁), sinar mendekati normal. Jika menuju medium kurang rapat (n₁ > n₂) dan sudut datang melebihi sudut kritis <b>θc = arcsin(n₂/n₁)</b>, terjadi <b>Pemantulan Internal Total (TIR)</b>.')}
+  a=t('Hukum Snellius: <b>n₁ sin θ₁ = n₂ sin θ₂</b>. Jika cahaya menuju medium lebih rapat (n₂ > n₁), sinar mendekati normal. Jika menuju medium kurang rapat (n₁ > n₂) dan sudut datang melebihi sudut kritis <b>θc = arcsin(n₂/n₁)</b>, terjadi <b>Pemantulan Internal Total</b>.')}
  else if(di(1)&&(lq.includes('prisma')||lq.includes('prism')||lq.includes('dispersi')||lq.includes('deviasi'))){
   a=t('Pada prisma bersudut pembias β, sinar membelok sebesar sudut deviasi <b>δ = θ₁ + θ₂ − β</b>. Karena indeks bias kaca berbeda untuk tiap panjang gelombang, cahaya putih terurai menjadi spektrum warna.')}
  else if(di(2)&&(lq.includes('obscura')||lq.includes('lubang jarum')||lq.includes('pinhole'))){
@@ -508,7 +508,7 @@ const labChat=mountChat($('labChat'),{
 /* ================= RIWAYAT PER EKSPERIMEN ================= */
 const HISTCOLS=tr({
  DATAR:{params:[['s (m)',p=>fmt(p.s,1)],['h (m)',p=>fmt(p.h,1)],['D (cm)',p=>p.D]],
-  result:p=>t('Benda h = {a} m di s = {b} m dari cermin datar → bayangan MAYA, TEGAK, SAMA BESAR (s′ = {c} m, h′ = {d} m).',{a:fmt(p.h,1),b:fmt(p.s,1),c:fmt(p.s,1),d:fmt(p.h,1)})},
+  result:p=>t('Benda h = {a} m di s = {b} m dari cermin datar → bayangan MAYA, TEGAK, SAMA BESAR (|s′| = {c} m, h′ = {d} m).',{a:fmt(p.h,1),b:fmt(p.s,1),c:fmt(p.s,1),d:fmt(p.h,1)})},
  CEKUNG:{params:[['R (m)',p=>fmt(p.R,1)],['s (m)',p=>fmt(p.s,1)],['h (m)',p=>fmt(p.h,1)]],
   result:p=>{const c=curvedCalc(p,false);
    return c.inf?t('s = f = {a} m → sinar pantul sejajar (s′ = ∞).',{a:fmt(p.R/2,2)}):t('Cermin cekung f = {a} m, s = {b} m → s′ = {c} m ({d}, {e}, {f}, M = {g}).',{a:fmt(c.fAbs,2),b:fmt(p.s,1),c:fmt(c.sPrime,2),d:c.real?t('nyata'):t('maya'),e:c.tegak?t('tegak'):t('terbalik'),f:c.size,g:fmt(c.M,3)})}},
@@ -517,11 +517,11 @@ const HISTCOLS=tr({
    return t('Cermin cembung f = −{a} m, s = {b} m → s′ = {c} m (maya, tegak, diperkecil, M = {d}).',{a:fmt(c.fAbs,2),b:fmt(p.s,1),c:fmt(c.sPrime,2),d:fmt(c.M,3)})}},
  SNELLIUS:{params:[['n₁',p=>fmt(p.n1,2)],['n₂',p=>fmt(p.n2,2)],['θ₁ (°)',p=>fmt(p.i,0)]],
   result:p=>{const c=snellCalc(p);
-   return c.tir?t('n₁ = {a} → n₂ = {b} pada θ₁ = {c}° (> θc = {d}°) → Pemantulan Internal Total (TIR).',{a:fmt(c.n1,2),b:fmt(c.n2,2),c:fmt(c.th1,0),d:fmt(c.thC,1)})
+   return c.tir?t('n₁ = {a} → n₂ = {b} pada θ₁ = {c}° (> θc = {d}°) → Pemantulan Internal Total.',{a:fmt(c.n1,2),b:fmt(c.n2,2),c:fmt(c.th1,0),d:fmt(c.thC,1)})
     :t('n₁ = {a} → n₂ = {b}, θ₁ = {c}° → θ₂ = {d}° ({e} normal).',{a:fmt(c.n1,2),b:fmt(c.n2,2),c:fmt(c.th1,0),d:fmt(c.th2,2),e:c.n2>c.n1?t('mendekati'):t('menjauhi')})}},
  PRISMA:{params:[['β (°)',p=>p.beta],['n',p=>fmt(p.n,2)],['θ₁ (°)',p=>fmt(p.i,0)]],
   result:p=>{const c=prismCalc(p);
-   return c.tir?t('Prisma β = {a}°, n = {b}, θ₁ = {c}° → TIR di sisi keluar prisma.',{a:c.beta,b:fmt(c.n,2),c:fmt(c.th1,0)})
+   return c.tir?t('Prisma β = {a}°, n = {b}, θ₁ = {c}° → pantul total di sisi keluar prisma.',{a:c.beta,b:fmt(c.n,2),c:fmt(c.th1,0)})
     :t('Prisma β = {a}°, n = {b}, θ₁ = {c}° → θ₂ = {d}°, deviasi δ = {e}° (δmin = {f}°).',{a:c.beta,b:fmt(c.n,2),c:fmt(c.th1,0),d:fmt(c.th2,2),e:fmt(c.dev,2),f:fmt(c.devMin,2)})}},
  LENSA_CEMBUNG:{params:[['f (m)',p=>fmt(p.f,1)],['s (m)',p=>fmt(p.s,1)],['h (m)',p=>fmt(p.h,1)]],
   result:p=>{const c=lensCalc(p,false);

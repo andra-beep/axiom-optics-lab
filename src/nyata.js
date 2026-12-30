@@ -44,7 +44,7 @@ function cerminDatar({s,h,D}){
   ${kaburkan?maya(0,batas,.6,'ny-a')+maya(batas,H,.13,'ny-b')+`<path d="M${b-.35*k} ${batas}H${b+.45*k}" stroke="#111827" stroke-width="1.4" stroke-dasharray="5 4"/>`:maya(0,H,.6,'ny-a')}
   <rect x="${X0+9}" width="11" height="${KAKI+5}" fill="url(#ny-sekat)"/><rect x="${X0+1}" y="${KAKI-bawah-d-4}" width="10" height="${d+8}" rx="3" fill="url(#ny-bingkai)"/><rect x="${X0}" y="${KAKI-bawah-d}" width="6" height="${d}" rx="1.5" fill="url(#ny-kaca)" stroke="#3aa4dc"/>
   ${s*k>125?teks(X0+6,Math.max(20,KAKI-bawah-d-14),t('Cermin')):''}
-  ${ukur(226,o,X0,X0-geser,`s = ${fmt(s,1)} m`)}${ukur(226,X0,b,X0+geser,`s′ = ${fmt(s,1)} m`)}${nama(o,t('Benda'))}${nama(b,t('Bayangan maya'))}`}
+  ${ukur(226,o,X0,X0-geser,`s = ${fmt(s,1)} m`)}${ukur(226,X0,b,X0+geser,`|s′| = ${fmt(s,1)} m`)}${nama(o,t('Benda'))}${nama(b,t('Bayangan maya'))}`}
 
 // Yang terlihat oleh mata setinggi h di jarak s. Pada bidang cermin, bayangan (jarak 2s) selalu setinggi h/2.
 // m = piksel per meter pada bidang cermin, dipilih supaya tubuh dan cermin selalu cukup besar.

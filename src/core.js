@@ -18,6 +18,7 @@ export const store={get(k,d){const v=lsGet(k);if(v===null)return d;try{return JS
 export const fix=(n,d=2)=>(+n).toFixed(d); // untuk angka yang dihitung lagi
 const KOMA=store.get('lang','id')==='id';
 export const fmt=(n,d=2)=>KOMA?fix(n,d).replace('.',','):fix(n,d); // untuk ditampilkan
+export const tirTeks=v=>v==='TIR'?(KOMA?'pantul total':'total reflection'):v; // 'TIR' = penanda di data; ini tulisannya di tabel dan CSV
 
 // Pemilik proyek tidak mau tanda pisah panjang di teks mana pun, termasuk jawaban AI.
 export const noDash=s=>s.replace(/(^|\|)([ \t]*)—/gm,'$1$2-').replace(/[ \t]*—[ \t]*/g,', ');

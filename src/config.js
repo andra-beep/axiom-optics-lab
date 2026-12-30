@@ -40,9 +40,9 @@ export const EXPS={
   rays:'marginal',
   overlays:[['Titik Kedua (oranye)','titik2'],['Perpanjangan maya (dashed)','dash'],['Bayangan maya','img'],['Label teks','labels'],['Pengamat & tinggi cermin','viewer']],
   calc:{ins:[{k:'s',l:'Jarak benda',x:'s',u:'m',d:5},{k:'h',l:'Tinggi benda',x:'h',u:'m',d:1.5}],
-   f:[['Jarak bayangan','s\'=s'],
+   f:[['Jarak bayangan','|s\'|=s'],
     ['Tinggi bayangan','h\'=h']],
-   run:i=>[['Jarak bayangan',fmt(i.s,2)+' m','s\''],['Tinggi bayangan',fmt(i.h,2)+' m','h\''],['Sifat bayangan','maya, tegak, sama besar']]},
+   run:i=>[['Jarak bayangan',fmt(i.s,2)+' m','|s\'|'],['Tinggi bayangan',fmt(i.h,2)+' m','h\''],['Sifat bayangan','maya, tegak, sama besar']]},
   tutorial:'Sinar tepi: 2 sinar ke tepi cermin. Sinar istimewa: sinar tegak lurus dan sinar ke kaki cermin. Banyak sinar: 9 sinar. Titik Kedua menampilkan bayangan ujung bawah benda.'},
  CEKUNG:{mod:0,name:'Pemantulan Cermin Cekung',short:'CEKUNG',icon:'mirrorConcave',photon:false,
   params:[{k:'R',l:'Radius kelengkungan R',min:2,max:20,step:.5,u:'m',d:8},
@@ -52,7 +52,7 @@ export const EXPS={
   presets:[['default','Bebas','presetFree'],['reflektor','Reflektor','presetFlashlight'],['teleskop','Teleskop','presetTelescope']],
   overlays:[['Titik Kedua (oranye)','titik2'],['Perpanjangan maya (dashed)','dash'],
    ['Bayangan','img'],['Label teks','labels'],['Label titik F & R','fclabel'],
-   ['Zona I–IV','zone'],['Busur i = r','arcs'],['Noise pengukuran ±2%','noise']],
+   ['Zona I–IV','zone'],['Busur i = r','arcs'],['Ketidakpastian ±2%','noise']],
   calc:{ins:[{k:'R',l:'Radius kelengkungan',x:'R',u:'m',d:8},{k:'s',l:'Jarak benda',x:'s',u:'m',d:12},{k:'h',l:'Tinggi benda',x:'h',u:'m',d:1}],
    f:[['Jarak fokus','f=\\dfrac{R}{2}'],
     ['Persamaan cermin','\\dfrac{1}{f}=\\dfrac{1}{s}+\\dfrac{1}{s\'}'],
@@ -70,7 +70,7 @@ export const EXPS={
   presets:[['default','Bebas','presetFree'],['spion','Spion','presetCar']],
   overlays:[['Titik Kedua (oranye)','titik2'],['Perpanjangan maya (dashed)','dash'],
    ['Bayangan maya','img'],['Label teks','labels'],['Label titik F','fclabel'],
-   ['Zona (I & IV)','zone'],['Noise pengukuran ±2%','noise']],
+   ['Zona (I & IV)','zone'],['Ketidakpastian ±2%','noise']],
   calc:{ins:[{k:'R',l:'Radius kelengkungan',x:'R',u:'m',d:8},{k:'s',l:'Jarak benda',x:'s',u:'m',d:6},{k:'h',l:'Tinggi benda',x:'h',u:'m',d:1}],
    f:[['Jarak fokus','f=-\\dfrac{R}{2}'],
     ['Persamaan cermin','\\dfrac{1}{f}=\\dfrac{1}{s}+\\dfrac{1}{s\'}'],
@@ -81,11 +81,11 @@ export const EXPS={
   tutorial:'Fokus berada di belakang cermin. Bayangan selalu maya, tegak, dan diperkecil.'},
 
  /* ==================== MODUL 02: PEMBIASAN CAHAYA ==================== */
- SNELLIUS:{mod:1,name:'Hukum Snellius & TIR',short:'SNELLIUS',icon:'refract',photon:false,
+ SNELLIUS:{mod:1,name:'Hukum Snellius dan Pemantulan Total',short:'SNELLIUS',icon:'refract',photon:false,
   params:[{k:'n1',l:'Indeks bias medium 1 (n₁)',min:1,max:2.5,step:.01,u:'',d:1.0},
           {k:'n2',l:'Indeks bias medium 2 (n₂)',min:1,max:2.5,step:.01,u:'',d:1.5},
           {k:'i',l:'Sudut datang θ₁',min:0,max:85,step:1,u:'°',d:45}],
-  presets:[['default','Udara→Kaca','refract'],['air','Udara→Air','refract'],['tir','Kaca→Udara (TIR)','bolt'],['berlian','Berlian→Udara','target']],
+  presets:[['default','Udara→Kaca','refract'],['air','Udara→Air','refract'],['tir','Kaca→Udara (pantul total)','bolt'],['berlian','Berlian→Udara','target']],
   overlays:[['Busur sudut θ₁ & θ₂','arcs'],['Sinar pantul parsial','refl'],['Label medium & θc','labels'],['Partikel foton (amb)','amb']],
   calc:{ins:[{k:'n1',l:'Indeks bias medium 1',x:'n_1',u:'',d:1.0},{k:'n2',l:'Indeks bias medium 2',x:'n_2',u:'',d:1.5},{k:'i',l:'Sudut datang',x:'\\theta_1',u:'°',d:45}],
    f:[['Hukum Snellius','n_1\\sin\\theta_1=n_2\\sin\\theta_2'],
@@ -94,7 +94,7 @@ export const EXPS={
     return[['Sudut bias',c.tir?'pemantulan total':fmt(c.th2,2)+'°','\\theta_2'],
      ['Sudut kritis',c.thC!==null?fmt(c.thC,2)+'°':'tidak ada','\\theta_c'],
      ['Arah pembelokan',c.tir?'pemantulan total':i.i===0||c.n2===c.n1?'lurus':c.n2>c.n1?'mendekati normal':'menjauhi normal']]}},
-  tutorial:'n₁ sin θ₁ = n₂ sin θ₂. Ke medium lebih rapat, sinar mendekati normal. Jika n₁ > n₂ dan θ₁ > θc, seluruh cahaya dipantulkan (TIR).'},
+  tutorial:'n₁ sin θ₁ = n₂ sin θ₂. Ke medium lebih rapat, sinar mendekati normal. Jika n₁ > n₂ dan θ₁ > θc, seluruh cahaya dipantulkan (pemantulan internal total).'},
 
  PRISMA:{mod:1,name:'Pembiasan & Dispersi Prisma',short:'PRISMA',icon:'refract',photon:false,
   params:[{k:'beta',l:'Sudut pembias prisma β',min:30,max:75,step:5,u:'°',d:60},
@@ -119,7 +119,7 @@ export const EXPS={
   presets:[['default','Bebas','presetFree'],['lup','Benda di dalam F (s < f)','presetFlashlight'],['kamera','Benda di luar 2F (s > 2f)','presetTelescope']],
   overlays:[['Titik Kedua (oranye)','titik2'],['Perpanjangan maya (dashed)','dash'],
    ['Bayangan','img'],['Label teks','labels'],['Label titik F₁, F₂ & 2F','fclabel'],
-   ['Zona I–III','zone'],['Noise pengukuran ±2%','noise']],
+   ['Zona I–III','zone'],['Ketidakpastian ±2%','noise']],
   calc:{ins:[{k:'f',l:'Jarak fokus',x:'f',u:'m',d:6},{k:'s',l:'Jarak benda',x:'s',u:'m',d:10},{k:'h',l:'Tinggi benda',x:'h',u:'m',d:1.5}],
    f:[['Persamaan lensa','\\dfrac{1}{f}=\\dfrac{1}{s}+\\dfrac{1}{s\'}'],
     ['Perbesaran','M=\\dfrac{h\'}{h}=-\\dfrac{s\'}{s}']],
@@ -137,7 +137,7 @@ export const EXPS={
   presets:[['default','Bebas','presetFree'],['miopi','Benda jauh (s > 2f)','presetCar']],
   overlays:[['Titik Kedua (oranye)','titik2'],['Perpanjangan maya (dashed)','dash'],
    ['Bayangan maya','img'],['Label teks','labels'],['Label titik F₁, F₂ & 2F','fclabel'],
-   ['Noise pengukuran ±2%','noise']],
+   ['Ketidakpastian ±2%','noise']],
   calc:{ins:[{k:'f',l:'Jarak fokus',x:'|f|',u:'m',d:6},{k:'s',l:'Jarak benda',x:'s',u:'m',d:9},{k:'h',l:'Tinggi benda',x:'h',u:'m',d:1.5}],
    f:[['Jarak fokus','f=-|f|'],
     ['Persamaan lensa','\\dfrac{1}{f}=\\dfrac{1}{s}+\\dfrac{1}{s\'}'],
@@ -328,16 +328,16 @@ export const LKPD={
  CEKUNG:{minRows:4,steps:[
   {t:'1 · Eksplorasi 5 Zona Benda',d:'Pilih Mode Sinar istimewa. Geser jarak benda s melewati titik fokus F (s < f, s = f, f < s < 2f, s > 2f) dan amati perubahan nyata/maya serta orientasi bayangan.'},
   {t:'2 · Pengumpulan Data (4 Zona)',d:'Rekam minimal 4 posisi benda s pada zona berbeda (termasuk s < f dan s > 2f) agar terpetakan di grafik 1/s vs 1/s′.'},
-  {t:'3 · Analisis Grafik & Aplikasi',d:'Buka panel Grafik untuk memeriksa kelinieran 1/s + 1/s′ = 1/f, lalu uji preset Reflektor dan Teleskop di panel Parameter.'}
+  {t:'3 · Analisis Grafik & Aplikasi',d:'Buka panel Grafik untuk memeriksa kelinieran 1/s + 1/s′ = 1/f, lalu coba pengaturan Reflektor dan Teleskop di panel Parameter.'}
  ]},
  CEMBUNG:{minRows:3,steps:[
   {t:'1 · Pengamatan Sifat Bayangan',d:'Buka panel Parameter, aktifkan Mode Sinar istimewa, lalu geser jarak benda s dari dekat (1 m) hingga jauh (20 m). Amati posisi perpotongan sinar maya.'},
   {t:'2 · Pengumpulan Data (3 Jarak)',d:'Rekam pada 3 variasi jarak benda s berbeda untuk menguji konsistensi sifat bayangan cermin cembung.'},
-  {t:'3 · Analisis Bidang Pandang',d:'Buka panel Grafik & Data, pastikan s′ selalu bernilai negatif (maya) dan |M| < 1, lalu uji preset Spion di panel Parameter.'}
+  {t:'3 · Analisis Bidang Pandang',d:'Buka panel Grafik & Data, pastikan s′ selalu bernilai negatif (maya) dan |M| < 1, lalu coba pengaturan Spion di panel Parameter.'}
  ]},
  SNELLIUS:{minRows:4,steps:[
   {t:'1 · Pembiasan Medium Rapat',d:'Atur n₁ = 1,00 (Udara) dan n₂ = 1,50 (Kaca). Geser sudut datang θ₁ dari 15° hingga 75° dan amati bagaimana sinar dibiaskan mendekati garis normal.'},
-  {t:'2 · Eksplorasi Sudut Kritis & TIR',d:'Pilih preset Kaca→Udara (n₁ = 1,50, n₂ = 1,00). Naikkan θ₁ perlahan melewati θc ≈ 41,8° hingga terjadi Pemantulan Internal Total (TIR).'},
+  {t:'2 · Eksplorasi Sudut Kritis dan Pemantulan Total',d:'Pilih pengaturan Kaca→Udara (n₁ = 1,50, n₂ = 1,00). Naikkan θ₁ perlahan melewati θc ≈ 41,8° hingga terjadi Pemantulan Internal Total.'},
   {t:'3 · Verifikasi Grafik Snellius',d:'Catat minimal 4 variasi sudut, lalu buka panel Grafik untuk memverifikasi kelinieran hubungan sin θ₁ terhadap sin θ₂.'}
  ]},
  PRISMA:{minRows:3,steps:[
@@ -373,7 +373,7 @@ export const LKPD={
  LENSA_CEKUNG:{minRows:3,steps:[
   {t:'1 · Sifat Sinar Divergen',d:'Pilih Mode Sinar istimewa dan geser jarak benda s dari dekat hingga jauh. Amati arah sinar bias yang menyebar dan perpanjangan putus-putusnya di depan lensa.'},
   {t:'2 · Pengumpulan Data (3 Variasi)',d:'Catat minimal 3 variasi jarak benda s berbeda ke dalam Tabel Data.'},
-  {t:'3 · Analisis Bayangan Maya',d:'Periksa panel Grafik & Data, pastikan s′ selalu negatif (maya di depan lensa) dan 0 < M < 1, lalu uji preset Benda jauh (s > 2f).'}
+  {t:'3 · Analisis Bayangan Maya',d:'Periksa panel Grafik & Data, pastikan s′ selalu negatif (maya di depan lensa) dan 0 < M < 1, lalu coba pengaturan Benda jauh (s > 2f).'}
  ]},
  CELAH_TUNGGAL:{minRows:3,steps:[
   {t:'1 · Pengaruh Lebar Celah a',d:'Buka panel Parameter, geser lebar celah a dari 0,25 mm menuju 0,03 mm pada λ = 530 nm tetap. Amati melebarnya pita terang pusat pada layar.'},
@@ -398,7 +398,7 @@ export const LKPD={
  LAPISAN_TIPIS:{minRows:3,steps:[
   {t:'1 · Pengaruh Ketebalan Lapisan d',d:'Atur indeks bias lapisan n = 1,33 (gelembung sabun) dan geser tebal lapisan d dari 100 nm ke 600 nm. Amati perubahan fase gelombang pantul Sinar 1 dan Sinar 2.'},
   {t:'2 · Pengumpulan Data (3 Ketebalan)',d:'Rekam pada 3 ketebalan lapisan berbeda (saat interferensi konstruktif/terang dan destruktif/gelap) ke Tabel Data.'},
-  {t:'3 · Analisis Lapisan Anti-Refleksi',d:'Uji preset Anti-Refleksi MgF₂ dan amati bagaimana ketebalan seperempat panjang gelombang (d = λ / 4n) meredam pantulan.'}
+  {t:'3 · Analisis Lapisan Anti-Refleksi',d:'Coba pengaturan Anti-Refleksi MgF₂ dan amati bagaimana ketebalan seperempat panjang gelombang (d = λ / 4n) meredam pantulan.'}
  ]},
  CINCIN_NEWTON:{minRows:3,steps:[
   {t:'1 · Pengamatan Pola Konsentris',d:'Amati bagian pusat Cincin Newton yang tampak gelap, lalu geser radius kelengkungan lensa R dari 0,5 m ke 3,5 m.'},
@@ -408,10 +408,10 @@ export const LKPD={
 };
 
 export const CONCEPT={
- DATAR:'Hukum pemantulan: sinar datang, normal, dan sinar pantul satu bidang; θᵢ = θᵣ diukur dari normal. Pada cermin datar bayangan bersifat MAYA: tegak, sama besar, dengan s′ = s dan h′ = h.',
+ DATAR:'Hukum pemantulan: sinar datang, normal, dan sinar pantul satu bidang; θᵢ = θᵣ diukur dari normal. Pada cermin datar bayangan bersifat MAYA: tegak, sama besar, dengan |s′| = s dan h′ = h. Karena maya, s′ bernilai negatif.',
  CEKUNG:'Cermin cekung: f = R/2. Lima zona benda: s<f → maya tegak diperbesar; s=f → pantulan sejajar; f<s<2f → nyata terbalik diperbesar; s=2f → nyata sama besar; s>2f → nyata terbalik diperkecil.',
  CEMBUNG:'Cermin cembung: f maya (−R/2). Bayangan SELALU maya, tegak, diperkecil untuk posisi apa pun → medan pandang luas (spion).',
- SNELLIUS:'Hukum Snellius: n₁ sin θ₁ = n₂ sin θ₂. Perbandingan indeks bias menentukan kelajuan cahaya v = c/n dan arah pembelokan sinar. Jika n₁ > n₂ dan θ₁ > θc = arcsin(n₂/n₁), terjadi pemantulan internal total (TIR).',
+ SNELLIUS:'Hukum Snellius: n₁ sin θ₁ = n₂ sin θ₂. Perbandingan indeks bias menentukan kelajuan cahaya v = c/n dan arah pembelokan sinar. Jika n₁ > n₂ dan θ₁ > θc = arcsin(n₂/n₁), terjadi pemantulan internal total.',
  PRISMA:'Prisma membiaskan cahaya dua kali sehingga menghasilkan sudut deviasi δ = θ₁ + θ₂ − β. Karena indeks bias bergantung panjang gelombang (dispersi), cahaya putih terurai menjadi spektrum warna.',
  LENSA_CEMBUNG:'Lensa cembung bersifat konvergen (f > 0). Sinar sejajar sumbu utama dibiaskan melalui titik fokus F₂. Bayangan nyata terbentuk di kanan lensa (s > f), sedangkan bayangan maya diperbesar terbentuk di kiri lensa (s < f).',
  LENSA_CEKUNG:'Lensa cekung bersifat divergen (f < 0). Sinar sejajar sumbu utama dibiaskan menyebar seolah berasal dari fokus depan F₁. Bayangan selalu maya, tegak, dan diperkecil di depan lensa.',

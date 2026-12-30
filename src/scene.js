@@ -201,7 +201,7 @@ function drawDatar(W,H,t,c1,c2,p){
   if(S.o.img!==false){
    vc.fillStyle='#9D7BFF';vc.fillText('Bayangan Maya',img.x,OY+18);
    vc.fillStyle='rgba(237,242,252,.55)';vc.fillText('s='+fmt(p.s,1)+'m',(bx+OX)/2,OY+34);
-   vc.fillStyle='#9D7BFF';vc.fillText('s′='+fmt(p.s,1)+'m',(OX+img.x)/2,OY+34)}}
+   vc.fillStyle='#9D7BFF';vc.fillText('|s′| = '+fmt(p.s,1)+'m',(OX+img.x)/2,OY+34)}}
 
  if(S.o.amb&&mode!=='none'){
   const h0=hitsFor(An.y)[0];
@@ -581,7 +581,7 @@ function drawSnellius(W,H,t,c1,c2,p){
    vc.fillText('θ₂='+fmt(sc.th2,1)+'°',OX+Math.sin(r2/2)*74,OY+Math.cos(r2/2)*74+4)
   }else{
    vc.fillStyle='#FF6B81';vc.font='700 11px JetBrains Mono';
-   vc.fillText(tx('PEMANTULAN INTERNAL TOTAL (TIR)')+' · θᵣ = '+fmt(sc.th1,0)+'°',OX,OY+46)}}
+   vc.fillText(tx('PEMANTULAN INTERNAL TOTAL')+' · θᵣ = '+fmt(sc.th1,0)+'°',OX,OY+46)}}
 
  /* Label nama medium & indeks bias */
  if(S.o.labels!==false){

@@ -52,7 +52,7 @@ export function analisis(e,rows){
    const s=t('Saat {k} naik dari {a} ke {b}, {h}.',{k:x.n,a:x.f(X[0]),b:x.f(X.at(-1)),h:deret(P.map((p,i)=>kalimat(p,x,q.hasil[i])))});
    hub.push(g?t(g)+': '+s[0].toLowerCase()+s.slice(1):s);
    const w=q.simpul[g?x.k+'|'+g:x.k],[a,teks]=typeof w==='function'?w(P.map(p=>p.arah),D.at(-1)):w,ada=P[0].arah;
-   sim.push(a===null||ada===a?teks:G.some(r=>r.nz)?t('Rentang {k} terlalu sempit dibandingkan noise, jadi polanya belum terlihat. Perlebar rentangnya.',{k:x.n})
+   sim.push(a===null||ada===a?teks:G.some(r=>r.nz)?t('Rentang {k} terlalu sempit dibandingkan ketidakpastian pengukuran, jadi polanya belum terlihat. Perlebar rentangnya.',{k:x.n})
     :ada===0?t('Pada data ini perubahan {k} tidak mengubah {o}.',{k:x.n,o:t(q.hasil[0].n)}):'')}
   const lain=q.ubah.filter(o=>o!==x&&o.v(G[0])!==undefined).map(o=>o.n+' = '+o.f(o.v(G[0])));
   faktor.push(t('Pengaruh {k} dibaca dari {n} data dengan {l}.',{k:x.n,n:G.length,l:deret(lain)}))}
@@ -60,8 +60,8 @@ export function analisis(e,rows){
  tambah('Faktor yang memengaruhi',[...(diubah.length>1?[...faktor,t('Mengubah satu variabel saja setiap kali membuat perbandingan adil.')]:[t('Hanya {a} yang diubah, jadi perubahan yang terlihat berasal dari {a}.',{a:diubah[0].n})]),...netral]);
  const N=q.galat?A.filter(r=>r.nz).map(q.galat):[];
  tambah('Kesesuaian dengan teori',nz&&N.length
-  ?[t('Data ber-noise rata-rata berbeda {g}% dari hitungan {r}. Selisih ini berasal dari noise pengukuran ±2%.',{g:fmt(N.reduce((a,[m,h])=>a+Math.abs(m/h-1)*100,0)/N.length,1),r:q.rumus}),q.catatanNoise&&t(q.catatanNoise)]
-  :[q.teori||t('Semua data mengikuti {r}.',{r:q.rumus}),t('Simulasi ini ideal, jadi hasilnya tepat sama dengan hitungan.'),q.noise&&t('Nyalakan Noise pengukuran agar mirip praktikum nyata.')]);
+  ?[t('Data dengan ketidakpastian ±2% rata-rata berbeda {g}% dari hitungan {r}. Selisih ini berasal dari ketidakpastian pengukuran.',{g:fmt(N.reduce((a,[m,h])=>a+Math.abs(m/h-1)*100,0)/N.length,1),r:q.rumus}),q.catatanNoise&&t(q.catatanNoise)]
+  :[q.teori||t('Semua data mengikuti {r}.',{r:q.rumus}),t('Simulasi ini ideal, jadi hasilnya tepat sama dengan hitungan.'),q.noise&&t('Nyalakan Ketidakpastian ±2% agar mirip praktikum nyata.')]);
  tambah('Kesimpulan',[...sim,q.umum?.(A)]);
  tambah('Langkah berikutnya',[q.lanjut?.(A,z)]);
  return out}
