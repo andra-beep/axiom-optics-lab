@@ -1559,7 +1559,6 @@ export default {
  "Banyak sinar (kipas ±60°)":"Many (±60° fan)",
  "Memilih sinar yang digambar: sinar tepi, sinar istimewa, banyak sinar, atau tanpa sinar.":"Chooses the rays drawn: Marginal, Principal, Many, or None.",
  "Sinar tepi: 2 sinar ke tepi cermin. Sinar istimewa: sinar tegak lurus dan sinar ke kaki cermin. Banyak sinar: 9 sinar. Titik Kedua menampilkan bayangan ujung bawah benda.":"Marginal: 2 rays to the mirror edges. Principal: the perpendicular ray and the ray to the mirror base. Many: 9 rays. Second Point shows the image of the object's lower end.",
- "Diagram {x}. Nilainya ada di panel Hasil.":"{x} diagram. Its values are in the Results panel.",
  "Diagram percobaan":"Experiment diagram",
  "Grafik pertama percobaan ini":"First graph of this experiment",
  "Grafik kedua percobaan ini":"Second graph of this experiment",

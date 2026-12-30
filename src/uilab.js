@@ -251,7 +251,6 @@ export function setExp(id,silent){
  S.exp=id;
  S.mod=EXPS[id]?.mod||0;
  tutupPanel();resetRun(true);
- $('bench').setAttribute('aria-label',t('Diagram {x}. Nilainya ada di panel Hasil.',{x:EXPS[id].name}));
  renderExpList();renderParams();renderOverlays();renderPresets();renderCalc();renderAIHead();renderHist();renderLKPD();
  updateHUD();
  if(!silent){toast(t('Eksperimen: {e}',{e:EXPS[id].name}));sfx.param();
