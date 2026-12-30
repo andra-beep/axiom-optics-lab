@@ -42,9 +42,10 @@ kbd{font-family:var(--fm);font-size:10px;background:rgba(255,255,255,.08);border
   z-index:12;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-shrink:0}
 .hp-brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
 .brand-mark{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;
-  color:var(--hm-pm);background:color-mix(in srgb,var(--hm-pm) 12%,rgba(14,22,42,.8));
+  color:#fff;--logo:var(--hm-pm);background:color-mix(in srgb,var(--hm-pm) 12%,rgba(14,22,42,.8));
   border:1px solid color-mix(in srgb,var(--hm-pm) 34%,transparent);
-  box-shadow:0 0 22px color-mix(in srgb,var(--hm-pm) 18%,transparent);transition:color .5s,border-color .5s}
+  box-shadow:0 0 22px color-mix(in srgb,var(--hm-pm) 18%,transparent);transition:border-color .5s}
+.brand-mark path{transition:fill .5s} /* potongan biru logo mengikuti warna modul terpilih */
 .brand-text strong{display:block;font-family:var(--fd);font-size:15px;font-weight:800;letter-spacing:1.6px;line-height:1.1}
 .brand-text small{display:block;font-family:var(--fm);font-size:8px;letter-spacing:1.8px;color:var(--dim);margin-top:3px}
 
@@ -915,20 +916,16 @@ table.ht td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.05);font-f
 @keyframes vtFocus{from{opacity:0;filter:blur(14px);transform:scale(.98)}}
 
 /* ================= SPLASH (index.html #splash) ================= */
-/* hilang sendiri lewat CSS, jadi tidak pernah menutupi aplikasi walau skrip gagal */
+/* gerakannya di skrip #splash; hilang sendiri lewat CSS setelah 6 detik, jadi tidak pernah menutupi aplikasi walau skrip gagal */
 #splash{position:fixed;inset:0;z-index:9999;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  background:var(--bg);animation:spOut .5s 2.3s ease-in both}
-#splash.out{animation:spOut .3s ease-in both}
-#splash svg{width:120px;height:120px;overflow:visible;stroke:var(--acc);stroke-width:2}
-#splash svg [pathLength]{stroke-dasharray:1;animation:spDraw .7s .15s ease-out both}
-#splash .sp-ray{opacity:.75;stroke-width:1.5}
-#splash .sp-ray [pathLength]{animation:spDraw 1.1s linear both}
-#splash .sp-logo{stroke:var(--tx);stroke-width:3}
-#splash .sp-foc{fill:#fff;stroke:none;transform-box:fill-box;transform-origin:center;animation:spFoc .6s .57s ease-out both}
-#splash strong{margin-top:34px;padding-left:8px;font:800 38px/1.1 var(--fd);letter-spacing:8px;animation:vtFocus .7s .75s cubic-bezier(.2,.7,.2,1) both}
-#splash small{margin-top:10px;font:500 11px/1.4 var(--fm);letter-spacing:2px;color:var(--mut);animation:vtFocus .7s .95s cubic-bezier(.2,.7,.2,1) both}
-@keyframes spDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-@keyframes spFoc{0%{opacity:0;transform:scale(0)}45%{opacity:1;transform:scale(2)}100%{opacity:1;transform:none}}
+  background:var(--bg);animation:spOut .5s 6s ease-in both}
+#splash.out{animation:spOut .45s ease-in both}
+#splash svg{width:132px;height:132px;overflow:visible}
+#splash strong{margin-top:22px;padding-left:8px;font:800 38px/1.1 var(--fd);letter-spacing:8px;opacity:0}
+#splash small{margin-top:10px;font:500 11px/1.4 var(--fm);letter-spacing:2px;color:var(--mut);opacity:0}
+#splash.tx :is(strong,small){opacity:1;animation:spTxt .8s cubic-bezier(.2,.7,.2,1) both}
+#splash.tx small{animation-delay:.15s}
+@keyframes spTxt{from{opacity:0;filter:blur(12px);letter-spacing:.7em}}
 @keyframes spOut{to{opacity:0;filter:blur(10px);transform:scale(1.06);visibility:hidden}}
 
 /* ================= RESPONSIVE TUNING ================= */
@@ -1228,6 +1225,11 @@ select.lk-in option{background:#0c1222}
 
 /* orientasi */
 .lk-story p{font-size:14.5px;line-height:1.75;color:var(--tx);margin:0 0 12px;opacity:.9}
+.lk-pics{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.lk-pics li{overflow:hidden;padding-bottom:14px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.lk-pics img{display:block;width:100%;height:auto}
+.lk-pics b{display:block;margin:12px 16px 3px;font-size:15px;color:var(--tx)}
+.lk-pics p{margin:0 16px;font-size:14px;line-height:1.5;color:var(--mut)}
 .lk-callout{display:flex;gap:12px;padding:14px 16px;margin:6px 0 12px;border-radius:12px;
   background:color-mix(in srgb,var(--hm-pm) 8%,transparent);border:1px solid color-mix(in srgb,var(--hm-pm) 28%,transparent)}
 .lk-callout svg{color:var(--hm-pm);margin-top:2px}
@@ -1401,15 +1403,16 @@ select.lk-in option{background:#0c1222}
 .lk-bi b{font-family:var(--fm);font-size:12px;color:var(--tx)}
 
 /* pengumpulan */
-.lk-done{display:flex;flex-direction:column;align-items:center;gap:16px;padding:12px 0;text-align:center}
-.lk-done-ic{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;color:var(--hm-pm);
-  background:color-mix(in srgb,var(--hm-pm) 12%,transparent);border:1px solid color-mix(in srgb,var(--hm-pm) 35%,transparent)}
-.lk-done-ic.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
-.lk-checklist{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.lk-checklist li{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:5px 11px;border-radius:999px;
-  color:var(--dim);background:rgba(255,255,255,.04)}
-.lk-checklist li.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 11%,transparent)}
-.lk-big{font-family:var(--fd);font-size:22px;color:var(--tx)}
+.lk-files{list-style:none;margin:0;padding:0}
+.lk-files li{display:grid;grid-template-columns:44px minmax(0,1fr) 236px;align-items:center;gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+.lk-files li:first-child{border-top:0;padding-top:4px}
+.lk-files li:last-child{padding-bottom:4px}
+.lk-file-ic{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;color:var(--hm-pm);background:color-mix(in srgb,var(--hm-pm) 12%,transparent)}
+.lk-files b{font-size:15px;color:var(--tx)}
+.lk-files p{margin:3px 0 0;font-size:13.5px;line-height:1.55;color:var(--mut)}
+.lk-files .lk-ok{display:block;margin-top:5px}
+.lk-reset{margin-left:auto}
+.lk-reset:hover{border-color:var(--bad)!important;color:var(--bad)!important}
 
 /* kotak E-LKPD di lab */
 .lkStep{display:flex;flex-direction:column;gap:2px;padding:8px 10px;margin:6px 0;border-radius:8px;
@@ -1457,6 +1460,7 @@ select.lk-in option{background:#0c1222}
   .lk-sec,.lk-act{padding:16px 14px}
   .lk-grid2,.lk-grid3,.lk-cer,.lk-howto,.lk-bi{grid-template-columns:minmax(0,1fr)}
   .lk-grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lk-pics{grid-template-columns:minmax(0,1fr)}
   .lk-sort-h{display:none}
   .lk-sort-r{grid-template-columns:minmax(0,1fr)}
   .lk-sort-r b{padding:2px 2px 0}
@@ -1471,6 +1475,8 @@ select.lk-in option{background:#0c1222}
   .lk-tl>li:not(:last-child)::before{left:11.5px;top:26px}
   .lk-labbar .lk-btn{width:100%}
   .lk-nav .lk-btn{flex:1}
+  .lk-files li{grid-template-columns:44px minmax(0,1fr)}
+  .lk-files .lk-btn{grid-column:1/-1}
   .lk-score{justify-content:center;text-align:center}
   .lk-ring{width:104px;height:104px}
 }
@@ -1482,7 +1488,7 @@ select.lk-in option{background:#0c1222}
   #lkpdPrint{display:block;color:#1e293b;font:9.5pt/1.5 'Manrope',Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #lkpdPrint p{margin:0 0 4px}
   #lkpdPrint .rp-cover{background:#0f3d6e;color:#fff;border-radius:10px;padding:14px 18px 15px;margin-bottom:10px}
-  #lkpdPrint .rp-brand{font:700 8pt 'Outfit',sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+  #lkpdPrint .rp-brand{display:flex;align-items:center;gap:7px;font:700 8pt 'Outfit',sans-serif;letter-spacing:.12em;text-transform:uppercase}
   #lkpdPrint .rp-kick{font-size:8.5pt;margin-top:6px;opacity:.9}
   #lkpdPrint .rp-cover h1{font:700 19pt/1.2 'Outfit',sans-serif;margin:3px 0 2px}
   #lkpdPrint .rp-cover p{margin:0;opacity:.9}

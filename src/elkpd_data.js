@@ -25,9 +25,12 @@ export const ELKPD={
   ],
   orient:{
    title:'Mengapa Bayangan Wajahmu Berbeda di Cermin, Sendok, dan Spion?',
-   text:[
-    'Coba bercermin pada bagian dalam sendok makan. Bayangan wajahmu tampak terbalik. Sekarang bercerminlah pada punggung sendok: bayangannya tegak, tetapi lebih kecil. Di cermin kamar, bayangan wajahmu tegak dan sama besar dengan wajah aslinya.',
-    'Spion motor bekerja seperti punggung sendok. Jalan di belakangmu terlihat luas, tetapi kendaraan tampak lebih kecil. Semua benda itu memantulkan cahaya. Perbedaannya terletak pada bentuk permukaan pantulnya: datar, cekung (melengkung ke dalam), atau cembung (melengkung ke luar).'
+   text:['Amati keempat gambar berikut. Kalau ada sendok di dekatmu, coba bercermin di kedua sisinya.'],
+   pics:[ // [gambar di assets/orientasi, judul, pertanyaan pemancing]
+    ['cerminKamar','Cermin kamar','Sama besarkah bayangan ini dengan wajah aslinya?'],
+    ['sendokDalam','Bagian dalam sendok','Apa yang terjadi pada bayangannya?'],
+    ['sendokLuar','Punggung sendok','Apa bedanya dengan bagian dalam sendok?'],
+    ['spion','Spion motor','Mengapa kendaraan di belakang tampak kecil?']
    ],
    question:'Mengapa cermin datar, cermin cekung, dan cermin cembung menghasilkan bayangan yang berbeda? Besaran apa yang menentukan sifat bayangan tersebut?',
    prompt:'Tuliskan hasil pengamatanmu, lalu tuliskan dugaan awalmu. Dugaan boleh keliru, karena kamu akan mengujinya sendiri di laboratorium virtual.',
@@ -230,7 +233,7 @@ export const ELKPD={
  1:{
   title:'Pembiasan Cahaya',
   subtitle:'Hukum Snellius, Pemantulan Internal Total, dan Bayangan pada Lensa',
-  intro:'Sedotan di dalam gelas berisi air tampak patah. Berlian tampak lebih berkilauan daripada kaca biasa. Huruf kecil tampak lebih besar di bawah kaca pembesar. Melalui E-LKPD ini, kamu akan menyelidiki kapan cahaya dibiaskan, kapan cahaya tidak dapat keluar dari suatu medium, dan bagaimana lensa membentuk bayangan.',
+  intro:'Sedotan di dalam gelas berisi air tampak patah. Berlian tampak lebih berkilauan daripada kaca biasa. Huruf kecil tampak lebih besar di balik tetes air. Melalui E-LKPD ini, kamu akan menyelidiki kapan cahaya dibiaskan, kapan cahaya tidak dapat keluar dari suatu medium, dan bagaimana lensa membentuk bayangan.',
   info:[['Jenjang','SMA/MA Kelas XI'],['Materi','Pembiasan Cahaya pada Bidang Datar dan Lensa'],['Model Pembelajaran','Inkuiri Terbimbing'],['Alokasi Waktu','2 × 45 menit']],
   goals:[
    'Mengelompokkan contoh pembiasan cahaya dalam kehidupan sehari-hari berdasarkan peristiwa optik dan syarat terjadinya.',
@@ -241,16 +244,19 @@ export const ELKPD={
   ],
   orient:{
    title:'Mengapa Sedotan Tampak Patah di Dalam Air dan Berlian Tampak Berkilauan?',
-   text:[
-    'Celupkan sedotan secara miring ke dalam gelas berisi air, lalu amati dari samping. Sedotan tampak patah tepat di permukaan air. Berlian yang diasah tampak jauh lebih berkilauan daripada kaca yang bentuknya sama. Kaca pembesar membuat huruf kecil tampak lebih besar, sedangkan prisma menguraikan cahaya putih menjadi warna-warni pelangi.',
-    'Pada semua peristiwa tersebut, cahaya merambat melewati bidang batas antara dua medium yang berbeda, misalnya dari air ke udara atau dari udara ke kaca.'
+   text:['Amati keempat gambar berikut. Kalau ada gelas bening berisi air, coba celupkan pensil secara miring, lalu lihat dari samping.'],
+   pics:[ // [gambar di assets/orientasi, judul, pertanyaan pemancing]
+    ['sedotan','Sedotan di gelas air','Apakah sedotannya benar-benar patah?'],
+    ['berlian','Berlian dan kaca','Bentuknya sama, mengapa kilaunya berbeda?'],
+    ['tetesAir','Tetes air di atas tulisan','Apa yang terjadi pada huruf di baliknya?'],
+    ['prisma','Cahaya putih melewati prisma','Dari mana datangnya warna-warna ini?']
    ],
    question:'Mengapa cahaya dibiaskan (dibelokkan) saat melewati bidang batas dua medium? Kapan cahaya justru tidak dapat keluar dari suatu medium?',
    prompt:'Tuliskan hasil pengamatanmu, lalu tuliskan dugaan awalmu: apa yang menentukan besar pembelokan cahaya? Dugaan boleh keliru, karena kamu akan mengujinya sendiri di laboratorium virtual.',
    videos:[],
    sort:{ind:['1.1'],
     q:'Pasangkan setiap peristiwa berikut dengan jenis peristiwa optik dan syarat terjadinya.',
-    items:['Sedotan di gelas air tampak patah','Berlian berkilau sangat terang','Huruf tampak membesar di bawah kaca pembesar','Cahaya putih terurai menjadi pelangi oleh prisma'],
+    items:['Sedotan di gelas air tampak patah','Berlian berkilau sangat terang','Huruf tampak membesar di balik tetes air','Cahaya putih terurai menjadi pelangi oleh prisma'],
     mirrors:['Pembiasan pada bidang batas datar','Pemantulan internal total','Pembiasan oleh lensa cembung','Dispersi cahaya'],
     traits:['Cahaya melewati dua bahan dengan indeks bias berbeda','Cahaya dari bahan rapat ke renggang dengan sudut datang melebihi sudut kritis','Benda berada di antara lensa dan titik fokus','Indeks bias bahan berbeda untuk setiap warna cahaya'],
     heads:['Peristiwa optik','Syarat atau penyebab']},
@@ -461,9 +467,12 @@ export const ELKPD={
   ],
   orient:{
    title:'Mengapa Benda Kecil dan Benda Jauh Dapat Terlihat Jelas dengan Alat Optik?',
-   text:[
-    'Tukang jam menempelkan lup di depan matanya untuk memeriksa roda gigi yang sangat kecil. Di laboratorium biologi, sel bawang yang tidak tampak oleh mata telanjang terlihat jelas melalui mikroskop. Pada malam hari, kawah di permukaan Bulan dapat diamati dengan teropong.',
-    'Ada juga alat yang sama sekali tidak memakai lensa. Jika sebuah kotak sepatu diberi lubang kecil di satu sisi, dinding di seberangnya akan menampilkan bayangan pemandangan di luar dalam keadaan terbalik. Alat ini disebut kamera obscura.'
+   text:['Amati keempat gambar berikut, lalu bandingkan benda aslinya dengan yang terlihat lewat alat.'],
+   pics:[ // [gambar di assets/orientasi, judul, pertanyaan pemancing]
+    ['lup','Lup di atas mesin jam','Apakah roda giginya benar-benar menjadi besar?'],
+    ['mikroskop','Sel bawang di mikroskop','Mengapa sel ini tidak tampak tanpa alat?'],
+    ['teropong','Bulan lewat teropong','Bulan tetap jauh. Mengapa kawahnya bisa terlihat?'],
+    ['kotak','Kotak sepatu berlubang kecil','Kotak ini tanpa lensa. Apa yang aneh pada gambar pohonnya?']
    ],
    question:'Mengapa lup, mikroskop, dan teropong dapat membuat benda tampak lebih besar? Apa yang sebenarnya diperbesar oleh alat-alat tersebut?',
    prompt:'Tuliskan hasil pengamatanmu, lalu tuliskan dugaan awalmu: besaran apa yang menentukan besar perbesaran suatu alat optik? Dugaan boleh keliru, karena kamu akan mengujinya sendiri di laboratorium virtual.',

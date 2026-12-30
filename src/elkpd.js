@@ -137,7 +137,7 @@ const LEAD=['Lengkapi identitasmu, lalu baca tujuan pembelajaran.',
  'Selesaikan misi di laboratorium, lalu nilai pendapat seorang teman berdasarkan datamu.',
  'Jawablah setiap pertanyaan dengan pola Klaim, Bukti, dan Penalaran. Setelah itu, tinjau kembali pemahaman awalmu.',
  'Pilih jawaban, lalu pilih alasannya. Soal dinilai benar jika keduanya benar.',
- 'Unduh E-LKPD sebagai PDF (pilih "Simpan sebagai PDF" pada jendela cetak), lalu kirimkan file tersebut kepada gurumu.'];
+ 'Periksa identitas dan hasilmu, lalu unduh PDF dan kirimkan kepada gurumu.'];
 const TITLE=['Selamat Datang','Orientasi Masalah','Rancang Penyelidikanmu','Laboratorium Virtual','Analisis Hasil Eksperimen','Kesimpulan & Refleksi','Penilaian Hasil Belajar','Kumpulkan E-LKPD'];
 
 // bilah atas sendiri: E-LKPD tampil sebagai ruang kerja penuh, navigasi beranda disembunyikan
@@ -170,7 +170,8 @@ export function renderElkpd(){
     <div class="lk-body">${STAGE_VIEW[i](s,d)}</div>
     <div class="lk-nav">
      ${i?`<button class="lk-btn gho" data-act="prev">${icon('chevronLeft',16)} ${t('Kembali')}</button>`:''}
-     ${i<7?`<button class="lk-btn pri" data-act="next">${t('Lanjut ke {s}',{s:t(STAGES[i+1])})} ${icon('chevronRight',16)}</button>`:''}
+     ${i<7?`<button class="lk-btn pri" data-act="next">${t('Lanjut ke {s}',{s:t(STAGES[i+1])})} ${icon('chevronRight',16)}</button>`
+      :`<button class="lk-btn gho lk-reset" data-act="reset">${icon('replay',15)} ${t('Mulai Ulang E-LKPD')}</button>`}
     </div>
     <div class="lk-msg" id="lkMsg"></div>
    </section>`;
@@ -214,7 +215,8 @@ const STAGE_VIEW=[
   return `${sec(esc(t(o.title)),`<div class="lk-story">${o.text.map(p=>`<p>${esc(t(p))}</p>`).join('')}</div>
    ${o.videos.map(u=>{const id=(u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/)||[])[1];
     return id?`<div class="lk-video"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="Video" allowfullscreen loading="lazy"></iframe></div>`:''}).join('')}
-   <div class="lk-callout">${icon('help',18)}<div><b>${esc(t(o.question))}</b><span>${esc(t(o.prompt))}</span></div></div>
+   ${o.pics?`<ul class="lk-pics">${o.pics.map(([k,a,b])=>`<li><img src="${new URL(`./assets/orientasi/${k}.webp`,import.meta.url).href}" alt="${esc(t(a))}" width="960" height="600" decoding="async"><b>${esc(t(a))}</b><p>${esc(t(b))}</p></li>`).join('')}</ul>`:''}`)}
+  ${sec(t('Tulis Pengamatan dan Dugaanmu'),`<div class="lk-callout">${icon('help',18)}<div><b>${esc(t(o.question))}</b><span>${esc(t(o.prompt))}</span></div></div>
    ${area('obs',s.obs)}${fbBox(s,'obs')}`)}
   ${sec(esc(t(so.q)),`<div class="lk-sort"><div class="lk-sort-h"><span>${t('Fenomena')}</span><span>${t(so.heads[0])}</span><span>${t(so.heads[1])}</span></div>
    ${so.items.map((it,k)=>`<div class="lk-sort-r"><b>${esc(t(it))}</b>${sel('m'+k,so.mirrors)}${sel('t'+k,so.traits)}</div>`).join('')}</div>`,so.ind)}
@@ -276,14 +278,18 @@ const STAGE_VIEW=[
    <div class="lk-tier">${t('Tingkat 2 · Alasan')}</div>${radios('evr.'+i,q.r,s.evr[i],q.rok,s.checked)}`,[q.ind])}</div>`).join('')}
   ${s.checked?'':`<div class="lk-center"><button class="lk-btn pri" data-act="check">${icon('check',16)} ${t('Periksa Evaluasi')}</button></div>`}`,
  // 7 Pengumpulan
- (s,d)=>`<div class="lk-done">
-   <div class="lk-done-ic ${s.printed?'ok':''}">${icon(s.printed?'check':'download',28)}</div>
-   <ul class="lk-checklist">${STAGES.slice(0,7).map((n,j)=>`<li class="${done(j,s,d)?'ok':''}">${icon('check',13)} ${t(n)}</li>`).join('')}</ul>
-   ${s.score!=null?`<p class="lk-p">${t('Nilai evaluasi')}: <b class="lk-big">${s.score}</b></p>`:''}
-   <div class="lk-center"><button class="lk-btn pri" data-act="pdf">${icon('download',16)} ${t('Cetak / Unduh PDF')}</button>
-    <button class="lk-btn gho" data-act="csv">${icon('table',15)} ${t('Unduh Data Skor (CSV)')}</button>
-    <button class="lk-btn gho" data-act="reset">${icon('replay',15)} ${t('Mulai Ulang E-LKPD')}</button></div>
-   ${s.printed?`<span class="lk-ok">✓ ${t('PDF E-LKPD sudah dibuat.')}</span>`:''}</div>`
+ (s,d)=>{
+  const dl=R=>`<dl class="lk-dl">${R.map(([a,b])=>`<div><dt>${t(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`;
+  const file=(ic,name,desc,btn,ok='')=>`<li><span class="lk-file-ic">${icon(ic,20)}</span><div><b>${t(name)}</b><p>${t(desc)}</p>${ok}</div>${btn}</li>`;
+  return `<div class="lk-grid2">
+   ${sec(t('Identitas di Laporan'),dl(idRows(s)))}
+   ${sec(t('Hasil Kerjamu'),dl(stats(s,d)))}
+  </div>
+  ${sec(t('File untuk Gurumu'),`<ul class="lk-files">
+   ${file('download','Laporan E-LKPD (PDF)','Berisi semua jawaban, data, dan nilaimu. Di jendela cetak, pilih "Simpan sebagai PDF".',
+    `<button class="lk-btn pri" data-act="pdf">${icon('download',16)} ${t('Cetak / Unduh PDF')}</button>`,s.printed?`<span class="lk-ok">✓ ${t('PDF E-LKPD sudah dibuat.')}</span>`:'')}
+   ${file('table','Data Skor (CSV)','Berisi skor tiap jawaban untuk dibuka di Excel. Unduh hanya jika gurumu memintanya.',
+    `<button class="lk-btn gho" data-act="csv">${icon('download',16)} ${t('Unduh Data Skor (CSV)')}</button>`)}</ul>`)}`}
 ];
 
 /* ---------- nilai misterius: siswa memasukkan hasil analisisnya (d.mystery) ---------- */
@@ -532,17 +538,16 @@ function buildReport(s,d){
  const Q=(title,ind,prompt,val,k)=>`<div class="rp-q"><div class="rp-qh"><b>${title}</b>${tag(ind)}</div>${prompt?`<p class="rp-prompt">${prompt}</p>`:''}
   <div class="rp-ans"><span class="rp-lbl">${t('Jawaban siswa')}</span>${txt(val)}</div>${k?fbH(k):''}</div>`;
  const box=(title,ind,body)=>`<div class="rp-q"><div class="rp-qh"><b>${title}</b>${tag(ind)}</div>${body}</div>`;
- const R=scoreRows(s,d),nData=d.acts.reduce((p,a)=>p+actRows(s,a).length,0),E=Object.entries(s.byInd);
- const stats=[['Nilai evaluasi',s.score??'-'],['Misi tercapai',`${s.results.filter(Boolean).length}/${d.missions.length}`],['Rata-rata skor akhir',avg(R.map(r=>r.final))],['Data dicatat',nData]];
+ const E=Object.entries(s.byInd);
  el.innerHTML=`<div class="rp">
-  <header class="rp-cover"><div class="rp-brand">AXIOM · ${t('Laboratorium Optik Virtual')}</div>
+  <header class="rp-cover"><div class="rp-brand">${icon('axiom',24)}AXIOM · ${t('Laboratorium Optik Virtual')}</div>
    <div class="rp-kick">${t('E-LKPD Interaktif')} · ${t('Model Inkuiri Terbimbing')} · ${t('Modul')} ${String(S.mod+1).padStart(2,'0')}</div>
    <h1>${esc(t(d.title))}</h1><p>${esc(t(d.subtitle))}</p></header>
   <div class="rp-two">
-   <table class="rp-kv">${[['Nama Peserta Didik','nama'],['Kelas','kelas'],['Kelompok','kelompok'],['Asal Sekolah','sekolah']].map(([l,k])=>`<tr><th>${t(l)}</th><td>${esc(s.id[k])}</td></tr>`).join('')}
+   <table class="rp-kv">${idRows(s).map(([l,v])=>`<tr><th>${t(l)}</th><td>${esc(v)}</td></tr>`).join('')}
     <tr><th>${t('Dicetak')}</th><td>${esc(now)}</td></tr></table>
    <table class="rp-kv">${d.info.map(([a,b])=>`<tr><th>${esc(t(a))}</th><td>${esc(t(b))}</td></tr>`).join('')}</table></div>
-  <div class="rp-stats">${stats.map(([a,b])=>`<div><b>${b}</b><span>${t(a)}</span></div>`).join('')}</div>
+  <div class="rp-stats">${stats(s,d).map(([a,b])=>`<div><b>${b}</b><span>${t(a)}</span></div>`).join('')}</div>
   <div class="rp-box"><b>${t('Tujuan Pembelajaran')}</b><ol>${d.goals.map(g=>`<li>${esc(t(g))}</li>`).join('')}</ol></div>
 
   ${H(1,t('Orientasi'))}
@@ -609,6 +614,10 @@ function scoreRows(s,d){
    first:L.length?SKOR[L[0].lvl]:null,final:last&&last.ans===getPath(s,k)?SKOR[last.lvl]:null,lvl:last?.lvl,fb:last,
    asked:fbList(s,k).filter(x=>!x.auto&&!x.local).length}});
 }
+// identitas dan ringkasan hasil, dipakai tahap Pengumpulan dan PDF
+const idRows=s=>[['Nama Peserta Didik',s.id.nama],['Kelas',s.id.kelas],['Kelompok',s.id.kelompok],['Asal Sekolah',s.id.sekolah]];
+const stats=(s,d)=>[['Nilai evaluasi',s.score??'-'],['Misi tercapai',`${s.results.filter(Boolean).length}/${d.missions.length}`],
+ ['Rata-rata skor akhir',avg(scoreRows(s,d).map(r=>r.final)).replace(/\d$/,'$& / 3')],['Data dicatat',d.acts.reduce((p,a)=>p+actRows(s,a).length,0)]];
 const avg=a=>{const v=a.filter(x=>x!=null);return v.length?fmt(v.reduce((p,x)=>p+x,0)/v.length,2):'-'};
 function scoreReport(s,d){
  const R=scoreRows(s,d),inds=[...new Set(R.flatMap(r=>r.ind))].sort();

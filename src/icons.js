@@ -7,7 +7,7 @@ const SVG_BASE = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 export const ICONS = {
   menu: '<line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="15" y2="12"/><line x1="4" y1="17" x2="18" y2="17"/>',
   lang: '<path d="M4 5h8M8 3v2M10.5 5c-.8 4-3 7-6.5 9M5.5 9c1.3 2.6 3.5 4.6 6.5 5.8"/><path d="M13 21l4-9 4 9M14.4 18h5.2"/>',
-  axiom: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="3.5" ry="9"/><line x1="3" y1="12" x2="21" y2="12"/>',
+  axiom: '<g stroke="none"><path fill="currentColor" d="M12.02 2.52L14.16 6.18L8.37 16.21L18.58 13.02L5.66 21.48L1 21.48ZM18.72 14.07L23 21.48L14.07 21.48L12.21 18.3L16.92 18.3L15.63 15.97Z"/><path style="fill:var(--logo,#00E5FF)" d="M14.73 7.18L17.73 12.36L14.21 13.45L12.59 10.69Z"/></g>', // logo; bentuk yang sama di #splash dan ikon tab (index.html)
   fullscreen: '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>',
   arrowLeft: '<line x1="19" y1="12" x2="5" y2="12"/><polyline points="11 18 5 12 11 6"/>',
   arrowRight: '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/>',

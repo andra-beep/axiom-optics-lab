@@ -42,36 +42,36 @@ export const OPTICAL_ART={
   <g stroke-width="2.6" stroke-linecap="round"><line x1="26" y1="116" x2="83" y2="98" stroke="#fff"/><path d="M83.0 98.0L136.3 96.7L165.3 103.1" stroke="url(#spB)"/></g>
  </svg>`,
  diffraction:`<svg viewBox="0 0 220 220" fill="none">
-  <g stroke="#34D399" stroke-width="2" stroke-linecap="round">
+  <g stroke="#FFB547" stroke-width="2" stroke-linecap="round">
    <line x1="28" y1="74" x2="84" y2="74"/><line x1="28" y1="110" x2="84" y2="110"/><line x1="28" y1="146" x2="84" y2="146"/>
   </g>
-  <g stroke="#D1FAE5" stroke-width="3.2" stroke-linecap="round">
+  <g stroke="#FFE3B0" stroke-width="3.2" stroke-linecap="round">
    <line x1="90" y1="42" x2="90" y2="66"/><line x1="90" y1="78" x2="90" y2="104"/>
    <line x1="90" y1="116" x2="90" y2="142"/><line x1="90" y1="154" x2="90" y2="178"/>
   </g>
-  <g stroke="#6EE7B7" stroke-width="1.7" fill="none">
+  <g stroke="#FFD27A" stroke-width="1.7" fill="none">
    <path d="M98 84 A32 32 0 0 1 98 136"/>
    <path d="M108 66 A54 54 0 0 1 108 154"/>
    <path d="M118 48 A76 76 0 0 1 118 172"/>
   </g>
   <line x1="184" y1="38" x2="184" y2="182" stroke="rgba(255,255,255,.25)" stroke-width="1.5"/>
-  <circle cx="184" cy="110" r="4.5" fill="#6EE7B7"/>
-  <circle cx="184" cy="76" r="2.8" fill="#34D399"/><circle cx="184" cy="144" r="2.8" fill="#34D399"/>
+  <circle cx="184" cy="110" r="4.5" fill="#FFD27A"/>
+  <circle cx="184" cy="76" r="2.8" fill="#FFB547"/><circle cx="184" cy="144" r="2.8" fill="#FFB547"/>
  </svg>`,
  instruments:`<svg viewBox="0 0 220 220" fill="none">
   <line x1="22" y1="120" x2="200" y2="120" stroke="rgba(255,255,255,.22)" stroke-width="1" stroke-dasharray="4 4"/>
-  <path d="M150 46 Q170 120 150 194 Q130 120 150 46Z" fill="rgba(255,181,71,.16)" stroke="#FFE3B0" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M150 46 Q170 120 150 194 Q130 120 150 46Z" fill="rgba(65,232,165,.16)" stroke="#D1FAE5" stroke-width="2.6" stroke-linejoin="round"/>
   <line x1="112" y1="120" x2="112" y2="96" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/>
-  <line x1="58" y1="120" x2="58" y2="58" stroke="#FFB547" stroke-width="2.4" stroke-dasharray="5 4" stroke-linecap="round"/>
-  <g stroke="#FFD27A" stroke-width="2" stroke-linecap="round">
+  <line x1="58" y1="120" x2="58" y2="58" stroke="#41E8A5" stroke-width="2.4" stroke-dasharray="5 4" stroke-linecap="round"/>
+  <g stroke="#6EE7B7" stroke-width="2" stroke-linecap="round">
    <line x1="112" y1="96" x2="150" y2="96"/><line x1="150" y1="96" x2="200" y2="140"/>
    <line x1="112" y1="96" x2="200" y2="148"/>
   </g>
-  <g stroke="#FFD27A" stroke-width="1.4" stroke-opacity=".6" stroke-dasharray="4 4">
+  <g stroke="#6EE7B7" stroke-width="1.4" stroke-opacity=".6" stroke-dasharray="4 4">
    <line x1="150" y1="96" x2="58" y2="58"/><line x1="112" y1="96" x2="58" y2="58"/>
   </g>
   <path d="M176 120 Q186 111 196 120 Q186 129 176 120Z" stroke="#FFFFFF" stroke-width="1.6"/>
-  <circle cx="183" cy="120" r="3" fill="#FFB547"/>
+  <circle cx="183" cy="120" r="3" fill="#41E8A5"/>
   <circle cx="122" cy="120" r="3" fill="#FFE08A"/>
   <text x="122" y="136" text-anchor="middle" fill="#FFE08A" font-family="JetBrains Mono" font-size="9.5" font-weight="600">F</text>
  </svg>`,
