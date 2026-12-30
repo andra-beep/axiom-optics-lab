@@ -496,6 +496,7 @@ function aiReply(q){
 // Worker memotong konteks di 1000 karakter, jadi aturan dan larangan ditaruh di depan, nilai slider di belakang.
 const aiContext=()=>{const m=MODULES[S.mod],x=EXPS[S.exp];
  return `${x.name}. ATURAN UTAMA, mengalahkan izin membahas topik apa pun: kamu asisten khusus praktikum modul "${m.name}" (${EXPIDS.filter(k=>EXPS[k].mod===S.mod).map(k=>EXPS[k].name).join('; ')}). Jawab semua pertanyaan tentang modul ini: semua percobaannya (tidak hanya yang sedang dibuka), konsep, rumus, data, soal, hitungan, dan penerapan sehari-hari. Di luar itu (modul optika lain, pelajaran lain, foto soal lain) jangan jawab isinya: tolak sopan dalam 1-2 kalimat, arahkan ke halaman AXIOM AI di beranda, lalu beri satu contoh pertanyaan modul ini. ${LANG==='en'?'Always answer in English, including refusals':'Selalu pakai bahasa penanya'}. Gaya: diskusi hangat dan rapi, sapa "kamu", tanpa "Wah", penjelasan selengkap yang dibutuhkan`+
+ (S.mod===2?'. Lup: M = Sn/s untuk s berapa pun; Sn/f + 1 hanya bila bayangan tepat di Sn; bayangan lebih dekat dari Sn = kabur; rileks bila s = f':'')+
  (hideF()?'. Mode misterius: siswa mencari sendiri nilai yang disembunyikan, jangan sebutkan nilai itu atau turunannya':hideTc()?'. Siswa sedang mencari sudut kritis dari data, jangan sebutkan nilainya':'')+
  '. Nilai sekarang: '+x.params.filter(pp=>!hidden(pp.k)).map(pp=>`${pp.l} = ${fmt(P()[pp.k],pp.step<1?2:0)} ${pp.u}`).join(', ')};
 const labChat=mountChat($('labChat'),{

@@ -79,7 +79,7 @@
 
 <!-- ==================== HOMEPAGE ==================== -->
 <div id="home" class="scr on">
-  <canvas id="hpStars"></canvas>
+  <canvas id="hpStars" aria-hidden="true"></canvas>
   <div class="neb nb1"></div><div class="neb nb2"></div>
   <div class="opt-grid"></div>
   <div class="hp-beams" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -295,12 +295,14 @@
           <dl class="doc-dl">
           <div><dt>Pengertian</dt><dd>AXIOM Optics Lab adalah laboratorium optik virtual untuk pelajaran fisika SMA. Di sini siswa melakukan percobaan optik lewat layar: mengubah nilai dengan slider, mengamati jalannya sinar, mencatat data, lalu membaca grafiknya.</dd></div>
           <div><dt>Materi</dt><dd>Optik geometri dan alat optik, terutama untuk siswa kelas XI.</dd></div>
+          <div><dt>Kurikulum</dt><dd>Kurikulum Merdeka, Fisika Fase F.</dd></div>
           <div><dt>Isi</dt><dd>3 modul dengan 11 percobaan, mulai dari cermin datar sampai kamera obscura.</dd></div>
           <div><dt>Cara belajar</dt><dd>Eksperimen Bebas untuk mencoba sendiri, atau Pembelajaran Terbimbing dengan E-LKPD yang disusun memakai model inkuiri terbimbing.</dd></div>
           <div><dt>Alat bantu</dt><dd>Tabel data, grafik, kalkulator rumus, Tampilan nyata, dan AXIOM AI untuk bertanya.</dd></div>
           <div><dt>Hasil kerja</dt><dd>E-LKPD yang sudah selesai bisa diunduh sebagai PDF, sedangkan data percobaan sebagai CSV.</dd></div>
           <div><dt>Perangkat</dt><dd>Laptop atau HP yang terhubung ke internet. AXIOM dibuka di browser, tanpa memasang aplikasi dan tanpa akun.</dd></div>
           <div><dt>Bahasa</dt><dd>Indonesia dan Inggris. E-LKPD baru tersedia dalam bahasa Indonesia.</dd></div>
+          <div><dt>Versi</dt><dd>1.0, Desember 2026.</dd></div>
           </dl>
         </section>
         <section class="doc-sec" id="ab-latar" data-i18n="html.ab-latar">
@@ -424,7 +426,7 @@
 
 <!-- ==================== LAB (RUANG EKSPERIMEN) ==================== -->
 <div id="lab" class="scr">
-  <canvas id="bench"></canvas>
+  <canvas id="bench" role="img" aria-label="Diagram percobaan"></canvas>
 
   <!-- Sidebar Rail Kiri: Navigasi & Kontrol Input -->
   <nav id="labLeftRail" class="g" onclick="event.stopPropagation()" aria-label="Navigasi dan Kontrol Eksperimen">
@@ -617,8 +619,8 @@
   </div>
   <div id="pb-grafik" class="pBody on">
     <div class="stat3" id="gStats"></div>
-    <canvas class="gch" id="ch1"></canvas>
-    <canvas class="gch" id="ch2"></canvas>
+    <canvas class="gch" id="ch1" role="img" aria-label="Grafik pertama percobaan ini"></canvas>
+    <canvas class="gch" id="ch2" role="img" aria-label="Grafik kedua percobaan ini"></canvas>
     <div class="rowb"><button class="mbtn ico-btn" onclick="expGraph()"><span data-icon="download" data-icon-size="14"></span><span>Export Grafik (.csv)</span></button></div>
   </div>
   <div id="pb-kalkulator" class="pBody">
@@ -651,9 +653,9 @@
 </div>
 
 <!-- ==================== OVERLAYS ==================== -->
-<div class="ovl" id="ovlHelp"><div class="mcard2">
+<div class="ovl" id="ovlHelp"><div class="mcard2" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
   <div class="ic2" data-icon="help" data-icon-size="26"></div>
-  <h2>Bantuan & Pintasan</h2>
+  <h2 id="helpTitle">Bantuan & Pintasan</h2>
   <div class="keys">
     <b class="keys-h">Umum</b>
     <span>Bantuan & pintasan</span><kbd>?</kbd>
@@ -690,7 +692,7 @@
   <div class="mh-body" id="mhBody"></div>
 </div></div>
 
-<div class="ovl" id="ovlTutor"><div class="mcard2">
+<div class="ovl" id="ovlTutor"><div class="mcard2" role="dialog" aria-modal="true" aria-labelledby="tutTitle">
   <div class="ic2" data-icon="help" data-icon-size="28"></div>
   <h2 id="tutTitle">Tutorial</h2>
   <p id="tutText"></p>
@@ -698,9 +700,9 @@
   <button class="pri" onclick="hideOvl('ovlTutor')">Mulai Eksperimen</button>
 </div></div>
 
-<div class="ovl" id="ovlTan"><div class="mcard2">
+<div class="ovl" id="ovlTan"><div class="mcard2" role="dialog" aria-modal="true" aria-labelledby="tanTitle">
   <div class="ic2" data-icon="target" data-icon-size="28"></div>
-  <h2>Latihan Prediksi Bayangan</h2>
+  <h2 id="tanTitle">Latihan Prediksi Bayangan</h2>
   <div class="tanBox" id="tanDesc"></div>
   <div class="res" id="tanRes" style="display:none"></div>
   <p id="tanHint" style="display:none"></p>

@@ -43,7 +43,7 @@ export const EXPS={
    f:[['Jarak bayangan','s\'=s'],
     ['Tinggi bayangan','h\'=h']],
    run:i=>[['Jarak bayangan',fmt(i.s,2)+' m','s\''],['Tinggi bayangan',fmt(i.h,2)+' m','h\''],['Sifat bayangan','maya, tegak, sama besar']]},
-  tutorial:'Marginal: 2 sinar ke tepi cermin. Principal: sinar tegak lurus dan sinar ke kaki cermin. Many: 9 sinar. Titik Kedua menampilkan bayangan ujung bawah benda.'},
+  tutorial:'Sinar tepi: 2 sinar ke tepi cermin. Sinar istimewa: sinar tegak lurus dan sinar ke kaki cermin. Banyak sinar: 9 sinar. Titik Kedua menampilkan bayangan ujung bawah benda.'},
  CEKUNG:{mod:0,name:'Pemantulan Cermin Cekung',short:'CEKUNG',icon:'mirrorConcave',photon:false,
   params:[{k:'R',l:'Radius kelengkungan R',min:2,max:20,step:.5,u:'m',d:8},
           {k:'s',l:'Jarak benda s',min:.5,max:30,step:.1,u:'m',d:12},
@@ -336,12 +336,12 @@ export const LKPD={
   {t:'3 · Analisis Bidang Pandang',d:'Buka panel Grafik & Data, pastikan s′ selalu bernilai negatif (maya) dan |M| < 1, lalu uji preset Spion di panel Parameter.'}
  ]},
  SNELLIUS:{minRows:4,steps:[
-  {t:'1 · Pembiasan Medium Rapat',d:'Atur n₁ = 1.00 (Udara) dan n₂ = 1.50 (Kaca). Geser sudut datang θ₁ dari 15° hingga 75° dan amati bagaimana sinar dibiaskan mendekati garis normal.'},
-  {t:'2 · Eksplorasi Sudut Kritis & TIR',d:'Pilih preset Kaca→Udara (n₁ = 1.50, n₂ = 1.00). Naikkan θ₁ perlahan melewati θc ≈ 41.8° hingga terjadi Pemantulan Internal Total (TIR).'},
+  {t:'1 · Pembiasan Medium Rapat',d:'Atur n₁ = 1,00 (Udara) dan n₂ = 1,50 (Kaca). Geser sudut datang θ₁ dari 15° hingga 75° dan amati bagaimana sinar dibiaskan mendekati garis normal.'},
+  {t:'2 · Eksplorasi Sudut Kritis & TIR',d:'Pilih preset Kaca→Udara (n₁ = 1,50, n₂ = 1,00). Naikkan θ₁ perlahan melewati θc ≈ 41,8° hingga terjadi Pemantulan Internal Total (TIR).'},
   {t:'3 · Verifikasi Grafik Snellius',d:'Catat minimal 4 variasi sudut, lalu buka panel Grafik untuk memverifikasi kelinieran hubungan sin θ₁ terhadap sin θ₂.'}
  ]},
  PRISMA:{minRows:3,steps:[
-  {t:'1 · Pembelokan Dua Bidang',d:'Atur sudut pembias β = 60° dan n = 1.52. Geser sudut datang θ₁ dari 25° hingga 70° dan amati perubahan sudut deviasi δ.'},
+  {t:'1 · Pembelokan Dua Bidang',d:'Atur sudut pembias β = 60° dan n = 1,52. Geser sudut datang θ₁ dari 25° hingga 70° dan amati perubahan sudut deviasi δ.'},
   {t:'2 · Pencarian Deviasi Minimum',d:'Catat data pada beberapa sudut datang (mis. 35°, 48°, 65°) untuk menemukan sudut datang yang menghasilkan deviasi terkecil (δmin).'},
   {t:'3 · Pengamatan Dispersi Spektrum',d:'Aktifkan overlay Dispersi cahaya putih di panel Parameter dan amati urutan pembelokan warna merah hingga ungu.'}
  ]},
@@ -376,8 +376,8 @@ export const LKPD={
   {t:'3 · Analisis Bayangan Maya',d:'Periksa panel Grafik & Data, pastikan s′ selalu negatif (maya di depan lensa) dan 0 < M < 1, lalu uji preset Benda jauh (s > 2f).'}
  ]},
  CELAH_TUNGGAL:{minRows:3,steps:[
-  {t:'1 · Pengaruh Lebar Celah a',d:'Buka panel Parameter, geser lebar celah a dari 0.25 mm menuju 0.03 mm pada λ = 530 nm tetap. Amati melebarnya pita terang pusat pada layar.'},
-  {t:'2 · Pengumpulan Data (3 Variasi)',d:'Rekam minimal 3 variasi lebar celah a (mis. 0.05 mm, 0.10 mm, 0.20 mm) menggunakan tombol Catat Data.'},
+  {t:'1 · Pengaruh Lebar Celah a',d:'Buka panel Parameter, geser lebar celah a dari 0,25 mm menuju 0,03 mm pada λ = 530 nm tetap. Amati melebarnya pita terang pusat pada layar.'},
+  {t:'2 · Pengumpulan Data (3 Variasi)',d:'Rekam minimal 3 variasi lebar celah a (mis. 0,05 mm, 0,10 mm, 0,20 mm) menggunakan tombol Catat Data.'},
   {t:'3 · Analisis Hubungan 1/a vs y₁',d:'Buka panel Grafik & Data untuk memverifikasi bahwa jarak pita gelap pertama y₁ berbanding terbalik dengan lebar celah a.'}
  ]},
  KISI_DIFRAKSI:{minRows:3,steps:[
@@ -391,18 +391,18 @@ export const LKPD={
   {t:'3 · Analisis Tumpang Tindih Orde',d:'Periksa pada orde ke berapa spektrum merah orde m mulai bertumpuk dengan spektrum ungu orde m + 1.'}
  ]},
  CELAH_GANDA:{minRows:3,steps:[
-  {t:'1 · Eksplorasi Jarak Antar Celah d',d:'Buka panel Parameter, ubah jarak antar celah d dari 0.10 mm hingga 0.40 mm pada λ = 530 nm dan L = 1.5 m tetap. Amati perubahan kerapatan pita terang-gelap.'},
+  {t:'1 · Eksplorasi Jarak Antar Celah d',d:'Buka panel Parameter, ubah jarak antar celah d dari 0,10 mm hingga 0,40 mm pada λ = 530 nm dan L = 1,5 m tetap. Amati perubahan kerapatan pita terang-gelap.'},
   {t:'2 · Pengumpulan Data (3 Variasi)',d:'Catat minimal 3 variasi jarak celah d (atau variasi panjang gelombang λ) menggunakan tombol Catat Data.'},
   {t:'3 · Verifikasi Persamaan Δy = λL/d',d:'Buka panel Grafik & Data untuk memverifikasi kelinieran jarak frinji Δy terhadap 1/d.'}
  ]},
  LAPISAN_TIPIS:{minRows:3,steps:[
-  {t:'1 · Pengaruh Ketebalan Lapisan d',d:'Atur indeks bias lapisan n = 1.33 (gelembung sabun) dan geser tebal lapisan d dari 100 nm ke 600 nm. Amati perubahan fase gelombang pantul Sinar 1 dan Sinar 2.'},
+  {t:'1 · Pengaruh Ketebalan Lapisan d',d:'Atur indeks bias lapisan n = 1,33 (gelembung sabun) dan geser tebal lapisan d dari 100 nm ke 600 nm. Amati perubahan fase gelombang pantul Sinar 1 dan Sinar 2.'},
   {t:'2 · Pengumpulan Data (3 Ketebalan)',d:'Rekam pada 3 ketebalan lapisan berbeda (saat interferensi konstruktif/terang dan destruktif/gelap) ke Tabel Data.'},
   {t:'3 · Analisis Lapisan Anti-Refleksi',d:'Uji preset Anti-Refleksi MgF₂ dan amati bagaimana ketebalan seperempat panjang gelombang (d = λ / 4n) meredam pantulan.'}
  ]},
  CINCIN_NEWTON:{minRows:3,steps:[
-  {t:'1 · Pengamatan Pola Konsentris',d:'Amati bagian pusat Cincin Newton yang tampak gelap, lalu geser radius kelengkungan lensa R dari 0.5 m ke 3.5 m.'},
-  {t:'2 · Pengumpulan Data (3 Radius)',d:'Catat minimal 3 variasi radius lensa R (atau ubah medium celah ke Air n = 1.33) menggunakan tombol Catat Data.'},
+  {t:'1 · Pengamatan Pola Konsentris',d:'Amati bagian pusat Cincin Newton yang tampak gelap, lalu geser radius kelengkungan lensa R dari 0,5 m ke 3,5 m.'},
+  {t:'2 · Pengumpulan Data (3 Radius)',d:'Catat minimal 3 variasi radius lensa R (atau ubah medium celah ke Air n = 1,33) menggunakan tombol Catat Data.'},
   {t:'3 · Verifikasi Hukum r₁² ∝ R',d:'Buka panel Grafik & Data untuk memeriksa kelinieran kuadrat jari-jari cincin gelap pertama r₁² terhadap radius lensa R.'}
  ]}
 };

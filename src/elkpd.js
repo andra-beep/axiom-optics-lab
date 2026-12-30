@@ -11,7 +11,7 @@ import {EXPS,MODULES} from './config.js';
 import {t} from './i18n.js';
 import {OPTICAL_ART} from './home.js';
 import {icon} from './icons.js';
-import {ELKPD} from './elkpd_data.js';
+import {CP,ELKPD} from './elkpd_data.js';
 import {dlCSV} from './panels.js';
 import {askFeedback,rubricText,localCheck,words,FB_MIN,FB_MAX} from './elkpd_ai.js';
 
@@ -201,7 +201,7 @@ const STAGE_VIEW=[
    field(t(l),`<input class="lk-in" data-k="id.${k}" value="${esc(s.id[k])}" placeholder="${esc(t(l))}">`)).join('')}</div>`)}
   <div class="lk-grid2">
    ${sec(t('Informasi Pembelajaran'),`<dl class="lk-dl">${d.info.map(([a,b])=>`<div><dt>${esc(t(a))}</dt><dd>${esc(t(b))}</dd></div>`).join('')}</dl>`)}
-   ${sec(t('Tujuan Pembelajaran'),`<p class="lk-p">${t('Setelah mengikuti kegiatan ini, kamu diharapkan dapat:')}</p><ul class="lk-goals">${d.goals.map(g=>`<li>${icon('target',14)}<span>${esc(t(g))}</span></li>`).join('')}</ul>`)}
+   ${sec(t('Tujuan Pembelajaran'),`<p class="lk-p"><b>${t('Capaian Pembelajaran')}.</b> ${esc(t(CP))}</p><p class="lk-p">${t('Setelah mengikuti kegiatan ini, kamu diharapkan dapat:')}</p><ul class="lk-goals">${d.goals.map(g=>`<li>${icon('target',14)}<span>${esc(t(g))}</span></li>`).join('')}</ul>`)}
   </div>
   ${sec(t('Petunjuk Penggunaan'),`<ol class="lk-howto">${['Lengkapi identitas diri terlebih dahulu agar seluruh aktivitas tercatat di laporan.',
    'Amati fenomena yang disajikan dan jawab pertanyaan sebelum melakukan eksperimen.',
@@ -548,7 +548,7 @@ function buildReport(s,d){
     <tr><th>${t('Dicetak')}</th><td>${esc(now)}</td></tr></table>
    <table class="rp-kv">${d.info.map(([a,b])=>`<tr><th>${esc(t(a))}</th><td>${esc(t(b))}</td></tr>`).join('')}</table></div>
   <div class="rp-stats">${stats(s,d).map(([a,b])=>`<div><b>${b}</b><span>${t(a)}</span></div>`).join('')}</div>
-  <div class="rp-box"><b>${t('Tujuan Pembelajaran')}</b><ol>${d.goals.map(g=>`<li>${esc(t(g))}</li>`).join('')}</ol></div>
+  <div class="rp-box"><b>${t('Capaian Pembelajaran')}</b><p>${esc(t(CP))}</p><b>${t('Tujuan Pembelajaran')}</b><ol>${d.goals.map(g=>`<li>${esc(t(g))}</li>`).join('')}</ol></div>
 
   ${H(1,t('Orientasi'))}
   <div class="rp-box"><b>${esc(t(o.title))}</b>${o.text.map(p=>`<p>${esc(t(p))}</p>`).join('')}${o.videos.length?`<p class="rp-small">${t('Video')}: ${o.videos.map(esc).join(', ')}</p>`:''}</div>

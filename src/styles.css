@@ -1,7 +1,7 @@
 :root{
   --bg:#060A15; --glass:rgba(12,18,34,.82);
   --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.16);
-  --tx:#EDF3FC; --mut:#95A6C4; --dim:#647899;
+  --tx:#EDF3FC; --mut:#95A6C4; --dim:#8093B5;
   --acc:#42DAFF; --acc2:#8B7BFF; --ok:#3EE89E; --warn:#FFC56D; --bad:#FF6B81;
   --fd:'Outfit',sans-serif; --fu:'Manrope',sans-serif; --fm:'JetBrains Mono',monospace;
 }
@@ -47,7 +47,7 @@ kbd{font-family:var(--fm);font-size:10px;background:rgba(255,255,255,.08);border
   box-shadow:0 0 22px color-mix(in srgb,var(--hm-pm) 18%,transparent);transition:border-color .5s}
 .brand-mark path{transition:fill .5s} /* potongan biru logo mengikuti warna modul terpilih */
 .brand-text strong{display:block;font-family:var(--fd);font-size:15px;font-weight:800;letter-spacing:1.6px;line-height:1.1}
-.brand-text small{display:block;font-family:var(--fm);font-size:8px;letter-spacing:1.8px;color:var(--dim);margin-top:3px}
+.brand-text small{display:block;font-family:var(--fm);font-size:9.5px;letter-spacing:1.2px;color:var(--dim);margin-top:3px}
 
 .hp-nav{display:flex;align-items:center;gap:clamp(10px,1.8vw,22px);margin-left:auto}
 .nav-bar,.nav-ball{display:none}
@@ -525,7 +525,7 @@ kbd{font-family:var(--fm);font-size:10px;background:rgba(255,255,255,.08);border
 #lrAnIsi b{font-family:var(--fd);font-size:11.5px;color:var(--acc)}
 #lrAnIsi p,#lrKosong{font-family:var(--fu);font-size:12px;line-height:1.55;color:var(--tx);margin-top:2px}
 #lrKosong{color:var(--mut)}
-.lr-min-btn{width:22px;height:22px;border-radius:6px;border:1px solid var(--line);color:var(--mut);
+.lr-min-btn{width:26px;height:26px;border-radius:6px;border:1px solid var(--line);color:var(--mut);
   font-family:var(--fm);font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center;transition:.15s}
 .lr-min-btn:hover{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 45%,transparent)}
 
@@ -620,6 +620,7 @@ kbd{font-family:var(--fm);font-size:10px;background:rgba(255,255,255,.08);border
 .prow label{display:flex;justify-content:space-between;align-items:center;font-family:var(--fu);font-size:12px;font-weight:500;color:var(--mut);margin-bottom:7px}
 .prow label b{font-family:var(--fm);color:var(--acc);font-size:12px;font-weight:600}
 input[type=range]{-webkit-appearance:none;width:100%;height:4px;border-radius:4px;background:rgba(255,255,255,.14);outline:none}
+input[type=range]:focus-visible{outline:2px solid var(--acc);outline-offset:7px}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;
   background:var(--acc);border:3px solid #0B1120;box-shadow:0 0 8px var(--acc);cursor:pointer}
 .presetRow{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
@@ -635,8 +636,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;heigh
 .stat small{font-family:var(--fu);font-size:11px;color:var(--mut)}
 .stat b{display:block;font-family:var(--fm);font-size:14px;margin-top:3px}
 canvas.gch{width:100%;height:165px;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
-.mbtn{flex:1;padding:10px 12px;border-radius:11px;border:1px solid var(--line2);font-family:var(--fu);font-size:12px;font-weight:600;color:var(--mut);text-align:center;transition:.15s}
+.mbtn{flex:1;padding:10px 12px;border-radius:11px;border:1px solid var(--line2);font-family:var(--fu);font-size:12px;font-weight:600;color:#ABB9D4;text-align:center;transition:.15s}
 .mbtn:hover{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 40%,transparent)}
+.mbtn[aria-pressed=true]{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 40%,transparent)}
+.mbtn[aria-pressed=true]::before{content:"✓ "}
 .mbtn.danger:hover{color:var(--bad);border-color:rgba(255,107,129,.45)}
 .rowb{display:flex;gap:8px}
 /* Solver: tiga kartu (rumus, masukan, hasil) dengan susunan baris yang sama */
@@ -1268,7 +1271,7 @@ select.lk-in option{background:#0c1222}
 .lk-opt.right{color:var(--tx);border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent)}
 .lk-opt.right .lk-key{background:var(--ok);border-color:var(--ok);color:#06101f}
 .lk-opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
-.lk-opt.wrong .lk-key{background:var(--bad);border-color:var(--bad);color:#fff}
+.lk-opt.wrong .lk-key{background:var(--bad);border-color:var(--bad);color:#06101f}
 .lk-opt:has(input:disabled){cursor:default}
 .lk-tier{display:inline-flex;margin:4px 0 8px;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;color:var(--mut);background:rgba(255,255,255,.06)}
 .lk-opts+.lk-tier{margin-top:14px}

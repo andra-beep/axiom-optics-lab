@@ -1,7 +1,7 @@
 /* ============================================================
    AXIOM | engine.js — state operasional, loop 60fps, HUD, analisis
    ============================================================ */
-import {$,fmt,clamp,FDT,DUR,DEG,store,sfx,toast} from './core.js';
+import {$,fmt,fix,clamp,FDT,DUR,DEG,store,sfx,toast} from './core.js';
 import {EXPS,LKPD} from './config.js';
 import {S,P,noisy,hideF,hidden,hideTc} from './state.js';
 import {datarFull} from './physics.js';
@@ -120,7 +120,7 @@ export function finishRun(){
   }
   const y1m=c.y1_mm!==null?noisy(c.y1_mm):null; // mode noise E-LKPD: y₁ dan lebar terang pusat terukur ±2%
   row={n:nextN,a:c.a_mm,lam:c.lam_nm,L:c.L,nz:S.o.noise||undefined,
-   y1:y1m!==null?fmt(y1m,2):'-',lebar:y1m!==null?fmt(2*y1m,2):'-'};
+   y1:y1m!==null?fix(y1m,2):'-',lebar:y1m!==null?fix(2*y1m,2):'-'};
  }
  else if(S.exp==='KISI_DIFRAKSI'){
   const c=gratingCalc(p);
@@ -129,8 +129,8 @@ export function finishRun(){
    S.pts.KISI_DIFRAKSI.push({x:o.m,y:o.sinTh});
   });
   const o1=c.orders[1];
-  row={n:nextN,N:c.N,d_um:fmt(c.d_um,2),lam:hidden('lam')?undefined:c.lam_nm,mys:hidden('lam'),L:c.L,mMax:c.mMax,
-   th1:o1?fmt(o1.th,2)+'°':'-',y1:o1?fmt(o1.y_cm,2)+' cm':'-'};
+  row={n:nextN,N:c.N,d_um:fix(c.d_um,2),lam:hidden('lam')?undefined:c.lam_nm,mys:hidden('lam'),L:c.L,mMax:c.mMax,
+   th1:o1?fix(o1.th,2)+'°':'-',y1:o1?fix(o1.y_cm,2)+' cm':'-'};
  }
  else if(S.exp==='SPEKTROMETER_KISI'){
   const c=spectroCalc(p);
@@ -139,28 +139,28 @@ export function finishRun(){
    S.pts.SPEKTROMETER_KISI.push({x:c.N,y:c.dy_cm});
   }
   row={n:nextN,N:c.N,m:c.mOrd,L:c.L,
-   thV:c.vLine.vis?fmt(c.vLine.th,1)+'°':'-',
-   thR:c.rLine.vis?fmt(c.rLine.th,1)+'°':'-',
-   dy:c.fullVis?fmt(c.dy_cm,2)+' cm':t('Terpotong')};
+   thV:c.vLine.vis?fix(c.vLine.th,1)+'°':'-',
+   thR:c.rLine.vis?fix(c.rLine.th,1)+'°':'-',
+   dy:c.fullVis?fix(c.dy_cm,2)+' cm':t('Terpotong')};
  }
  else if(S.exp==='CELAH_GANDA'){
   const c=youngCalc(p);
   if(S.pts.CELAH_GANDA.length>80)S.pts.CELAH_GANDA.shift();
   S.pts.CELAH_GANDA.push({x:1/c.d_mm,y:c.dy_mm});
   const dym=noisy(c.dy_mm); // mode noise E-LKPD: Δy terukur ±2%
-  row={n:nextN,d:c.d_mm,lam:c.lam_nm,L:c.L,nz:S.o.noise||undefined,dy:fmt(dym,2),yg1:fmt(dym*0.5,2)};
+  row={n:nextN,d:c.d_mm,lam:c.lam_nm,L:c.L,nz:S.o.noise||undefined,dy:fix(dym,2),yg1:fix(dym*0.5,2)};
  }
  else if(S.exp==='LAPISAN_TIPIS'){
   const c=thinFilmCalc(p);
   if(S.pts.LAPISAN_TIPIS.length>80)S.pts.LAPISAN_TIPIS.shift();
   S.pts.LAPISAN_TIPIS.push({x:c.d_nm,y:c.relInt*100});
-  row={n:nextN,nf:fmt(c.nf,2),d:c.d_nm,lam:c.lam_nm,i:c.th1,ns:c.ns,I:Math.round(c.relInt*1000)/10,opd:fmt(c.opd_nm,1),status:c.state};
+  row={n:nextN,nf:fix(c.nf,2),d:c.d_nm,lam:c.lam_nm,i:c.th1,ns:c.ns,I:Math.round(c.relInt*1000)/10,opd:fix(c.opd_nm,1),status:c.state};
  }
  else if(S.exp==='CINCIN_NEWTON'){
   const c=newtonCalc(p);
   if(S.pts.CINCIN_NEWTON.length>80)S.pts.CINCIN_NEWTON.shift();
   S.pts.CINCIN_NEWTON.push({x:c.R,y:c.rDark1_mm*c.rDark1_mm});
-  row={n:nextN,R:fmt(c.R,1),lam:c.lam_nm,nMed:hidden('n')?undefined:fmt(c.n,2),mys:hidden('n'),r1:fmt(c.rDark1_mm,2),r2:fmt(c.rDark2_mm,2)};
+  row={n:nextN,R:fix(c.R,1),lam:c.lam_nm,nMed:hidden('n')?undefined:fix(c.n,2),mys:hidden('n'),r1:fix(c.rDark1_mm,2),r2:fix(c.rDark2_mm,2)};
  }
  else{
   const convex=S.exp==='CEMBUNG';

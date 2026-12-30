@@ -90,7 +90,7 @@ export function renderParams(){
  const ps=EXPS[S.exp].params.filter(p=>!hidden(p.k)); // mode misterius: parameternya disembunyikan
  $('paramList').innerHTML=ps.map(p=>{
   const dec=p.step<0.05?2:(p.step<1?1:0);
-  return`<div class="prow"><label>${p.l} <b><span id="pv_${p.k}">${fmt(S.p[S.exp][p.k],dec)}</span> ${p.u}</b></label>
+  return`<div class="prow"><label for="ps_${p.k}">${p.l} <b><span id="pv_${p.k}">${fmt(S.p[S.exp][p.k],dec)}</span> ${p.u}</b></label>
   <input type="range" id="ps_${p.k}" min="${p.min}" max="${p.max}" step="${p.step}" value="${S.p[S.exp][p.k]}"></div>`}).join('');
  ps.forEach(p=>{
   const dec=p.step<0.05?2:(p.step<1?1:0);
@@ -106,7 +106,7 @@ export function renderParams(){
   const p=S.p[S.exp],d=document.createElement('div');d.className='prow';
   d.innerHTML=`<label style="margin-bottom:4px">${title}</label>
    <div style="display:flex;flex-direction:column;gap:6px">
-   ${opts.map(([v,l])=>`<button class="mbtn" style="width:100%;${p[key]===v?'color:var(--acc);border-color:color-mix(in srgb,var(--acc) 40%,transparent)':''}" data-a="${v}">${l}</button>`).join('')}
+   ${opts.map(([v,l])=>`<button class="mbtn" style="width:100%" aria-pressed="${p[key]===v}" data-a="${v}">${l}</button>`).join('')}
    </div>`;
   d.querySelectorAll('button').forEach(b=>b.onclick=()=>{
    p[key]=b.dataset.a;
@@ -118,11 +118,11 @@ export function renderParams(){
  if(rayExps.includes(S.exp)){
   const d=document.createElement('div');d.className='prow';
   const modes=S.exp==='DATAR'
-   ?[['marginal','Marginal (2 sinar tepi)'],['principal','Principal (konstruksi)'],['many','Many (banyak sinar)'],['none','None (tanpa sinar)']]
-   :[['marginal','Marginal (3 sinar: pusat + 2 tepi)'],['principal','Principal (3 sinar istimewa)'],['many','Many (kipas ±60°)'],['none','None (tanpa sinar)']];
+   ?[['marginal','Sinar tepi (2 sinar)'],['principal','Sinar istimewa (2 sinar)'],['many','Banyak sinar (9 sinar)'],['none','Tanpa sinar']]
+   :[['marginal','Sinar pusat dan tepi (3 sinar)'],['principal','Sinar istimewa (3 sinar)'],['many','Banyak sinar (kipas ±60°)'],['none','Tanpa sinar']];
   d.innerHTML=`<label style="margin-bottom:4px">Mode Sinar</label>
    <div style="display:flex;flex-direction:column;gap:6px">
-   ${modes.map(([v,l])=>`<button class="mbtn" style="width:100%;${(S.p[S.exp].rays||'marginal')===v?'color:var(--acc);border-color:color-mix(in srgb,var(--acc) 40%,transparent)':''}" data-m="${v}">${l}</button>`).join('')}
+   ${modes.map(([v,l])=>`<button class="mbtn" style="width:100%" aria-pressed="${(S.p[S.exp].rays||'marginal')===v}" data-m="${v}">${l}</button>`).join('')}
    </div>`;
   d.querySelectorAll('button').forEach(b=>b.onclick=()=>{
    S.p[S.exp].rays=b.dataset.m;renderParams();sfx.click()});
@@ -133,7 +133,7 @@ export function renderOverlays(){
  EXPS[S.exp].overlays.forEach(([l,k])=>{
   const d=document.createElement('div');d.className='prow';
   d.innerHTML=`<label style="margin-bottom:4px">${l}</label>
-   <button class="mbtn" style="width:100%;${S.o[k]?'color:var(--acc);border-color:color-mix(in srgb,var(--acc) 40%,transparent)':''}">${S.o[k]?'AKTIF':'NONAKTIF'}</button>`;
+   <button class="mbtn" style="width:100%" aria-pressed="${!!S.o[k]}" aria-label="${l}">${S.o[k]?'AKTIF':'NONAKTIF'}</button>`;
   d.querySelector('button').onclick=()=>{S.o[k]=!S.o[k];renderOverlays();sfx.click();updateHUD()};
   $('ovlList').appendChild(d)})}
 
@@ -250,6 +250,7 @@ export function setExp(id,silent){
  S.exp=id;
  S.mod=EXPS[id]?.mod||0;
  tutupPanel();resetRun(true);
+ $('bench').setAttribute('aria-label',t('Diagram {x}. Nilainya ada di panel Hasil.',{x:EXPS[id].name}));
  renderExpList();renderParams();renderOverlays();renderPresets();renderCalc();renderAIHead();renderHist();renderLKPD();
  updateHUD();
  if(!silent){toast(t('Eksperimen: {e}',{e:EXPS[id].name}));sfx.param();

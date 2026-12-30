@@ -75,6 +75,8 @@ Cari referensi dengan `grep -n NAMA_KUNCI src/*.js`.
 ## Aturan
 
 - Parameter fisika yang bisa bernilai 0 dibaca dengan `??`, bukan `||`.
+- Angka yang ditampilkan memakai `fmt()` (koma untuk bahasa Indonesia, titik untuk Inggris). Angka yang masih dihitung lagi memakai `fix()` (`core.js`); jangan `parseFloat` hasil `fmt()`.
+- Soal evaluasi E-LKPD: sebar letak kunci (`ok`, `rok`) dan jangan jadikan kunci selalu opsi terpanjang.
 - Nilai preset harus jatuh tepat di grid `step` slider-nya.
 - Fungsi yang dipanggil dari `onclick` di HTML wajib didaftarkan di `Object.assign(window,{...})` di `main.js`.
 - Jangan ubah `base:'./'` di `vite.config.js` dan routing hash — dibutuhkan untuk subpath GitHub Pages dan WebView APK. Jangan pakai fitur yang butuh server.

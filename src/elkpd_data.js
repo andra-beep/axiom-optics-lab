@@ -10,17 +10,20 @@
    ============================================================ */
 import {t} from './i18n.js';
 
+// ringkasan CP Fisika Fase F, elemen Pemahaman Fisika (bukan kutipan)
+export const CP='Peserta didik menganalisis gejala gelombang dan penerapannya dalam kehidupan sehari-hari. Modul ini membahas gelombang cahaya pada optik geometri.';
+
 export const ELKPD={
  0:{
   title:'Pemantulan Cahaya',
   subtitle:'Bayangan pada Cermin Datar, Cekung, dan Cembung',
   intro:'Di cermin kamar, bayangan wajahmu tegak dan sama besar. Di bagian dalam sendok, bayangannya terbalik. Di spion motor, kendaraan di belakangmu tampak lebih kecil. Melalui E-LKPD ini, kamu akan menyelidiki penyebabnya dengan percobaan di laboratorium virtual.',
-  info:[['Jenjang','SMA/MA Kelas XI'],['Materi','Pemantulan Cahaya pada Cermin'],['Model Pembelajaran','Inkuiri Terbimbing'],['Alokasi Waktu','2 × 45 menit']],
+  info:[['Jenjang','SMA/MA Kelas XI'],['Kurikulum','Kurikulum Merdeka, Fase F'],['Materi','Pemantulan Cahaya pada Cermin'],['Model Pembelajaran','Inkuiri Terbimbing'],['Alokasi Waktu','2 × 45 menit']],
   goals:[
    'Mengelompokkan contoh pemantulan cahaya dalam kehidupan sehari-hari berdasarkan jenis cermin dan sifat bayangannya.',
    'Menentukan panjang minimum cermin datar agar seluruh tubuh terlihat berdasarkan data percobaan.',
    'Menentukan jarak fokus cermin cekung berdasarkan data dan grafik 1/s′ terhadap 1/s.',
-   'Menilai kelayakan data pengukuran dan pendapat orang lain tentang pembentukan bayangan.',
+   'Menjelaskan sifat bayangan cermin cembung serta menilai kelayakan data dan pendapat orang lain tentang pembentukan bayangan.',
    'Menyusun kesimpulan berdasarkan data serta memperbaiki pemahaman awal.'
   ],
   orient:{
@@ -212,34 +215,34 @@ export const ELKPD={
   eval:[
    {ind:'1.2',q:'Grafik 1/s′ terhadap 1/s dari sebuah cermin cekung berupa garis lurus yang memotong sumbu 1/s′ di 0,25 m⁻¹. Jarak fokus cermin tersebut adalah ….',
     o:['0,25 m','4 m','2 m','8 m'],ok:1,
-    r:['Saat 1/s = 0, persamaan 1/f = 1/s + 1/s′ menjadi 1/s′ = 1/f, sehingga f = 1/0,25.','Titik potong grafik langsung menunjukkan nilai f.','Jarak fokus sama dengan kemiringan garis grafik.','f = R/2, dan R terbaca dari titik potong grafik.'],rok:0},
+    r:['Saat 1/s = 0, persamaan 1/f = 1/s + 1/s′ menjadi 1/s′ = 1/f, sehingga f = 1/0,25.','Titik potong grafik langsung menunjukkan nilai f.','Jarak fokus sama dengan kemiringan garis grafik.','Jarak fokus selalu setengah jari-jari kelengkungan, dan nilai R terbaca langsung dari titik potong grafik pada sumbu tegak.'],rok:0},
    {ind:'2.3',q:'Dina berpendapat: "Bayangan di cermin datar sama besar dengan benda, jadi agar seluruh tubuh setinggi 1,6 m terlihat, cermin harus setinggi 1,6 m juga." Asumsi tersembunyi yang membuat argumen Dina keliru adalah ….',
     o:['Cermin datar menghasilkan bayangan maya','Bayangan harus muat seutuhnya pada permukaan cermin dengan ukuran sebenarnya','Cahaya merambat lurus','Jarak bayangan sama dengan jarak benda'],ok:1,
-    r:['Bayangan maya tidak dapat dilihat seluruhnya.','Cermin harus lebih tinggi dari badan karena ada jarak.','Mata hanya membutuhkan bagian cermin yang dilalui sinar dari kepala dan kaki menuju mata, yaitu setengah tinggi badan.','Panjang cermin yang dibutuhkan bergantung pada jarak pengamat ke cermin.'],rok:2},
-   {ind:'3.1',q:'Tiga kelompok mengukur jarak fokus cermin cekung yang sama (nilai acuan 10,0 cm). Kelompok A: 10,1; 9,9; 10,0 cm. Kelompok B: 12,5; 8,0; 10,2 cm. Kelompok C: 13,0; 13,1; 12,9 cm. Data yang paling dapat dipercaya adalah milik kelompok ….',
+    r:['Bayangan maya tidak dapat dilihat seluruhnya.','Cermin harus lebih tinggi dari badan karena ada jarak.','Mata hanya membutuhkan bagian cermin yang dilalui sinar dari kepala dan kaki menuju mata, yaitu setengah tinggi badan.','Panjang cermin yang dibutuhkan bergantung pada jarak pengamat, sehingga makin jauh pengamat berdiri, makin pendek cermin yang diperlukan.'],rok:2},
+   {ind:'3.1',q:'Tiga kelompok mengukur jarak fokus cermin cekung yang sama (nilai acuan 10,0 cm). Kelompok A: 10,1; 9,9; 10,0 cm. Kelompok B: 12,5; 7,5; 10,0 cm. Kelompok C: 13,0; 13,1; 12,9 cm. Data yang paling dapat dipercaya adalah milik kelompok ….',
     o:['A','B','C','B dan C sama baiknya'],ok:0,
-    r:['Rata-rata data B paling dekat dengan 10,0 cm, jadi sebarannya tidak penting.','Data A berdekatan satu sama lain (presisi) dan dekat dengan nilai acuan (akurat).','Data C paling konsisten sehingga pasti paling benar.','Semua data sama baiknya karena diukur dengan alat yang sama.'],rok:1},
+    r:['Rata-rata data B tepat 10,0 cm, sehingga sebaran hasil pengukurannya tidak perlu diperhatikan lagi.','Data A berdekatan satu sama lain (presisi) dan dekat dengan nilai acuan (akurat).','Data C paling konsisten sehingga pasti paling benar.','Semua data sama baiknya karena diukur dengan alat yang sama.'],rok:1},
    {ind:'4.3',q:'Benda diletakkan 30 cm di depan cermin cekung dan bayangan nyata yang tajam terbentuk di layar pada jarak 15 cm. Jika benda dipindahkan ke jarak 15 cm, bayangan akan terbentuk pada jarak ….',
     o:['15 cm','7,5 cm','30 cm','60 cm'],ok:2,
     r:['Jarak bayangan selalu sama dengan jarak benda.','Jarak benda menjadi setengahnya, maka jarak bayangan juga setengahnya.','Jarak benda menjadi setengahnya, maka jarak bayangan menjadi dua kali lipat karena berbanding terbalik.','Dari data awal f = 10 cm, sehingga untuk s = 15 cm diperoleh 1/s′ = 1/10 − 1/15, yaitu s′ = 30 cm.'],rok:3},
    {ind:'5.3',q:'Pernyataan yang paling tepat sebagai alasan spion kendaraan menggunakan cermin cembung adalah ….',
     o:['Bayangannya nyata sehingga terlihat lebih jelas','Bayangannya maya, tegak, dan diperkecil sehingga bidang pandang lebih luas','Bayangannya diperbesar sehingga kendaraan di belakang terlihat jelas','Bayangannya terbalik sehingga pengemudi lebih waspada'],ok:1,
-    r:['Cermin cembung memantulkan lebih banyak cahaya daripada cermin datar.','Bayangan cermin cembung selalu berada di depan cermin.','Karena f bernilai negatif, s′ selalu negatif dan M = |f|/(s + |f|) selalu di antara 0 dan 1 untuk setiap jarak benda.','Jarak fokus cermin cembung lebih besar daripada cermin cekung.'],rok:2},
+    r:['Cermin cembung memantulkan lebih banyak cahaya daripada cermin datar, sehingga kendaraan yang jauh di belakang tampak lebih terang dan lebih jelas.','Bayangan cermin cembung selalu berada di depan cermin.','Karena f bernilai negatif, s′ selalu negatif dan M = |f|/(s + |f|) selalu di antara 0 dan 1 untuk setiap jarak benda.','Jarak fokus cermin cembung lebih besar daripada cermin cekung.'],rok:2},
    {ind:'6.1',q:'Seorang siswa menghitung bayangan benda yang berjarak 10 cm dari cermin cembung yang jarak fokusnya 10 cm. Ia menyimpulkan: "s = f, jadi bayangan berada di tak hingga." Hasil yang benar adalah ….',
     o:['s′ = ∞, kesimpulannya sudah benar','s′ = 5 cm (nyata, di depan cermin)','s′ = −10 cm (maya, sama besar)','s′ = −5 cm (maya, di belakang cermin)'],ok:3,
-    r:['Aturan s = f → s′ = ∞ berlaku untuk semua jenis cermin.','Ia mengabaikan tanda negatif jarak fokus cermin cembung: 1/s′ = −1/10 − 1/10, sehingga s′ = −5 cm.','Ia lupa bahwa f = R/2 sehingga f seharusnya 5 cm.','Bayangan cermin cembung selalu sama besar dengan benda.'],rok:1}
+    r:['Aturan s = f → s′ = ∞ berlaku untuk semua jenis cermin.','Ia mengabaikan tanda negatif jarak fokus cermin cembung: 1/s′ = −1/10 − 1/10, sehingga s′ = −5 cm.','Ia lupa bahwa f = R/2, sehingga jarak fokus yang dipakai seharusnya 5 cm dan bayangannya terbentuk di depan cermin sebagai bayangan nyata.','Bayangan cermin cembung selalu sama besar dengan benda.'],rok:1}
   ]
  },
  1:{
   title:'Pembiasan Cahaya',
   subtitle:'Hukum Snellius, Pemantulan Internal Total, dan Bayangan pada Lensa',
   intro:'Sedotan di dalam gelas berisi air tampak patah. Berlian tampak lebih berkilauan daripada kaca biasa. Huruf kecil tampak lebih besar di balik tetes air. Melalui E-LKPD ini, kamu akan menyelidiki kapan cahaya dibiaskan, kapan cahaya tidak dapat keluar dari suatu medium, dan bagaimana lensa membentuk bayangan.',
-  info:[['Jenjang','SMA/MA Kelas XI'],['Materi','Pembiasan Cahaya pada Bidang Datar dan Lensa'],['Model Pembelajaran','Inkuiri Terbimbing'],['Alokasi Waktu','2 × 45 menit']],
+  info:[['Jenjang','SMA/MA Kelas XI'],['Kurikulum','Kurikulum Merdeka, Fase F'],['Materi','Pembiasan Cahaya pada Bidang Datar dan Lensa'],['Model Pembelajaran','Inkuiri Terbimbing'],['Alokasi Waktu','2 × 45 menit']],
   goals:[
    'Mengelompokkan contoh pembiasan cahaya dalam kehidupan sehari-hari berdasarkan peristiwa optik dan syarat terjadinya.',
    'Menentukan indeks bias suatu medium berdasarkan data sudut datang dan sudut bias menggunakan grafik sin θ₂ terhadap sin θ₁.',
    'Menentukan syarat terjadinya pemantulan internal total dan besar sudut kritis berdasarkan data percobaan.',
-   'Menilai kelayakan data jarak bayangan lensa cembung yang mengandung ketidakpastian pengukuran.',
+   'Menentukan letak dan sifat bayangan lensa cembung serta menilai kelayakan data yang mengandung ketidakpastian pengukuran.',
    'Menyusun kesimpulan berdasarkan data serta memperbaiki pemahaman awal.'
   ],
   orient:{
@@ -266,11 +269,11 @@ export const ELKPD={
    {q:'Cahaya merambat dari udara ke air dengan sudut datang tertentu (bukan 0°). Sinar bias akan ….',
     o:['Merambat lurus tanpa dibiaskan.','Dibiaskan mendekati garis normal.','Dibiaskan menjauhi garis normal.'],ok:1},
    {q:'Pemantulan internal total dapat terjadi ketika cahaya merambat ….',
-    o:['Dari udara ke kaca dengan sudut datang yang besar.','Dari kaca ke udara dengan sudut datang lebih besar dari sudut kritis.','Pada medium apa pun, asalkan sudut datangnya mendekati 90°.'],ok:1},
+    o:['Dari udara ke kaca dengan sudut datang yang besar.','Pada medium apa pun, asalkan sudut datangnya mendekati 90°.','Dari kaca ke udara dengan sudut datang lebih besar dari sudut kritis.'],ok:2},
    {q:'Sebuah benda diletakkan di antara titik fokus dan lensa cembung (s < f). Bayangan yang terbentuk ….',
     o:['Nyata, terbalik, dan diperbesar.','Maya, tegak, dan diperbesar.','Tidak terbentuk sama sekali.'],ok:1},
    {q:'Cahaya putih yang melewati prisma terurai menjadi warna-warni pelangi karena ….',
-    o:['Prisma memberi warna pada cahaya yang melewatinya.','Indeks bias kaca berbeda untuk setiap warna, sehingga sudut biasnya berbeda.','Cahaya dipantulkan total berkali-kali di dalam prisma.'],ok:1}
+    o:['Indeks bias kaca berbeda untuk setiap warna, sehingga sudut biasnya berbeda.','Prisma memberi warna pada cahaya yang melewatinya.','Cahaya dipantulkan total berkali-kali di dalam prisma.'],ok:0}
   ],
   hyp:{ind:['2.1','4.2'],
    problemHint:'Contoh: Bagaimana pengaruh sudut datang terhadap sudut bias saat cahaya merambat dari kaca ke udara?',
@@ -435,33 +438,34 @@ export const ELKPD={
   eval:[
    {ind:'1.2',q:'Grafik sin θ₂ terhadap sin θ₁ untuk cahaya dari udara ke suatu bahan berupa garis lurus melalui titik asal dengan kemiringan 0,625. Indeks bias bahan tersebut adalah ….',
     o:['0,625','1,6','1,0','2,5'],ok:1,
-    r:['Dari n₁ sin θ₁ = n₂ sin θ₂ dengan n₁ = 1, sin θ₂ = (1/n₂) sin θ₁, sehingga kemiringan = 1/n₂ dan n₂ = 1/0,625.','Kemiringan grafik langsung menunjukkan indeks bias.','Garis lurus melalui titik asal selalu berarti n = 1.','Indeks bias = 1 + kemiringan karena udara bernilai 1.'],rok:0},
+    r:['Dari n₁ sin θ₁ = n₂ sin θ₂ dengan n₁ = 1, sin θ₂ = (1/n₂) sin θ₁, sehingga kemiringan = 1/n₂ dan n₂ = 1/0,625.','Kemiringan grafik langsung menunjukkan indeks bias.','Garis lurus melalui titik asal selalu berarti n = 1.','Indeks bias dihitung dengan menambahkan kemiringan grafik pada indeks bias udara yang bernilai 1, karena cahaya datang dari udara ke bahan itu.'],rok:0},
    {ind:'2.3',q:'Andi berpendapat: "Sudut kritis kaca sekitar 42°, jadi cahaya dari udara yang masuk ke kaca dengan sudut datang 60° pasti terpantul total." Asumsi tersembunyi yang membuat argumen Andi keliru adalah ….',
-    o:['Sudut kritis bergantung pada warna cahaya','Pemantulan internal total dapat terjadi ke arah mana pun asalkan sudut datang melebihi sudut kritis','Kaca memiliki indeks bias lebih besar daripada udara','Sudut datang diukur dari garis normal'],ok:1,
-    r:['Sudut 60° belum cukup besar untuk TIR.','Dari udara ke kaca n₁ < n₂, sehingga sin θ₂ = (n₁/n₂) sin θ₁ selalu kurang dari 1; TIR hanya mungkin dari bahan rapat ke renggang.','Sudut kritis kaca sebenarnya 60°.','Udara tidak memiliki indeks bias.'],rok:1},
+    o:['Sudut kritis bergantung pada warna cahaya','Kaca memiliki indeks bias lebih besar daripada udara','Pemantulan internal total dapat terjadi ke arah mana pun asalkan sudut datang melebihi sudut kritis','Sudut datang diukur dari garis normal'],ok:2,
+    r:['Sudut datang 60° belum cukup besar untuk pemantulan internal total dari udara ke kaca, karena untuk arah itu sudut kritisnya mendekati 90°.','Udara tidak memiliki indeks bias.','Sudut kritis kaca sebenarnya 60°.','Dari udara ke kaca n₁ < n₂, sehingga sin θ₂ = (n₁/n₂) sin θ₁ selalu kurang dari 1; TIR hanya mungkin dari bahan rapat ke renggang.'],rok:3},
    {ind:'3.1',q:'Tiga kelompok menentukan indeks bias balok kaca yang sama (nilai acuan 1,50). Kelompok A: 1,49; 1,51; 1,50. Kelompok B: 1,30; 1,72; 1,48. Kelompok C: 1,62; 1,63; 1,61. Data yang paling dapat dipercaya adalah milik kelompok ….',
     o:['A','B','C','B dan C sama baiknya'],ok:0,
-    r:['Rata-rata data B tepat 1,50, jadi sebarannya tidak penting.','Data A berdekatan satu sama lain (presisi) dan dekat dengan nilai acuan (akurat).','Data C paling konsisten sehingga pasti paling benar.','Semua data sama baiknya karena diukur dengan alat yang sama.'],rok:1},
+    r:['Rata-rata data B tepat 1,50, sehingga sebaran hasil pengukurannya tidak perlu diperhatikan lagi.','Data A berdekatan satu sama lain (presisi) dan dekat dengan nilai acuan (akurat).','Data C paling konsisten sehingga pasti paling benar.','Semua data sama baiknya karena diukur dengan alat yang sama.'],rok:1},
    {ind:'4.3',q:'Sebuah lensa cembung membentuk bayangan nyata yang tajam pada jarak 30 cm ketika benda berada 15 cm di depannya. Jika benda dipindahkan ke jarak 30 cm, bayangan akan terbentuk pada jarak ….',
-    o:['30 cm','15 cm','60 cm','7,5 cm'],ok:1,
-    r:['Jarak bayangan selalu sama dengan jarak benda.','Jarak benda menjadi dua kali, maka jarak bayangan juga dua kali.','Dari data awal f = 10 cm, sehingga untuk s = 30 cm diperoleh 1/s′ = 1/10 − 1/30, yaitu s′ = 15 cm.','Jarak bayangan berbanding terbalik dengan jarak benda, jadi s′ = 7,5 cm.'],rok:2},
+    o:['30 cm','7,5 cm','60 cm','15 cm'],ok:3,
+    r:['Jarak bayangan selalu sama dengan jarak benda.','Jarak benda menjadi dua kali semula, maka jarak bayangan juga menjadi dua kali semula karena keduanya berbanding lurus.','Dari data awal f = 10 cm, sehingga untuk s = 30 cm diperoleh 1/s′ = 1/10 − 1/30, yaitu s′ = 15 cm.','Jarak bayangan berbanding terbalik dengan jarak benda, jadi s′ = 7,5 cm.'],rok:2},
    {ind:'5.3',q:'Pernyataan yang paling tepat sebagai alasan serat optik dapat menghantarkan cahaya hingga jauh meskipun kabelnya melengkung adalah ….',
-    o:['Cahaya dibiaskan keluar lalu masuk kembali secara berulang','Cahaya mengalami pemantulan internal total berulang di dalam inti serat','Kabel serat optik memperkuat cahaya dengan listrik','Cahaya merambat lurus dan tidak terpengaruh lengkungan'],ok:1,
-    r:['Inti serat memiliki indeks bias lebih kecil daripada selubungnya.','Inti serat memiliki indeks bias lebih besar daripada selubungnya, dan sinar mengenai dinding dengan sudut datang lebih besar dari sudut kritis sehingga tidak ada cahaya yang keluar.','Sudut kritis serat optik selalu 90°.','Cahaya di dalam serat merambat lebih cepat daripada di udara.'],rok:1},
+    o:['Cahaya dibiaskan keluar lalu masuk kembali secara berulang','Kabel serat optik memperkuat cahaya dengan listrik','Cahaya mengalami pemantulan internal total berulang di dalam inti serat','Cahaya merambat lurus dan tidak terpengaruh lengkungan'],ok:2,
+    r:['Inti serat memiliki indeks bias lebih besar daripada selubungnya, dan sinar mengenai dinding dengan sudut datang lebih besar dari sudut kritis sehingga tidak ada cahaya yang keluar.','Inti serat memiliki indeks bias lebih kecil daripada selubungnya, sehingga cahaya selalu dibelokkan kembali ke tengah setiap kali mengenai dinding serat dan tidak sempat keluar dari kabel.','Sudut kritis serat optik selalu 90°.','Cahaya di dalam serat merambat lebih cepat daripada di udara.'],rok:0},
    {ind:'6.1',q:'Seorang siswa menghitung sudut kritis berlian (n = 2,42) terhadap udara dan menulis: "sin θc = 2,42/1 = 2,42, jadi berlian tidak memiliki sudut kritis." Hasil yang benar adalah ….',
     o:['Kesimpulannya benar: berlian tidak memiliki sudut kritis','θc ≈ 24,4°','θc ≈ 65,6°','θc ≈ 41,8°'],ok:1,
-    r:['Sudut kritis hanya ada bila n₂ > n₁.','Ia membalik perbandingannya: sin θc = n₂/n₁ = 1/2,42 ≈ 0,41, sehingga θc ≈ 24,4°; sudut kritis yang kecil inilah yang membuat berlian berkilau.','Ia lupa mengubah derajat ke radian.','Sudut kritis = 90° − arcsin(1/2,42).'],rok:1}
+    r:['Sudut kritis hanya ada bila n₂ > n₁.','Ia lupa mengubah derajat ke radian.','Ia membalik perbandingannya: sin θc = n₂/n₁ = 1/2,42 ≈ 0,41, sehingga θc ≈ 24,4°; sudut kritis yang kecil inilah yang membuat berlian berkilau.','Sudut kritis dihitung dari 90° dikurangi arcsin(1/2,42), karena sudut datang diukur dari permukaan berlian dan bukan dari garis normal, sehingga θc ≈ 65,6°.'],rok:2}
   ]
  },
  2:{
   title:'Alat Optik',
   subtitle:'Lup, Mikroskop, Teropong, dan Kamera Obscura',
   intro:'Tukang jam memakai lup untuk melihat roda gigi yang sangat kecil. Mikroskop memperlihatkan sel bawang yang tidak tampak oleh mata telanjang. Teropong membuat kawah di Bulan dapat diamati. Melalui E-LKPD ini, kamu akan menyelidiki bagaimana alat-alat optik membentuk bayangan dan seberapa besar perbesarannya.',
-  info:[['Jenjang','SMA/MA Kelas XI'],['Materi','Alat Optik: Lup, Mikroskop, Teropong, dan Kamera Obscura'],['Model Pembelajaran','Inkuiri Terbimbing'],['Alokasi Waktu','2 × 45 menit']],
+  info:[['Jenjang','SMA/MA Kelas XI'],['Kurikulum','Kurikulum Merdeka, Fase F'],['Materi','Alat Optik: Lup, Mikroskop, Teropong, dan Kamera Obscura'],['Model Pembelajaran','Inkuiri Terbimbing'],['Alokasi Waktu','2 × 45 menit']],
   goals:[
    'Mengelompokkan alat optik dalam kehidupan sehari-hari berdasarkan prinsip kerjanya.',
    'Menentukan letak benda yang memberikan perbesaran lup terbesar dan masih terlihat jelas berdasarkan data percobaan.',
    'Menentukan jarak fokus lensa objektif mikroskop berdasarkan data jarak benda dan jarak bayangan.',
+   'Membandingkan perbesaran dan panjang teropong berdasarkan jarak fokus lensa objektif dan okulernya.',
    'Menilai kelayakan data tinggi bayangan kamera obscura yang mengandung ketidakpastian pengukuran.',
    'Menyusun kesimpulan berdasarkan data serta memperbaiki pemahaman awal.'
   ],
@@ -661,29 +665,29 @@ export const ELKPD={
   eval:[
    {ind:'1.2',q:'Sebuah teropong bintang memiliki lensa objektif dengan jarak fokus 100 cm dan lensa okuler dengan jarak fokus 4 cm. Untuk mata yang tidak berakomodasi, perbesaran dan panjang teropong tersebut adalah ….',
     o:['25× dan 104 cm','25× dan 96 cm','400× dan 104 cm','0,04× dan 104 cm'],ok:0,
-    r:['M = fob × fok karena kedua lensa saling memperbesar.','M = fob/fok dan d = fob + fok, karena bayangan objektif terletak tepat di titik fokus okuler.','d = fob − fok karena okuler berada di dalam fokus objektif.','M = fok/fob karena okuler lebih dekat ke mata.'],rok:1},
+    r:['M = fob × fok karena kedua lensa saling memperbesar.','M = fob/fok dan d = fob + fok, karena bayangan objektif terletak tepat di titik fokus okuler.','M = fob/fok dan d = fob − fok, karena lensa okuler harus diletakkan di antara lensa objektif dan titik fokusnya.','M = fok/fob karena okuler lebih dekat ke mata.'],rok:1},
    {ind:'2.3',q:'Rina berpendapat: "Lup bertuliskan 10× pasti membuat semua orang melihat benda 10 kali lebih besar." Asumsi tersembunyi dalam pendapat Rina adalah ….',
-    o:['Semua lup terbuat dari kaca yang sama','Semua orang memiliki titik dekat 25 cm','Benda selalu diletakkan tepat di pusat lensa','Lup hanya dapat dipakai di tempat yang terang'],ok:1,
-    r:['Perbesaran lup hanya ditentukan oleh jarak fokusnya.','Perbesaran lup bergantung pada ukuran benda yang diamati.','Perbesaran anguler M = Sn/f bergantung pada titik dekat pengamat; angka 10× dihitung untuk Sn = 25 cm, sehingga orang dengan titik dekat berbeda memperoleh perbesaran yang berbeda.','Lup kaca selalu lebih kuat daripada lup plastik.'],rok:2},
+    o:['Semua lup terbuat dari kaca yang sama','Benda selalu diletakkan tepat di pusat lensa','Semua orang memiliki titik dekat 25 cm','Lup hanya dapat dipakai di tempat yang terang'],ok:2,
+    r:['Perbesaran lup hanya ditentukan oleh jarak fokus dan jenis kacanya, sehingga angka 10× berlaku sama untuk setiap orang, berapa pun jarak terdekat yang masih dapat dilihat jelas oleh mata orang tersebut.','Perbesaran lup bergantung pada ukuran benda yang diamati.','Perbesaran anguler M = Sn/f bergantung pada titik dekat pengamat; angka 10× dihitung untuk Sn = 25 cm, sehingga orang dengan titik dekat berbeda memperoleh perbesaran yang berbeda.','Lup kaca selalu lebih kuat daripada lup plastik.'],rok:2},
    {ind:'3.1',q:'Tiga kelompok menentukan jarak fokus lensa objektif yang sama (nilai acuan 1,20 cm). Kelompok A: 1,19; 1,21; 1,20 cm. Kelompok B: 1,05; 1,38; 1,17 cm. Kelompok C: 1,31; 1,32; 1,30 cm. Data yang paling dapat dipercaya adalah milik kelompok ….',
     o:['A','B','C','B dan C sama baiknya'],ok:0,
-    r:['Rata-rata data B paling mendekati 1,20 cm, jadi sebarannya tidak penting.','Data A berdekatan satu sama lain (presisi) dan dekat dengan nilai acuan (akurat).','Data C paling konsisten sehingga pasti paling benar.','Semua data sama baiknya karena diukur dengan alat yang sama.'],rok:1},
+    r:['Rata-rata data B tepat 1,20 cm, sehingga sebaran hasil pengukurannya tidak perlu diperhatikan lagi.','Data A berdekatan satu sama lain (presisi) dan dekat dengan nilai acuan (akurat).','Data C paling konsisten sehingga pasti paling benar.','Semua data sama baiknya karena diukur dengan alat yang sama.'],rok:1},
    {ind:'4.3',q:'Sebuah lup (f = 5 cm) dipakai oleh orang yang titik dekatnya 25 cm. Benda digeser dari s = 5 cm ke s = 4 cm. Yang terjadi adalah ….',
     o:['Bayangan makin jelas dan perbesarannya tetap 5×','Perbesarannya naik menjadi 6,25×, tetapi bayangan berada 20 cm dari mata sehingga tampak kabur','Bayangan menjadi nyata dan terbalik','Perbesarannya turun karena benda terlalu dekat'],ok:1,
-    r:['Makin dekat benda ke lup, bayangannya makin jelas.','Benda di dalam titik fokus selalu membentuk bayangan nyata.','Dari 1/s′ = 1/5 − 1/4 diperoleh s′ = −20 cm; bayangan maya itu lebih dekat dari titik dekat 25 cm sehingga mata tidak dapat memfokuskannya, walaupun M = Sn/s = 6,25×.','Perbesaran lup selalu sama dengan Sn/f.'],rok:2},
+    r:['Makin dekat benda ke lup, bayangannya makin jelas.','Benda di dalam titik fokus selalu membentuk bayangan nyata.','Perbesaran lup selalu sama dengan Sn/f, sehingga menggeser benda hanya memindahkan letak bayangan dan membuatnya makin jelas, sedangkan perbesarannya tidak berubah selama benda masih berada di dalam titik fokus.','Dari 1/s′ = 1/5 − 1/4 diperoleh s′ = −20 cm; bayangan maya itu lebih dekat dari titik dekat 25 cm sehingga mata tidak dapat memfokuskannya, walaupun M = Sn/s = 6,25×.'],rok:3},
    {ind:'5.3',q:'Alasan yang paling tepat mengapa teropong bintang tidak memerlukan lensa pembalik adalah ….',
-    o:['Bayangan terbalik tidak mengganggu pengamatan benda langit','Lensa pembalik merusak warna cahaya bintang','Bintang sangat jauh sehingga bayangannya selalu tegak','Teropong bintang tidak membentuk bayangan'],ok:0,
-    r:['Bintang memancarkan cahayanya sendiri.','Benda langit tidak memiliki arah atas–bawah yang penting bagi pengamat, sedangkan lensa pembalik menambah panjang tabung sebesar 4fp tanpa menambah perbesaran.','Lensa pembalik memperkecil perbesaran menjadi setengahnya.','Bayangan akhir teropong bintang sudah tegak.'],rok:1},
+    o:['Teropong bintang tidak membentuk bayangan','Lensa pembalik merusak warna cahaya bintang','Bintang sangat jauh sehingga bayangannya selalu tegak','Bayangan terbalik tidak mengganggu pengamatan benda langit'],ok:3,
+    r:['Benda langit tidak memiliki arah atas–bawah yang penting bagi pengamat, sedangkan lensa pembalik menambah panjang tabung sebesar 4fp tanpa menambah perbesaran.','Bintang memancarkan cahayanya sendiri.','Lensa pembalik memperkecil perbesaran menjadi setengahnya.','Bayangan akhir teropong bintang sudah tegak karena lensa okuler membalik lagi bayangan terbalik dari lensa objektif, sehingga lensa pembalik justru akan membuat bayangan itu terbalik kembali.'],rok:0},
    {ind:'6.1',q:'Seorang siswa menghitung perbesaran mikroskop dengan fob = 1 cm, sob = 1,1 cm, fok = 5 cm, dan Sn = 25 cm (mata tidak berakomodasi). Ia menulis: "s′ob = 11 cm, Mob = sob/s′ob = 1,1/11 = 0,1, jadi M = 0,1 × 5 = 0,5×. Mikroskop ini justru memperkecil." Perbesaran yang benar adalah ….',
     o:['0,5× (perhitungannya sudah benar)','50×','60×','10×'],ok:1,
-    r:['Mikroskop memang memperkecil bayangan jika sob dekat dengan fob.','Ia membalik perbandingan: Mob = s′ob/sob = 11/1,1 = 10, sehingga M = Mob × Mok = 10 × (25/5) = 50×.','Perbesaran total seharusnya M = Mob + Mok.','Untuk mata tidak berakomodasi, Mok = Sn/fok + 1.'],rok:1}
+    r:['Mikroskop memang memperkecil bayangan jika sob dekat dengan fob.','Perbesaran total seharusnya M = Mob + Mok.','Ia membalik perbandingan: Mob = s′ob/sob = 11/1,1 = 10, sehingga M = Mob × Mok = 10 × (25/5) = 50×.','Untuk mata tidak berakomodasi, perbesaran okuler dihitung dengan Sn/fok + 1 = 6, sehingga perbesaran totalnya menjadi 10 × 6 = 60×.'],rok:2}
   ]
  },
  3:{
   title:'Kisi Difraksi',
   subtitle:'Difraksi Celah Tunggal, Kisi Difraksi, dan Spektrum Cahaya',
   intro:'Permukaan CD tampak berwarna pelangi saat terkena cahaya. Lampu jalan yang dilihat melalui celah jari yang dirapatkan tampak diapit garis-garis terang dan gelap. Melalui E-LKPD ini, kamu akan menyelidiki bagaimana cahaya dilenturkan oleh celah sempit dan kisi, serta bagaimana kisi menguraikan cahaya putih menjadi spektrum.',
-  info:[['Jenjang','SMA/MA Kelas XI'],['Materi','Difraksi Cahaya pada Celah Tunggal dan Kisi'],['Model Pembelajaran','Inkuiri Terbimbing'],['Alokasi Waktu','2 × 45 menit']],
+  info:[['Jenjang','SMA/MA Kelas XI'],['Kurikulum','Kurikulum Merdeka, Fase F'],['Materi','Difraksi Cahaya pada Celah Tunggal dan Kisi'],['Model Pembelajaran','Inkuiri Terbimbing'],['Alokasi Waktu','2 × 45 menit']],
   goals:[
    'Mengelompokkan peristiwa difraksi cahaya dalam kehidupan sehari-hari berdasarkan jenis dan penyebabnya.',
    'Menentukan urutan warna pada spektrum kisi dan menjelaskan perbedaannya dengan spektrum prisma berdasarkan data percobaan.',
@@ -905,7 +909,7 @@ export const ELKPD={
   title:'Interferensi Cahaya',
   subtitle:'Celah Ganda Young, Lapisan Tipis, dan Cincin Newton',
   intro:'Gelembung sabun dan lapisan minyak di jalan basah tampak berwarna-warni, padahal sabun dan minyak itu sendiri tidak berwarna. Lensa kacamata anti-silau tampak keunguan saat dilihat miring. Melalui E-LKPD ini, kamu akan menyelidiki bagaimana dua gelombang cahaya dapat saling menguatkan atau saling melemahkan.',
-  info:[['Jenjang','SMA/MA Kelas XI'],['Materi','Interferensi Cahaya'],['Model Pembelajaran','Inkuiri Terbimbing'],['Alokasi Waktu','2 × 45 menit']],
+  info:[['Jenjang','SMA/MA Kelas XI'],['Kurikulum','Kurikulum Merdeka, Fase F'],['Materi','Interferensi Cahaya'],['Model Pembelajaran','Inkuiri Terbimbing'],['Alokasi Waktu','2 × 45 menit']],
   goals:[
    'Mengelompokkan peristiwa interferensi cahaya dalam kehidupan sehari-hari berdasarkan jenis dan penyebabnya.',
    'Menentukan syarat pantulan terang dan gelap pada lapisan tipis berdasarkan data percobaan.',

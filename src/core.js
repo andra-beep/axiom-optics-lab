@@ -4,7 +4,6 @@
 import {icon} from './icons.js';
 
 export const $=id=>document.getElementById(id);
-export const fmt=(n,d=2)=>(+n).toFixed(d);
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const DEG=Math.PI/180,RAD=180/Math.PI,C=299792458;
 export const FDT=1/60,DUR=2.2;
@@ -15,6 +14,10 @@ function lsGet(k){try{return localStorage.getItem(k)}catch(e){return (k in MEM)?
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){MEM[k]=v}}
 export const store={get(k,d){const v=lsGet(k);if(v===null)return d;try{return JSON.parse(v)}catch(e){return d}},
              set(k,v){lsSet(k,JSON.stringify(v))}};
+
+export const fix=(n,d=2)=>(+n).toFixed(d); // untuk angka yang dihitung lagi
+const KOMA=store.get('lang','id')==='id';
+export const fmt=(n,d=2)=>KOMA?fix(n,d).replace('.',','):fix(n,d); // untuk ditampilkan
 
 // Pemilik proyek tidak mau tanda pisah panjang di teks mana pun, termasuk jawaban AI.
 export const noDash=s=>s.replace(/(^|\|)([ \t]*)—/gm,'$1$2-').replace(/[ \t]*—[ \t]*/g,', ');
